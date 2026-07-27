@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+
+<container
+    xmlns="http://symfony.com/schema/dic/services"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd"
+>
+    <services>
+        <service id="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService" />
+            <argument type="service" id="request_stack" />
+        </service>
+
+        <service
+            id="payone_commerce_platform.plugin_config"
+            class="NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface"
+            lazy="true"
+        >
+            <factory service="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory" method="create" />
+            <tag name="proxy" interface="NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface" />
+        </service>
+    </services>
+</container>

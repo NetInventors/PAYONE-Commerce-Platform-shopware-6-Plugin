@@ -1,0 +1,3 @@
+# FAQ
+
+Folgt in Kürze.

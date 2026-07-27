@@ -1,0 +1,3 @@
+# Installation
+
+Install Plugin via plugin manager or upload this plugin in "/custom/plugins/". The plugin directory should be named "{{ plugin_name }}".
