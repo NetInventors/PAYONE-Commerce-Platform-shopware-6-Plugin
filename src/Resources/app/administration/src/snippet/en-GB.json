@@ -1,0 +1,88 @@
+{
+    "payone-commerce-platform": {
+        "payment-profile": {
+            "list": {
+                "title": "Payment profiles",
+                "description": "Manage payment profiles",
+                "buttonCreate": "Add profile",
+                "emptyTitle": "No payment profiles yet",
+                "emptySubline": "This feature is not implemented yet.",
+                "column": {
+                    "createdAt": "Created at"
+                }
+            },
+            "detail": {
+                "title": "Payment profile",
+                "newTitle": "New payment profile",
+                "cancel": "Cancel",
+                "tab": {
+                    "base": "General",
+                    "log": "Log"
+                },
+                "base": {
+                    "cardTitle": "General information",
+                    "notImplemented": "This feature is not implemented yet."
+                },
+                "log": {
+                    "cardTitle": "Log entries",
+                    "notImplemented": "This feature is not implemented yet."
+                }
+            }
+        },
+        "log": {
+            "list": {
+                "title": "Logs",
+                "description": "View PAYONE Commerce Platform log entries",
+                "emptyTitle": "No log entries found",
+                "titleSidebarItemRefresh": "Refresh",
+                "column": {
+                    "level": "Level",
+                    "message": "Message",
+                    "paymentMethod": "Payment method",
+                    "order": "Order",
+                    "channel": "Channel",
+                    "createdAt": "Created at"
+                }
+            },
+            "level": {
+                "100": "Debug",
+                "200": "Info",
+                "250": "Notice",
+                "300": "Warning",
+                "400": "Error",
+                "500": "Critical",
+                "550": "Alert",
+                "600": "Emergency"
+            },
+            "detail": {
+                "title": "Log entry",
+                "titleWithDate": "Log entry — {date}",
+                "back": "Back",
+                "loadError": "The log entry could not be loaded.",
+                "cardTitle": "Log details",
+                "level": "Level",
+                "message": "Message",
+                "channel": "Channel",
+                "processId": "Process ID",
+                "paymentMethod": "Payment method",
+                "order": "Order",
+                "createdAt": "Created at",
+                "contextCardTitle": "Context",
+                "extraCardTitle": "Extra"
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "levelLabel": "Log level",
+                "paymentMethodLabel": "Payment methods",
+                "level": {
+                    "none": "All levels"
+                }
+            }
+        }
+    },
+    "global": {
+        "entities": {
+            "payone_commerce_platform_log": "Logs"
+        }
+    }
+}

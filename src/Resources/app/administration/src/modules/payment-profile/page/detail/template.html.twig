@@ -1,0 +1,49 @@
+{% block payone_payment_profile_detail %}
+    <sw-page class="payone-payment-profile-detail">
+        {% block payone_payment_profile_detail_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>{{ smartBarTitle }}</h2>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_smart_bar_actions %}
+            <template #smart-bar-actions>
+                {% block payone_payment_profile_detail_smart_bar_cancel %}
+                    <mt-button
+                        variant="ghost"
+                        size="default"
+                        @click="onCancel"
+                    >
+                        {{ $t('payone-commerce-platform.payment-profile.detail.cancel') }}
+                    </mt-button>
+                {% endblock %}
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_content %}
+            <template #content>
+                <sw-card-view>
+                    {% block payone_payment_profile_detail_tabs %}
+                        <sw-tabs position-identifier="payone-payment-profile-detail-tabs">
+                            <sw-tabs-item
+                                :route="{ name: 'payone.payment_profile.detail.base', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.base')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.base') }}
+                            </sw-tabs-item>
+
+                            <sw-tabs-item
+                                :route="{ name: 'payone.payment_profile.detail.log', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.log')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.log') }}
+                            </sw-tabs-item>
+                        </sw-tabs>
+                    {% endblock %}
+
+                    <router-view></router-view>
+                </sw-card-view>
+            </template>
+        {% endblock %}
+    </sw-page>
+{% endblock %}

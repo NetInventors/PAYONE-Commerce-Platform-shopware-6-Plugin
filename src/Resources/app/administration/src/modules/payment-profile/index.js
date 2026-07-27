@@ -1,0 +1,71 @@
+import './page/list';
+import './page/detail';
+
+Shopware.Module.register('payone-payment_profile', {
+    type: 'plugin',
+    name: 'PayonePaymentProfile',
+    title: 'payone-commerce-platform.payment-profile.list.title',
+    description: 'payone-commerce-platform.payment-profile.list.description',
+    icon: 'regular-credit-card',
+    color: '#00457C',
+
+    routes: {
+        list: {
+            component: 'payone-payment-profile-list',
+            path: 'list',
+        },
+        detail: {
+            component: 'payone-payment-profile-detail',
+            path: 'detail/:id',
+            redirect: {
+                name: 'payone.payment_profile.detail.base',
+            },
+            children: {
+                base: {
+                    component: 'payone-payment-profile-detail-base',
+                    path: 'base',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                    },
+                },
+                log: {
+                    component: 'payone-payment-profile-detail-log',
+                    path: 'log',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                    },
+                },
+            },
+        },
+        create: {
+            component: 'payone-payment-profile-detail',
+            path: 'create',
+            redirect: {
+                name: 'payone.payment_profile.create.base',
+            },
+            children: {
+                base: {
+                    component: 'payone-payment-profile-detail-base',
+                    path: 'base',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                    },
+                },
+                log: {
+                    component: 'payone-payment-profile-detail-log',
+                    path: 'log',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                    },
+                },
+            },
+        },
+    },
+
+    settingsItem: {
+        group: 'plugins',
+        to: 'payone.payment_profile.list',
+        icon: 'regular-credit-card',
+        backgroundEnabled: false,
+    },
+});
