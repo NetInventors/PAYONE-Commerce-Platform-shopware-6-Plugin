@@ -7,4 +7,8 @@ namespace NetInventors\PayoneCommercePlatform\Struct;
 interface PluginConfigStructInterface
 {
     public function isActive(): bool;
+
+    public function getMinimumLogLevel(): int;
+
+    public function getKeepLogsDays(): ?int;
 }

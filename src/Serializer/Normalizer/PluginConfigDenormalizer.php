@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Serializer\Normalizer;
 
+use Monolog\Level;
 use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStruct;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
@@ -27,6 +28,12 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
 
         return new PluginConfigStruct(
             active: \array_key_exists('active', $data) && $data['active'],
+            minimumLogLevel: \array_key_exists('minimumLogLevel', $data)
+                ? (int) $data['minimumLogLevel']
+                : Level::Debug->value,
+            keepLogsDays: isset($data['keepLogsDays']) && \is_numeric($data['keepLogsDays'])
+                ? (int) $data['keepLogsDays']
+                : null,
         );
     }
 

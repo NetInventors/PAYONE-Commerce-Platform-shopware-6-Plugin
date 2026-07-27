@@ -14,5 +14,41 @@
             <label lang="de-DE">Aktiv in diesem Verkaufskanal</label>
             <defaultValue>true</defaultValue>
         </input-field>
+
+        <input-field type="single-select">
+            <name>keepLogsDays</name>
+            <label>Keep logs for</label>
+            <label lang="de-DE">Logs aufbewahren für</label>
+            <helpText>Log entries older than this number of days will be automatically deleted. Choose "Forever" to keep all logs.</helpText>
+            <helpText lang="de-DE">Log-Einträge älter als diese Anzahl von Tagen werden automatisch gelöscht. Wählen Sie "Für immer", um alle Logs zu behalten.</helpText>
+            <defaultValue>forever</defaultValue>
+            <options>
+                <option>
+                    <id>forever</id>
+                    <name>Forever</name>
+                    <name lang="de-DE">Für immer</name>
+                </option>
+                <option>
+                    <id>30</id>
+                    <name>30 days</name>
+                    <name lang="de-DE">30 Tage</name>
+                </option>
+                <option>
+                    <id>60</id>
+                    <name>60 days</name>
+                    <name lang="de-DE">60 Tage</name>
+                </option>
+                <option>
+                    <id>90</id>
+                    <name>90 days</name>
+                    <name lang="de-DE">90 Tage</name>
+                </option>
+                <option>
+                    <id>120</id>
+                    <name>120 days</name>
+                    <name lang="de-DE">120 Tage</name>
+                </option>
+            </options>
+        </input-field>
     </card>
 </config>
