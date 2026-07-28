@@ -1,0 +1,5 @@
+{
+    "dependencies": {
+        "pcp-server-nodejs-sdk": "^1.13.0"
+    }
+}

@@ -33,6 +33,7 @@
   "require": {
     "php": ">=8.2",
     "netinventors/shopware6-plugin-installer": "^7.1.1",
+    "payone-gmbh/pcp-serversdk-php": "^1.13.0",
     "shopware/administration": ">=6.7.0.0 <6.8.0.0",
     "shopware/core": ">=6.7.0.0 <6.8.0.0",
     "shopware/storefront": ">=6.7.0.0 <6.8.0.0"
