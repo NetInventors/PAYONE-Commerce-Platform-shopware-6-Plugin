@@ -74,7 +74,14 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
             return;
         }
 
-        $deletePayload = array_map(static fn (string $id) => ['id' => $id], $searchResult->getIds());
+        /** @var list<string> $ids */
+        $ids = $searchResult->getIds();
+
+        $deletePayload = [];
+
+        foreach ($ids as $id) {
+            $deletePayload[] = ['id' => $id];
+        }
 
         try {
             $this->logRepository->delete($deletePayload, $context);

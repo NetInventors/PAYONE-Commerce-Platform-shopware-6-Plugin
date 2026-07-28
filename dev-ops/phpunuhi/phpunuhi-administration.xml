@@ -12,6 +12,7 @@
                 <style level="0">kebab</style>
                 <style>camel</style>
                 <style>kebab</style>
+                <style>snake</style>
             </styles>
 
             <locales basePath="../../src/Resources/app/administration/src/snippet">
