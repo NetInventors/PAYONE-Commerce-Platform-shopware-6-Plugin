@@ -24,11 +24,4 @@ Shopware.Module.register('payone-commerce_platform_log', {
             },
         },
     },
-
-    settingsItem: {
-        group: 'plugins',
-        to: 'payone.commerce_platform_log.list',
-        icon: 'regular-file-text',
-        backgroundEnabled: false,
-    },
 });

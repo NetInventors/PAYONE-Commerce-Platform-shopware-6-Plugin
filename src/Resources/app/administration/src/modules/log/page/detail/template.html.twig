@@ -1,5 +1,5 @@
 {% block payone_commerce_platform_log_detail %}
-    <sw-page class="payone-commerce-platform-log-detail">
+    <sw-page class="payone-commerce-platform-log-detail has--payone-commerce-platform--sidebar-menu">
         {% block payone_commerce_platform_log_detail_smart_bar_header %}
             <template #smart-bar-header>
                 <h2>{{ smartBarTitle }}</h2>
@@ -22,6 +22,8 @@
 
         {% block payone_commerce_platform_log_detail_content %}
             <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
                 <sw-card-view>
                     {% block payone_commerce_platform_log_detail_info_card %}
                         <mt-card

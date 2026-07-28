@@ -34,6 +34,16 @@
                     @update:value="onUpdateFilters"
                 ></sw-entity-multi-id-select>
             {% endblock %}
+
+            {% block payone_commerce_platform_log_sidebar_filter_order %}
+                <sw-entity-multi-id-select
+                    v-model:value="filter.orders"
+                    :repository="orderRepository"
+                    labelProperty="orderNumber"
+                    :label="$t('payone-commerce-platform.log.sidebar-filter.orderLabel')"
+                    @update:value="onUpdateFilters"
+                ></sw-entity-multi-id-select>
+            {% endblock %}
         </div>
     </sw-sidebar-item>
 {% endblock %}

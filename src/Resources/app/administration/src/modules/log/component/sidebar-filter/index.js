@@ -14,6 +14,7 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             filter: {
                 level: 'none',
                 paymentMethods: [],
+                orders: [],
             },
         };
     },
@@ -21,6 +22,10 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
     computed: {
         paymentMethodRepository() {
             return this.repositoryFactory.create('payment_method');
+        },
+
+        orderRepository() {
+            return this.repositoryFactory.create('order');
         },
 
         levelOptions() {
@@ -48,6 +53,7 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             this.filter = {
                 level: 'none',
                 paymentMethods: [],
+                orders: [],
             };
 
             this.onUpdateFilters();
@@ -62,6 +68,10 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
 
             if (this.filter.paymentMethods.length > 0) {
                 filters.push(Criteria.equalsAny('paymentMethodId', this.filter.paymentMethods));
+            }
+
+            if (this.filter.orders.length > 0) {
+                filters.push(Criteria.equalsAny('orderId', this.filter.orders));
             }
 
             this.$emit('change', filters);

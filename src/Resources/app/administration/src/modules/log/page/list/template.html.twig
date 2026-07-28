@@ -1,5 +1,5 @@
 {% block payone_commerce_platform_log_list %}
-    <sw-page class="payone-commerce-platform-log-list">
+    <sw-page class="payone-commerce-platform-log-list has--payone-commerce-platform--sidebar-menu">
         {% block payone_commerce_platform_log_list_search_bar %}
             <template #search-bar>
                 <sw-search-bar
@@ -23,6 +23,8 @@
 
         {% block payone_commerce_platform_log_list_content %}
             <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
                 <div class="payone-commerce-platform-log-list__body">
                     {% block payone_commerce_platform_log_list_grid %}
                         <sw-entity-listing

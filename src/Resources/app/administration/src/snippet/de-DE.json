@@ -1,5 +1,15 @@
 {
     "payone-commerce-platform": {
+        "settings-item": {
+            "label": "PAYONE Commerce"
+        },
+        "sidebar-menu": {
+            "title": "PAYONE Commerce",
+            "profiles": "Profile",
+            "logs": "Logs",
+            "collapse": "Seitenleiste einklappen",
+            "expand": "Seitenleiste ausklappen"
+        },
         "payment-profile": {
             "list": {
                 "title": "Zahlungsprofile",
@@ -74,6 +84,7 @@
                 "title": "Filter",
                 "levelLabel": "Log-Level",
                 "paymentMethodLabel": "Zahlungsarten",
+                "orderLabel": "Bestellungen",
                 "level": {
                     "none": "Alle Level"
                 }

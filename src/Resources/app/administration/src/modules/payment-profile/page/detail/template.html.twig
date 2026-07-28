@@ -1,5 +1,5 @@
 {% block payone_payment_profile_detail %}
-    <sw-page class="payone-payment-profile-detail">
+    <sw-page class="payone-payment-profile-detail has--payone-commerce-platform--sidebar-menu">
         {% block payone_payment_profile_detail_smart_bar_header %}
             <template #smart-bar-header>
                 <h2>{{ smartBarTitle }}</h2>
@@ -22,6 +22,8 @@
 
         {% block payone_payment_profile_detail_content %}
             <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
                 <sw-card-view>
                     {% block payone_payment_profile_detail_tabs %}
                         <sw-tabs position-identifier="payone-payment-profile-detail-tabs">

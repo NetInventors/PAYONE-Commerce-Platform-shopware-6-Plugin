@@ -66,6 +66,7 @@ Shopware.Module.register('payone-payment_profile', {
         group: 'plugins',
         to: 'payone.payment_profile.list',
         icon: 'regular-credit-card',
+        label: 'payone-commerce-platform.settings-item.label',
         backgroundEnabled: false,
     },
 });

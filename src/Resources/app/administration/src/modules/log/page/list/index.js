@@ -50,6 +50,7 @@ Component.register('payone-commerce-platform-log-list', {
                 criteria.addFilter(Criteria.multi('OR', [
                     Criteria.contains('message', term),
                     Criteria.contains('paymentMethod.name', term),
+                    Criteria.contains('order.orderNumber', term),
                 ]));
             }
 
