@@ -1,0 +1,404 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile;
+
+use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
+use Shopware\Core\Framework\DataAbstractionLayer\Entity;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityIdTrait;
+
+final class PaymentProfileEntity extends Entity
+{
+    use EntityIdTrait;
+
+    protected string $paymentMethodId = '';
+
+    protected ?PaymentMethodEntity $paymentMethod = null;
+
+    protected string $technicalName = '';
+
+    protected bool $active = true;
+
+    protected ?string $authorizationMethod = null;
+
+    protected ?bool $provideNarrativeText = null;
+
+    protected string $merchantId = 'inherit';
+
+    protected string $accountId = 'inherit';
+
+    protected string $portalId = 'inherit';
+
+    protected string $portalKey = 'inherit';
+
+    protected string $statusAppointed = 'inherit';
+
+    protected string $statusCapture = 'inherit';
+
+    protected string $statusPartialCapture = 'inherit';
+
+    protected string $statusPaid = 'inherit';
+
+    protected string $statusUnderpaid = 'inherit';
+
+    protected string $statusCancelation = 'inherit';
+
+    protected string $statusRefund = 'inherit';
+
+    protected string $statusPartialRefund = 'inherit';
+
+    protected string $statusDebit = 'inherit';
+
+    protected string $statusReminder = 'inherit';
+
+    protected string $statusVauthorization = 'inherit';
+
+    protected string $statusVsettlement = 'inherit';
+
+    protected string $statusTransfer = 'inherit';
+
+    protected string $statusInvoice = 'inherit';
+
+    protected string $statusFailed = 'inherit';
+
+    protected ?array $extraConfig = null;
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getPaymentMethodId(): string
+    {
+        return $this->paymentMethodId;
+    }
+
+    public function setPaymentMethodId(string $paymentMethodId): void
+    {
+        $this->paymentMethodId = $paymentMethodId;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getPaymentMethod(): ?PaymentMethodEntity
+    {
+        return $this->paymentMethod;
+    }
+
+    public function setPaymentMethod(?PaymentMethodEntity $paymentMethod): void
+    {
+        $this->paymentMethod = $paymentMethod;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getTechnicalName(): string
+    {
+        return $this->technicalName;
+    }
+
+    public function setTechnicalName(string $technicalName): void
+    {
+        $this->technicalName = $technicalName;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function setActive(bool $active): void
+    {
+        $this->active = $active;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getAuthorizationMethod(): ?string
+    {
+        return $this->authorizationMethod;
+    }
+
+    public function setAuthorizationMethod(?string $authorizationMethod): void
+    {
+        $this->authorizationMethod = $authorizationMethod;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getProvideNarrativeText(): ?bool
+    {
+        return $this->provideNarrativeText;
+    }
+
+    public function setProvideNarrativeText(?bool $provideNarrativeText): void
+    {
+        $this->provideNarrativeText = $provideNarrativeText;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getMerchantId(): string
+    {
+        return $this->merchantId;
+    }
+
+    public function setMerchantId(string $merchantId): void
+    {
+        $this->merchantId = $merchantId;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getAccountId(): string
+    {
+        return $this->accountId;
+    }
+
+    public function setAccountId(string $accountId): void
+    {
+        $this->accountId = $accountId;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getPortalId(): string
+    {
+        return $this->portalId;
+    }
+
+    public function setPortalId(string $portalId): void
+    {
+        $this->portalId = $portalId;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getPortalKey(): string
+    {
+        return $this->portalKey;
+    }
+
+    public function setPortalKey(string $portalKey): void
+    {
+        $this->portalKey = $portalKey;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusAppointed(): string
+    {
+        return $this->statusAppointed;
+    }
+
+    public function setStatusAppointed(string $statusAppointed): void
+    {
+        $this->statusAppointed = $statusAppointed;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusCapture(): string
+    {
+        return $this->statusCapture;
+    }
+
+    public function setStatusCapture(string $statusCapture): void
+    {
+        $this->statusCapture = $statusCapture;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusPartialCapture(): string
+    {
+        return $this->statusPartialCapture;
+    }
+
+    public function setStatusPartialCapture(string $statusPartialCapture): void
+    {
+        $this->statusPartialCapture = $statusPartialCapture;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusPaid(): string
+    {
+        return $this->statusPaid;
+    }
+
+    public function setStatusPaid(string $statusPaid): void
+    {
+        $this->statusPaid = $statusPaid;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusUnderpaid(): string
+    {
+        return $this->statusUnderpaid;
+    }
+
+    public function setStatusUnderpaid(string $statusUnderpaid): void
+    {
+        $this->statusUnderpaid = $statusUnderpaid;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusCancelation(): string
+    {
+        return $this->statusCancelation;
+    }
+
+    public function setStatusCancelation(string $statusCancelation): void
+    {
+        $this->statusCancelation = $statusCancelation;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusRefund(): string
+    {
+        return $this->statusRefund;
+    }
+
+    public function setStatusRefund(string $statusRefund): void
+    {
+        $this->statusRefund = $statusRefund;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusPartialRefund(): string
+    {
+        return $this->statusPartialRefund;
+    }
+
+    public function setStatusPartialRefund(string $statusPartialRefund): void
+    {
+        $this->statusPartialRefund = $statusPartialRefund;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusDebit(): string
+    {
+        return $this->statusDebit;
+    }
+
+    public function setStatusDebit(string $statusDebit): void
+    {
+        $this->statusDebit = $statusDebit;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusReminder(): string
+    {
+        return $this->statusReminder;
+    }
+
+    public function setStatusReminder(string $statusReminder): void
+    {
+        $this->statusReminder = $statusReminder;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusVauthorization(): string
+    {
+        return $this->statusVauthorization;
+    }
+
+    public function setStatusVauthorization(string $statusVauthorization): void
+    {
+        $this->statusVauthorization = $statusVauthorization;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusVsettlement(): string
+    {
+        return $this->statusVsettlement;
+    }
+
+    public function setStatusVsettlement(string $statusVsettlement): void
+    {
+        $this->statusVsettlement = $statusVsettlement;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusTransfer(): string
+    {
+        return $this->statusTransfer;
+    }
+
+    public function setStatusTransfer(string $statusTransfer): void
+    {
+        $this->statusTransfer = $statusTransfer;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusInvoice(): string
+    {
+        return $this->statusInvoice;
+    }
+
+    public function setStatusInvoice(string $statusInvoice): void
+    {
+        $this->statusInvoice = $statusInvoice;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getStatusFailed(): string
+    {
+        return $this->statusFailed;
+    }
+
+    public function setStatusFailed(string $statusFailed): void
+    {
+        $this->statusFailed = $statusFailed;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getExtraConfig(): ?array
+    {
+        return $this->extraConfig;
+    }
+
+    public function setExtraConfig(?array $extraConfig): void
+    {
+        $this->extraConfig = $extraConfig;
+    }
+}

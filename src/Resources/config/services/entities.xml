@@ -9,5 +9,9 @@
         <service id="NetInventors\PayoneCommercePlatform\Core\Content\Log\PayoneCommercePlatformLogDefinition">
             <tag name="shopware.entity.definition" entity="payone_commerce_platform_log" />
         </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileDefinition">
+            <tag name="shopware.entity.definition" entity="payone_commerce_platform_payment_profile" />
+        </service>
     </services>
 </container>
