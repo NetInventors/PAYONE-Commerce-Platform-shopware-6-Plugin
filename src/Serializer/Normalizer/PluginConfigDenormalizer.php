@@ -34,6 +34,58 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
             keepLogsDays: isset($data['keepLogsDays']) && \is_numeric($data['keepLogsDays'])
                 ? (int) $data['keepLogsDays']
                 : null,
+            merchantId: \array_key_exists('merchantId', $data) ? (string) $data['merchantId'] : '',
+            accountId: \array_key_exists('accountId', $data) ? (string) $data['accountId'] : '',
+            portalId: \array_key_exists('portalId', $data) ? (string) $data['portalId'] : '',
+            portalKey: \array_key_exists('portalKey', $data) ? (string) $data['portalKey'] : '',
+            transactionMode: \array_key_exists('transactionMode', $data)
+                ? (string) $data['transactionMode']
+                : 'test',
+            saveUserEnteredDataToCustomer: \array_key_exists('saveUserEnteredDataToCustomer', $data)
+                && $data['saveUserEnteredDataToCustomer'],
+            submitOrderLineItems: \array_key_exists('submitOrderLineItems', $data)
+                && $data['submitOrderLineItems'],
+            statusAppointed: \array_key_exists('statusAppointed', $data)
+                ? (string) $data['statusAppointed']
+                : 'reopen',
+            statusCapture: \array_key_exists('statusCapture', $data)
+                ? (string) $data['statusCapture']
+                : 'paid',
+            statusPartialCapture: \array_key_exists('statusPartialCapture', $data)
+                ? (string) $data['statusPartialCapture']
+                : 'paid_partially',
+            statusPaid: \array_key_exists('statusPaid', $data) ? (string) $data['statusPaid'] : 'paid',
+            statusUnderpaid: \array_key_exists('statusUnderpaid', $data)
+                ? (string) $data['statusUnderpaid']
+                : 'paid_partially',
+            statusCancelation: \array_key_exists('statusCancelation', $data)
+                ? (string) $data['statusCancelation']
+                : 'cancel',
+            statusRefund: \array_key_exists('statusRefund', $data)
+                ? (string) $data['statusRefund']
+                : 'refund',
+            statusPartialRefund: \array_key_exists('statusPartialRefund', $data)
+                ? (string) $data['statusPartialRefund']
+                : 'refund_partially',
+            statusDebit: \array_key_exists('statusDebit', $data) ? (string) $data['statusDebit'] : 'paid',
+            statusReminder: \array_key_exists('statusReminder', $data)
+                ? (string) $data['statusReminder']
+                : 'remind',
+            statusVauthorization: \array_key_exists('statusVauthorization', $data)
+                ? (string) $data['statusVauthorization']
+                : '',
+            statusVsettlement: \array_key_exists('statusVsettlement', $data)
+                ? (string) $data['statusVsettlement']
+                : '',
+            statusTransfer: \array_key_exists('statusTransfer', $data)
+                ? (string) $data['statusTransfer']
+                : 'cancel',
+            statusInvoice: \array_key_exists('statusInvoice', $data)
+                ? (string) $data['statusInvoice']
+                : 'paid',
+            statusFailed: \array_key_exists('statusFailed', $data)
+                ? (string) $data['statusFailed']
+                : 'cancel',
         );
     }
 
