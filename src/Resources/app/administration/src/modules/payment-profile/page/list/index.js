@@ -1,10 +1,18 @@
 import template from './template.html.twig';
 import './style.scss';
 
-const { Component } = Shopware;
+const { Component, Mixin } = Shopware;
+const { Criteria }         = Shopware.Data;
 
 Component.register('payone-payment-profile-list', {
     template,
+
+    inject: ['repositoryFactory'],
+
+    mixins: [
+        Mixin.getByName('notification'),
+        Mixin.getByName('listing'),
+    ],
 
     metaInfo() {
         return {
@@ -14,18 +22,59 @@ Component.register('payone-payment-profile-list', {
 
     data() {
         return {
-            items: [],
+            items: null,
             total: 0,
+            sortBy: 'paymentMethod.name',
+            sortDirection: 'ASC',
+            naturalSorting: true,
             isLoading: false,
         };
     },
 
     computed: {
+        repository() {
+            return this.repositoryFactory.create('payone_commerce_platform_payment_profile');
+        },
+
+        defaultCriteria() {
+            const criteria = new Criteria(this.page, this.limit);
+            const term     = (this.term ?? '').trim();
+
+            criteria.addSorting(Criteria.sort(this.sortBy, this.sortDirection, this.naturalSorting));
+            criteria.addAssociation('paymentMethod');
+
+            if ('' !== term) {
+                criteria.addFilter(Criteria.multi('OR', [
+                    Criteria.contains('paymentMethod.name', term),
+                    Criteria.contains('technicalName', term),
+                ]));
+            }
+
+            return criteria;
+        },
+
         columns() {
             return [
                 {
-                    property: 'createdAt',
-                    label: this.$t('payone-commerce-platform.payment-profile.list.column.createdAt'),
+                    property: 'paymentMethod',
+                    dataIndex: 'paymentMethod.name',
+                    label: this.$t('payone-commerce-platform.payment-profile.list.column.paymentMethod'),
+                    primary: true,
+                    allowResize: true,
+                },
+                {
+                    property: 'technicalName',
+                    label: this.$t('payone-commerce-platform.payment-profile.list.column.technicalName'),
+                    allowResize: true,
+                },
+                {
+                    property: 'authorizationMethod',
+                    label: this.$t('payone-commerce-platform.payment-profile.list.column.authorizationMethod'),
+                    allowResize: true,
+                },
+                {
+                    property: 'active',
+                    label: this.$t('payone-commerce-platform.payment-profile.list.column.active'),
                     allowResize: true,
                 },
             ];
@@ -33,8 +82,30 @@ Component.register('payone-payment-profile-list', {
     },
 
     methods: {
+        getList() {
+            this.isLoading = true;
+
+            this.repository.search(this.defaultCriteria, Shopware.Context.api).then((items) => {
+                this.total     = items.total;
+                this.items     = items;
+                this.isLoading = false;
+
+                return items;
+            }).catch(() => {
+                this.isLoading = false;
+            });
+        },
+
         onClickCreate() {
             this.$router.push({ name: 'payone.payment_profile.create' });
+        },
+
+        getAuthorizationMethodLabel(authorizationMethod) {
+            if (!authorizationMethod) {
+                return '–';
+            }
+
+            return this.$t('payone-commerce-platform.authorization-method.' + authorizationMethod);
         },
     },
 });

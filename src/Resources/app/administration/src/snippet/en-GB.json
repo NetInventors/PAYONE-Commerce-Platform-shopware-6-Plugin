@@ -10,32 +10,98 @@
             "collapse": "Collapse sidebar",
             "expand": "Expand sidebar"
         },
+        "authorization-method": {
+            "preauthorization": "Preauthorization",
+            "authorization": "Authorization"
+        },
+        "state-machine-action": {
+            "cancel": "Cancel",
+            "remind": "Remind",
+            "refund": "Refund",
+            "refund_partially": "Refund partially",
+            "reopen": "Reopen",
+            "pay": "Pay",
+            "pay_partially": "Pay partially",
+            "do_pay": "Process payment",
+            "paid": "Paid",
+            "paid_partially": "Paid partially",
+            "process": "Process payment",
+            "process_unconfirmed": "Process (unconfirmed)",
+            "authorize": "Authorize",
+            "chargeback": "Chargeback",
+            "fail": "Fail"
+        },
         "payment-profile": {
             "list": {
                 "title": "Payment profiles",
                 "description": "Manage payment profiles",
                 "buttonCreate": "Add profile",
                 "emptyTitle": "No payment profiles yet",
-                "emptySubline": "This feature is not implemented yet.",
+                "emptySubline": "Create a profile for one of your payment methods to configure PAYONE-specific settings for it.",
+                "activeYes": "Active",
+                "activeNo": "Inactive",
                 "column": {
-                    "createdAt": "Created at"
+                    "paymentMethod": "Payment method",
+                    "technicalName": "Technical name",
+                    "authorizationMethod": "Authorization method",
+                    "active": "Active"
                 }
             },
             "detail": {
                 "title": "Payment profile",
                 "newTitle": "New payment profile",
                 "cancel": "Cancel",
+                "save": "Save",
+                "loadError": "The payment profile could not be loaded.",
+                "messageSaveSuccess": "Payment profile saved successfully.",
+                "messageSaveError": "The payment profile could not be saved.",
+                "messageSaveValidation": "Please select a payment method before saving.",
                 "tab": {
                     "base": "General",
                     "log": "Log"
                 },
                 "base": {
-                    "cardTitle": "General information",
-                    "notImplemented": "This feature is not implemented yet."
+                    "identityCardTitle": "Payment method",
+                    "labelPaymentMethod": "Payment method",
+                    "helpPaymentMethod": "The Shopware payment method this profile configures. Cannot be changed after creation.",
+                    "labelTechnicalName": "Technical name",
+                    "helpTechnicalName": "Automatically set from the selected payment method's handler identifier.",
+                    "labelActive": "Active",
+                    "authorizationCardTitle": "Authorization",
+                    "labelAuthorizationMethod": "Authorization method",
+                    "labelProvideNarrativeText": "Provide narrative text",
+                    "credentialsCardTitle": "PAYONE credentials",
+                    "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration.",
+                    "labelMerchantId": "Merchant ID",
+                    "labelAccountId": "Account ID",
+                    "labelPortalId": "Portal ID",
+                    "labelPortalKey": "Key",
+                    "statusMappingCardTitle": "Status mapping",
+                    "statusMappingExpand": "Show status mapping",
+                    "statusMappingCollapse": "Hide status mapping",
+                    "statusMappingHint": "15 payment status transitions inherit from the plugin's general configuration. Expand to override them individually for this payment method.",
+                    "statusInherit": "Inherit from plugin configuration",
+                    "status": {
+                        "appointed": "Transition for APPOINTED",
+                        "capture": "Transition for CAPTURE",
+                        "partialCapture": "Transition for PARTIAL_CAPTURE",
+                        "paid": "Transition for PAID",
+                        "underpaid": "Transition for UNDERPAID",
+                        "cancelation": "Transition for CANCELLATION",
+                        "refund": "Transition for REFUND",
+                        "partialRefund": "Transition for PARTIAL_REFUND",
+                        "debit": "Transition for DEBIT",
+                        "reminder": "Transition for REMINDER",
+                        "vauthorization": "Transition for VAuthorization",
+                        "vsettlement": "Transition for VSettlement",
+                        "transfer": "Transition for TRANSFER",
+                        "invoice": "Transition for INVOICE",
+                        "failed": "Transition for FAILED"
+                    }
                 },
                 "log": {
                     "cardTitle": "Log entries",
-                    "notImplemented": "This feature is not implemented yet."
+                    "noEntries": "No log entries for this payment method yet."
                 }
             }
         },

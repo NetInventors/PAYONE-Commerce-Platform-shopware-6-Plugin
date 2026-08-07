@@ -12,10 +12,24 @@
                     <mt-button
                         variant="ghost"
                         size="default"
+                        :disabled="isSaving"
                         @click="onCancel"
                     >
                         {{ $t('payone-commerce-platform.payment-profile.detail.cancel') }}
                     </mt-button>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_smart_bar_save %}
+                    <sw-button-process
+                        :isLoading="isSaving"
+                        :processSuccess="processSuccess"
+                        variant="primary"
+                        size="default"
+                        @update:process-success="saveFinish"
+                        @click.prevent="onClickSave"
+                    >
+                        {{ $t('payone-commerce-platform.payment-profile.detail.save') }}
+                    </sw-button-process>
                 {% endblock %}
             </template>
         {% endblock %}
@@ -26,24 +40,35 @@
 
                 <sw-card-view>
                     {% block payone_payment_profile_detail_tabs %}
-                        <sw-tabs position-identifier="payone-payment-profile-detail-tabs">
+                        <sw-tabs
+                            v-if="profile"
+                            position-identifier="payone-payment-profile-detail-tabs"
+                        >
                             <sw-tabs-item
-                                :route="{ name: 'payone.payment_profile.detail.base', params: $route.params }"
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.base', params: $route.params }"
                                 :title="$t('payone-commerce-platform.payment-profile.detail.tab.base')"
                             >
                                 {{ $t('payone-commerce-platform.payment-profile.detail.tab.base') }}
                             </sw-tabs-item>
 
                             <sw-tabs-item
-                                :route="{ name: 'payone.payment_profile.detail.log', params: $route.params }"
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.log', params: $route.params }"
                                 :title="$t('payone-commerce-platform.payment-profile.detail.tab.log')"
+                                :disabled="isCreateMode"
                             >
                                 {{ $t('payone-commerce-platform.payment-profile.detail.tab.log') }}
                             </sw-tabs-item>
                         </sw-tabs>
                     {% endblock %}
 
-                    <router-view></router-view>
+                    <router-view
+                        v-if="profile"
+                        :profile="profile"
+                        :isLoading="isLoading"
+                        :isCreateMode="isCreateMode"
+                    ></router-view>
+
+                    <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>
                 </sw-card-view>
             </template>
         {% endblock %}

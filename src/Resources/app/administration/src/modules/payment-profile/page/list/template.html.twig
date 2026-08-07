@@ -1,5 +1,15 @@
 {% block payone_payment_profile_list %}
     <sw-page class="payone-payment-profile-list has--payone-commerce-platform--sidebar-menu">
+        {% block payone_payment_profile_list_search_bar %}
+            <template #search-bar>
+                <sw-search-bar
+                    initialSearchType="payone_commerce_platform_payment_profile"
+                    :initialSearch="term"
+                    @search="onSearch"
+                ></sw-search-bar>
+            </template>
+        {% endblock %}
+
         {% block payone_payment_profile_list_smart_bar_header %}
             <template #smart-bar-header>
                 <h2>
@@ -29,19 +39,47 @@
 
                 <div class="payone-payment-profile-list__body">
                     {% block payone_payment_profile_list_grid %}
-                        <sw-data-grid
-                            :dataSource="items"
+                        <sw-entity-listing
+                            v-if="items"
+                            :items="items"
                             :columns="columns"
                             :showSelection="false"
-                            :showActions="false"
                             :isLoading="isLoading"
                         >
-                            {% block payone_payment_profile_list_column_created_at %}
-                                <template #column-createdAt="{ item }">
-                                    <sw-time-ago :date="item.createdAt"></sw-time-ago>
+                            {% block payone_payment_profile_list_column_payment_method %}
+                                <template #column-paymentMethod.name="{ item }">
+                                    {{ item.paymentMethod ? item.paymentMethod.name : item.paymentMethodId }}
                                 </template>
                             {% endblock %}
-                        </sw-data-grid>
+
+                            {% block payone_payment_profile_list_column_authorization_method %}
+                                <template #column-authorizationMethod="{ item }">
+                                    {{ getAuthorizationMethodLabel(item.authorizationMethod) }}
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_column_active %}
+                                <template #column-active="{ item }">
+                                    <mt-badge :variant="item.active ? 'positive' : 'neutral'">
+                                        {{ $t(item.active
+                                            ? 'payone-commerce-platform.payment-profile.list.activeYes'
+                                            : 'payone-commerce-platform.payment-profile.list.activeNo') }}
+                                    </mt-badge>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_pagination %}
+                                <template #pagination>
+                                    <sw-pagination
+                                        :page="page"
+                                        :limit="limit"
+                                        :total="total"
+                                        :total-visible="10"
+                                        @page-change="onPageChange"
+                                    ></sw-pagination>
+                                </template>
+                            {% endblock %}
+                        </sw-entity-listing>
                     {% endblock %}
 
                     {% block payone_payment_profile_list_empty_state %}

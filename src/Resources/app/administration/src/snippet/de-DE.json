@@ -10,32 +10,98 @@
             "collapse": "Seitenleiste einklappen",
             "expand": "Seitenleiste ausklappen"
         },
+        "authorization-method": {
+            "preauthorization": "Vorautorisierung",
+            "authorization": "Autorisierung"
+        },
+        "state-machine-action": {
+            "cancel": "Stornieren",
+            "remind": "Erinnern",
+            "refund": "Erstatten",
+            "refund_partially": "Teilweise erstatten",
+            "reopen": "Wieder öffnen",
+            "pay": "Bezahlen",
+            "pay_partially": "Teilweise bezahlen",
+            "do_pay": "Zahlung verarbeiten",
+            "paid": "Bezahlt",
+            "paid_partially": "Teilweise bezahlt",
+            "process": "Zahlung verarbeiten",
+            "process_unconfirmed": "In Bearbeitung (unbestätigt)",
+            "authorize": "Autorisieren",
+            "chargeback": "Rückbuchung",
+            "fail": "Fehlschlagen"
+        },
         "payment-profile": {
             "list": {
                 "title": "Zahlungsprofile",
                 "description": "Zahlungsprofile verwalten",
                 "buttonCreate": "Profil hinzufügen",
                 "emptyTitle": "Noch keine Zahlungsprofile",
-                "emptySubline": "Diese Funktion ist noch nicht implementiert.",
+                "emptySubline": "Erstellen Sie ein Profil für eine Ihrer Zahlungsarten, um PAYONE-spezifische Einstellungen dafür zu konfigurieren.",
+                "activeYes": "Aktiv",
+                "activeNo": "Inaktiv",
                 "column": {
-                    "createdAt": "Erstellt am"
+                    "paymentMethod": "Zahlungsart",
+                    "technicalName": "Technischer Name",
+                    "authorizationMethod": "Autorisierungsmethode",
+                    "active": "Aktiv"
                 }
             },
             "detail": {
                 "title": "Zahlungsprofil",
                 "newTitle": "Neues Zahlungsprofil",
                 "cancel": "Abbrechen",
+                "save": "Speichern",
+                "loadError": "Das Zahlungsprofil konnte nicht geladen werden.",
+                "messageSaveSuccess": "Zahlungsprofil erfolgreich gespeichert.",
+                "messageSaveError": "Das Zahlungsprofil konnte nicht gespeichert werden.",
+                "messageSaveValidation": "Bitte wählen Sie eine Zahlungsart aus, bevor Sie speichern.",
                 "tab": {
                     "base": "Allgemein",
                     "log": "Log"
                 },
                 "base": {
-                    "cardTitle": "Allgemeine Informationen",
-                    "notImplemented": "Diese Funktion ist noch nicht implementiert."
+                    "identityCardTitle": "Zahlungsart",
+                    "labelPaymentMethod": "Zahlungsart",
+                    "helpPaymentMethod": "Die Shopware-Zahlungsart, die dieses Profil konfiguriert. Kann nach dem Anlegen nicht mehr geändert werden.",
+                    "labelTechnicalName": "Technischer Name",
+                    "helpTechnicalName": "Wird automatisch aus dem Handler-Identifier der gewählten Zahlungsart gesetzt.",
+                    "labelActive": "Aktiv",
+                    "authorizationCardTitle": "Autorisierung",
+                    "labelAuthorizationMethod": "Autorisierungsmethode",
+                    "labelProvideNarrativeText": "Verwendungszweck übermitteln",
+                    "credentialsCardTitle": "PAYONE Zugangsdaten",
+                    "credentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden.",
+                    "labelMerchantId": "Merchant ID",
+                    "labelAccountId": "Account ID",
+                    "labelPortalId": "Portal ID",
+                    "labelPortalKey": "Key",
+                    "statusMappingCardTitle": "Statusmapping",
+                    "statusMappingExpand": "Statusmapping anzeigen",
+                    "statusMappingCollapse": "Statusmapping ausblenden",
+                    "statusMappingHint": "15 Zahlungsstatus-Übergänge übernehmen die allgemeine Plugin-Konfiguration. Zum individuellen Überschreiben für diese Zahlungsart bitte ausklappen.",
+                    "statusInherit": "Aus Plugin-Konfiguration übernehmen",
+                    "status": {
+                        "appointed": "Statuswechsel für APPOINTED",
+                        "capture": "Statuswechsel für CAPTURE",
+                        "partialCapture": "Statuswechsel für PARTIAL_CAPTURE",
+                        "paid": "Statuswechsel für PAID",
+                        "underpaid": "Statuswechsel für UNDERPAID",
+                        "cancelation": "Statuswechsel für CANCELLATION",
+                        "refund": "Statuswechsel für REFUND",
+                        "partialRefund": "Statuswechsel für PARTIAL_REFUND",
+                        "debit": "Statuswechsel für DEBIT",
+                        "reminder": "Statuswechsel für REMINDER",
+                        "vauthorization": "Statuswechsel für VAuthorization",
+                        "vsettlement": "Statuswechsel für VSettlement",
+                        "transfer": "Statuswechsel für TRANSFER",
+                        "invoice": "Statuswechsel für INVOICE",
+                        "failed": "Statuswechsel für FAILED"
+                    }
                 },
                 "log": {
                     "cardTitle": "Log-Einträge",
-                    "notImplemented": "Diese Funktion ist noch nicht implementiert."
+                    "noEntries": "Für diese Zahlungsart liegen noch keine Log-Einträge vor."
                 }
             }
         },
