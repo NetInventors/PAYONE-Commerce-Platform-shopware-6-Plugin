@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/platform/master/src/Core/System/SystemConfig/Schema/config.xsd"
+>
+    <card>
+        <title>Configuration</title>
+        <title lang="de-DE">Konfiguration</title>
+
+        <input-field type="bool">
+            <name>active</name>
+            <label>Active in this sales channel</label>
+            <label lang="de-DE">Aktiv in diesem Verkaufskanal</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>minimumLogLevel</name>
+            <label>Minimum log level</label>
+            <label lang="de-DE">Minimum Log-Level</label>
+            <helpText>From which log level should be logged?</helpText>
+            <helpText lang="de-DE">Ab welchem Log-Level soll geloggt werden?</helpText>
+            <defaultValue>100</defaultValue>
+            <options>
+                <option>
+                    <id>100</id>
+                    <name>Debug</name>
+                    <name lang="de-DE">Debug</name>
+                </option>
+                <option>
+                    <id>200</id>
+                    <name>Info</name>
+                    <name lang="de-DE">Info</name>
+                </option>
+                <option>
+                    <id>250</id>
+                    <name>Notice</name>
+                    <name lang="de-DE">Notiz</name>
+                </option>
+                <option>
+                    <id>300</id>
+                    <name>Warning</name>
+                    <name lang="de-DE">Warnung</name>
+                </option>
+                <option>
+                    <id>400</id>
+                    <name>Error</name>
+                    <name lang="de-DE">Fehler</name>
+                </option>
+                <option>
+                    <id>500</id>
+                    <name>Critical</name>
+                    <name lang="de-DE">Kritisch</name>
+                </option>
+                <option>
+                    <id>550</id>
+                    <name>Alert</name>
+                    <name lang="de-DE">Alarm</name>
+                </option>
+                <option>
+                    <id>600</id>
+                    <name>Emergency</name>
+                    <name lang="de-DE">Notfall</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>keepLogsDays</name>
+            <label>Keep logs for</label>
+            <label lang="de-DE">Logs aufbewahren für</label>
+            <helpText>Log entries older than this number of days will be automatically deleted. Choose "Forever" to keep all logs.</helpText>
+            <helpText lang="de-DE">Log-Einträge älter als diese Anzahl von Tagen werden automatisch gelöscht. Wählen Sie "Für immer", um alle Logs zu behalten.</helpText>
+            <defaultValue>forever</defaultValue>
+            <options>
+                <option>
+                    <id>forever</id>
+                    <name>Forever</name>
+                    <name lang="de-DE">Für immer</name>
+                </option>
+                <option>
+                    <id>30</id>
+                    <name>30 days</name>
+                    <name lang="de-DE">30 Tage</name>
+                </option>
+                <option>
+                    <id>60</id>
+                    <name>60 days</name>
+                    <name lang="de-DE">60 Tage</name>
+                </option>
+                <option>
+                    <id>90</id>
+                    <name>90 days</name>
+                    <name lang="de-DE">90 Tage</name>
+                </option>
+                <option>
+                    <id>120</id>
+                    <name>120 days</name>
+                    <name lang="de-DE">120 Tage</name>
+                </option>
+            </options>
+        </input-field>
+    </card>
+</config>

@@ -1,0 +1,21 @@
+{% block payone_payment_profile_detail_base %}
+    <div class="payone-payment-profile-detail-base">
+        {% block payone_payment_profile_detail_base_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-base-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.base.cardTitle')"
+            >
+                {% block payone_payment_profile_detail_base_empty %}
+                    <div class="payone-payment-profile-detail-placeholder">
+                        <mt-icon
+                            name="regular-credit-card"
+                            size="2rem"
+                            :color="'var(--color-text-tertiary-default, #9ca3af)'"
+                        ></mt-icon>
+                        <p>{{ $t('payone-commerce-platform.payment-profile.detail.base.notImplemented') }}</p>
+                    </div>
+                {% endblock %}
+            </mt-card>
+        {% endblock %}
+    </div>
+{% endblock %}

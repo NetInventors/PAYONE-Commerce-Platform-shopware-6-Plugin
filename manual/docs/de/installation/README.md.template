@@ -1,0 +1,3 @@
+# Installation
+
+Installieren Sie das Plugin über den Plugin-Manager oder laden Sie es unter "/custom/plugins/" hoch. Das Plugin-Verzeichnis sollte "{{ plugin_name }}" heißen.

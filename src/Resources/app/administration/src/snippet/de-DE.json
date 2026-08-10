@@ -1,0 +1,99 @@
+{
+    "payone-commerce-platform": {
+        "settings-item": {
+            "label": "PAYONE Commerce"
+        },
+        "sidebar-menu": {
+            "title": "PAYONE Commerce",
+            "profiles": "Profile",
+            "logs": "Logs",
+            "collapse": "Seitenleiste einklappen",
+            "expand": "Seitenleiste ausklappen"
+        },
+        "payment-profile": {
+            "list": {
+                "title": "Zahlungsprofile",
+                "description": "Zahlungsprofile verwalten",
+                "buttonCreate": "Profil hinzufügen",
+                "emptyTitle": "Noch keine Zahlungsprofile",
+                "emptySubline": "Diese Funktion ist noch nicht implementiert.",
+                "column": {
+                    "createdAt": "Erstellt am"
+                }
+            },
+            "detail": {
+                "title": "Zahlungsprofil",
+                "newTitle": "Neues Zahlungsprofil",
+                "cancel": "Abbrechen",
+                "tab": {
+                    "base": "Allgemein",
+                    "log": "Log"
+                },
+                "base": {
+                    "cardTitle": "Allgemeine Informationen",
+                    "notImplemented": "Diese Funktion ist noch nicht implementiert."
+                },
+                "log": {
+                    "cardTitle": "Log-Einträge",
+                    "notImplemented": "Diese Funktion ist noch nicht implementiert."
+                }
+            }
+        },
+        "log": {
+            "list": {
+                "title": "Logs",
+                "description": "PAYONE Commerce Platform Log-Einträge anzeigen",
+                "emptyTitle": "Keine Log-Einträge gefunden",
+                "titleSidebarItemRefresh": "Aktualisieren",
+                "column": {
+                    "level": "Level",
+                    "message": "Nachricht",
+                    "paymentMethod": "Zahlungsart",
+                    "order": "Bestellung",
+                    "channel": "Kanal",
+                    "createdAt": "Erstellt am"
+                }
+            },
+            "level": {
+                "100": "Debug",
+                "200": "Info",
+                "250": "Hinweis",
+                "300": "Warnung",
+                "400": "Fehler",
+                "500": "Kritisch",
+                "550": "Alarm",
+                "600": "Notfall"
+            },
+            "detail": {
+                "title": "Log-Eintrag",
+                "titleWithDate": "Log-Eintrag — {date}",
+                "back": "Zurück",
+                "loadError": "Der Log-Eintrag konnte nicht geladen werden.",
+                "cardTitle": "Log-Details",
+                "level": "Level",
+                "message": "Nachricht",
+                "channel": "Kanal",
+                "processId": "Prozess-ID",
+                "paymentMethod": "Zahlungsart",
+                "order": "Bestellung",
+                "createdAt": "Erstellt am",
+                "contextCardTitle": "Kontext",
+                "extraCardTitle": "Extra"
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "levelLabel": "Log-Level",
+                "paymentMethodLabel": "Zahlungsarten",
+                "orderLabel": "Bestellungen",
+                "level": {
+                    "none": "Alle Level"
+                }
+            }
+        }
+    },
+    "global": {
+        "entities": {
+            "payone_commerce_platform_log": "Logs"
+        }
+    }
+}
