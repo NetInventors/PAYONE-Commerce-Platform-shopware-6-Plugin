@@ -16,6 +16,57 @@
         </input-field>
 
         <input-field type="single-select">
+            <name>minimumLogLevel</name>
+            <label>Minimum log level</label>
+            <label lang="de-DE">Minimum Log-Level</label>
+            <helpText>From which log level should be logged?</helpText>
+            <helpText lang="de-DE">Ab welchem Log-Level soll geloggt werden?</helpText>
+            <defaultValue>100</defaultValue>
+            <options>
+                <option>
+                    <id>100</id>
+                    <name>Debug</name>
+                    <name lang="de-DE">Debug</name>
+                </option>
+                <option>
+                    <id>200</id>
+                    <name>Info</name>
+                    <name lang="de-DE">Info</name>
+                </option>
+                <option>
+                    <id>250</id>
+                    <name>Notice</name>
+                    <name lang="de-DE">Notiz</name>
+                </option>
+                <option>
+                    <id>300</id>
+                    <name>Warning</name>
+                    <name lang="de-DE">Warnung</name>
+                </option>
+                <option>
+                    <id>400</id>
+                    <name>Error</name>
+                    <name lang="de-DE">Fehler</name>
+                </option>
+                <option>
+                    <id>500</id>
+                    <name>Critical</name>
+                    <name lang="de-DE">Kritisch</name>
+                </option>
+                <option>
+                    <id>550</id>
+                    <name>Alert</name>
+                    <name lang="de-DE">Alarm</name>
+                </option>
+                <option>
+                    <id>600</id>
+                    <name>Emergency</name>
+                    <name lang="de-DE">Notfall</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field type="single-select">
             <name>keepLogsDays</name>
             <label>Keep logs for</label>
             <label lang="de-DE">Logs aufbewahren für</label>

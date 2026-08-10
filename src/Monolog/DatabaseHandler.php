@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Monolog;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -14,7 +13,6 @@ use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Serializer\Exception\ExceptionInterface;
 
 final class DatabaseHandler extends AbstractProcessingHandler
 {
@@ -35,12 +33,20 @@ final class DatabaseHandler extends AbstractProcessingHandler
         parent::__construct($level, $bubble);
     }
 
-    /**
-     * @throws ExceptionInterface|\JsonException|Exception
-     * @psalm-suppress InternalClass
-     */
     #[\Override]
     protected function write(LogRecord $record): void
+    {
+        try {
+            $this->persist($record);
+        } catch (\Throwable) {
+            // A failure to log must never break the code path that triggered the log call.
+        }
+    }
+
+    /**
+     * @psalm-suppress InternalClass
+     */
+    private function persist(LogRecord $record): void
     {
         $context     = $record->context;
         $mainRequest = $this->requestStack->getMainRequest();
@@ -55,7 +61,7 @@ final class DatabaseHandler extends AbstractProcessingHandler
         }
 
         $pluginConfig = $this->configFactory->create($salesChannelId);
-        if ($this->level < $pluginConfig->getMinimumLogLevel()) {
+        if ($this->level->value < $pluginConfig->getMinimumLogLevel()) {
             return;
         }
 
@@ -82,7 +88,7 @@ final class DatabaseHandler extends AbstractProcessingHandler
 
         $envelope = [
             'id'                => Uuid::randomBytes(),
-            'message'           => $record->message,
+            'message'           => mb_substr($record->message, 0, 255),
             'level'             => $record->level->value,
             'channel'           => $channel,
             'context'           => json_encode($record->context, JSON_THROW_ON_ERROR),
@@ -98,10 +104,25 @@ final class DatabaseHandler extends AbstractProcessingHandler
         try {
             $this->connection->insert('payone_commerce_platform_log', $envelope);
         } catch (\Throwable) {
-            $envelope['context'] = '{}';
-            $envelope['extra']   = '{}';
-
-            $this->connection->insert('payone_commerce_platform_log', $envelope);
+            // The first attempt can fail for reasons unrelated to context/extra, e.g. an FK
+            // violation on payment_method_id/order_id logged before the referenced row is
+            // committed. The retry therefore strips every nullable/constrained column instead
+            // of repeating the same values, keeping only the columns with no FK or JSON check.
+            // A failure here propagates to write()'s catch-all — there is no third attempt.
+            $this->connection->insert('payone_commerce_platform_log', [
+                'id'                => $envelope['id'],
+                'message'           => $envelope['message'],
+                'level'             => $envelope['level'],
+                'channel'           => $envelope['channel'],
+                'context'           => '{}',
+                'extra'             => '{}',
+                'payment_method_id' => null,
+                'order_id'          => null,
+                'order_version_id'  => null,
+                'process_id'        => $envelope['process_id'],
+                'updated_at'        => null,
+                'created_at'        => $envelope['created_at'],
+            ]);
         }
     }
 }
