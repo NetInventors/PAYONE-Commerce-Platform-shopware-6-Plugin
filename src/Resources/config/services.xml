@@ -18,6 +18,11 @@
             <argument type="service" id="request_stack" />
         </service>
 
+        <service id="NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver">
+            <argument type="service" id="payone_commerce_platform_payment_profile.repository" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory" />
+        </service>
+
         <service
             id="payone_commerce_platform.plugin_config"
             class="NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface"

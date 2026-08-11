@@ -28,6 +28,7 @@ Component.register('payone-payment-profile-list', {
             sortDirection: 'ASC',
             naturalSorting: true,
             isLoading: false,
+            additionalFilters: [],
         };
     },
 
@@ -42,6 +43,7 @@ Component.register('payone-payment-profile-list', {
 
             criteria.addSorting(Criteria.sort(this.sortBy, this.sortDirection, this.naturalSorting));
             criteria.addAssociation('paymentMethod');
+            criteria.addAssociation('salesChannel');
 
             if ('' !== term) {
                 criteria.addFilter(Criteria.multi('OR', [
@@ -49,6 +51,8 @@ Component.register('payone-payment-profile-list', {
                     Criteria.contains('technicalName', term),
                 ]));
             }
+
+            this.additionalFilters.forEach(filter => criteria.addFilter(filter));
 
             return criteria;
         },
@@ -65,11 +69,17 @@ Component.register('payone-payment-profile-list', {
                 {
                     property: 'technicalName',
                     label: this.$t('payone-commerce-platform.payment-profile.list.column.technicalName'),
+                    routerLink: 'payone.payment_profile.detail',
                     allowResize: true,
                 },
                 {
                     property: 'authorizationMethod',
                     label: this.$t('payone-commerce-platform.payment-profile.list.column.authorizationMethod'),
+                    allowResize: true,
+                },
+                {
+                    property: 'salesChannel',
+                    label: this.$t('payone-commerce-platform.payment-profile.list.column.salesChannel'),
                     allowResize: true,
                 },
                 {
@@ -100,12 +110,29 @@ Component.register('payone-payment-profile-list', {
             this.$router.push({ name: 'payone.payment_profile.create' });
         },
 
+        onFilterChanged(filters) {
+            this.additionalFilters = filters;
+            this.getList();
+        },
+
+        onRefresh() {
+            this.getList();
+        },
+
         getAuthorizationMethodLabel(authorizationMethod) {
             if (!authorizationMethod) {
                 return '–';
             }
 
             return this.$t('payone-commerce-platform.authorization-method.' + authorizationMethod);
+        },
+
+        getSalesChannelLabel(item) {
+            if (!item.salesChannelId) {
+                return this.$t('payone-commerce-platform.payment-profile.list.allSalesChannels');
+            }
+
+            return item.salesChannel ? item.salesChannel.name : item.salesChannelId;
         },
     },
 });

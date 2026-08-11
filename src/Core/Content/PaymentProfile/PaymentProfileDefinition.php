@@ -15,6 +15,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Field\JsonField;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\ManyToOneAssociationField;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\StringField;
 use Shopware\Core\Framework\DataAbstractionLayer\FieldCollection;
+use Shopware\Core\System\SalesChannel\SalesChannelDefinition;
 
 final class PaymentProfileDefinition extends EntityDefinition
 {
@@ -46,26 +47,27 @@ final class PaymentProfileDefinition extends EntityDefinition
     {
         $data = parent::getDefaults();
 
-        $data['active']                = true;
-        $data['merchantId']            = 'inherit';
-        $data['accountId']             = 'inherit';
-        $data['portalId']              = 'inherit';
-        $data['portalKey']             = 'inherit';
-        $data['statusAppointed']       = 'inherit';
-        $data['statusCapture']         = 'inherit';
-        $data['statusPartialCapture']  = 'inherit';
-        $data['statusPaid']            = 'inherit';
-        $data['statusUnderpaid']       = 'inherit';
-        $data['statusCancelation']     = 'inherit';
-        $data['statusRefund']          = 'inherit';
-        $data['statusPartialRefund']   = 'inherit';
-        $data['statusDebit']           = 'inherit';
-        $data['statusReminder']        = 'inherit';
-        $data['statusVauthorization']  = 'inherit';
-        $data['statusVsettlement']     = 'inherit';
-        $data['statusTransfer']        = 'inherit';
-        $data['statusInvoice']         = 'inherit';
-        $data['statusFailed']          = 'inherit';
+        $data['active']               = true;
+        $data['authorizationMethod']  = 'inherit';
+        $data['merchantId']           = 'inherit';
+        $data['accountId']            = 'inherit';
+        $data['portalId']             = 'inherit';
+        $data['portalKey']            = 'inherit';
+        $data['statusAppointed']      = 'inherit';
+        $data['statusCapture']        = 'inherit';
+        $data['statusPartialCapture'] = 'inherit';
+        $data['statusPaid']           = 'inherit';
+        $data['statusUnderpaid']      = 'inherit';
+        $data['statusCancelation']    = 'inherit';
+        $data['statusRefund']         = 'inherit';
+        $data['statusPartialRefund']  = 'inherit';
+        $data['statusDebit']          = 'inherit';
+        $data['statusReminder']       = 'inherit';
+        $data['statusVauthorization'] = 'inherit';
+        $data['statusVsettlement']    = 'inherit';
+        $data['statusTransfer']       = 'inherit';
+        $data['statusInvoice']        = 'inherit';
+        $data['statusFailed']         = 'inherit';
 
         return $data;
     }
@@ -89,6 +91,19 @@ final class PaymentProfileDefinition extends EntityDefinition
                     'paymentMethod',
                     'payment_method_id',
                     PaymentMethodDefinition::class,
+                    'id',
+                    false,
+                ),
+
+                new FkField(
+                    'sales_channel_id',
+                    'salesChannelId',
+                    SalesChannelDefinition::class,
+                ),
+                new ManyToOneAssociationField(
+                    'salesChannel',
+                    'sales_channel_id',
+                    SalesChannelDefinition::class,
                     'id',
                     false,
                 ),

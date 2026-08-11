@@ -151,6 +151,28 @@
             <required>true</required>
         </input-field>
 
+        <input-field type="single-select">
+            <name>authorizationMethod</name>
+            <label>Authorization method</label>
+            <label lang="de-DE">Autorisierungsmethode</label>
+            <helpText>Default authorization method used for payment profiles that do not override it.</helpText>
+            <helpText lang="de-DE">Standard-Autorisierungsmethode für Zahlungsprofile, die diese nicht überschreiben.</helpText>
+            <defaultValue>preauthorization</defaultValue>
+            <options>
+                <option>
+                    <id>preauthorization</id>
+                    <name>Pre-authorization</name>
+                    <name lang="de-DE">Vorautorisierung</name>
+                </option>
+                <option>
+                    <id>authorization</id>
+                    <name>Authorization</name>
+                    <name lang="de-DE">Autorisierung</name>
+                </option>
+            </options>
+            <required>true</required>
+        </input-field>
+
         <input-field type="bool">
             <name>saveUserEnteredDataToCustomer</name>
             <label>Save user entered data to customer</label>

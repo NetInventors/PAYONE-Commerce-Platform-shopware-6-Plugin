@@ -10,7 +10,7 @@ interface PluginConfigStructInterface
 
     public function getMinimumLogLevel(): int;
 
-    public function getKeepLogsDays(): ?int;
+    public function getKeepLogsDays(): int|null;
 
     public function getMerchantId(): string;
 
@@ -21,6 +21,8 @@ interface PluginConfigStructInterface
     public function getPortalKey(): string;
 
     public function getTransactionMode(): string;
+
+    public function getAuthorizationMethod(): string;
 
     public function isSaveUserEnteredDataToCustomer(): bool;
 

@@ -11,12 +11,13 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
     public function __construct(
         private bool $active = false,
         private int $minimumLogLevel = Level::Debug->value,
-        private ?int $keepLogsDays = null,
+        private int|null $keepLogsDays = null,
         private string $merchantId = '',
         private string $accountId = '',
         private string $portalId = '',
         private string $portalKey = '',
         private string $transactionMode = 'test',
+        private string $authorizationMethod = 'preauthorization',
         private bool $saveUserEnteredDataToCustomer = false,
         private bool $submitOrderLineItems = false,
         private string $statusAppointed = 'reopen',
@@ -59,7 +60,7 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
      * @psalm-mutation-free
      */
     #[\Override]
-    public function getKeepLogsDays(): ?int
+    public function getKeepLogsDays(): int|null
     {
         return $this->keepLogsDays;
     }
@@ -107,6 +108,15 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
     public function getTransactionMode(): string
     {
         return $this->transactionMode;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    #[\Override]
+    public function getAuthorizationMethod(): string
+    {
+        return $this->authorizationMethod;
     }
 
     /**

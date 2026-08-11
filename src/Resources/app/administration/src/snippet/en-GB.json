@@ -11,6 +11,7 @@
             "expand": "Expand sidebar"
         },
         "authorization-method": {
+            "inherit": "Inherit from plugin configuration",
             "preauthorization": "Preauthorization",
             "authorization": "Authorization"
         },
@@ -38,12 +39,13 @@
                 "buttonCreate": "Add profile",
                 "emptyTitle": "No payment profiles yet",
                 "emptySubline": "Create a profile for one of your payment methods to configure PAYONE-specific settings for it.",
-                "activeYes": "Active",
-                "activeNo": "Inactive",
+                "allSalesChannels": "All sales channels",
+                "titleSidebarItemRefresh": "Refresh",
                 "column": {
                     "paymentMethod": "Payment method",
                     "technicalName": "Technical name",
                     "authorizationMethod": "Authorization method",
+                    "salesChannel": "Sales channel",
                     "active": "Active"
                 }
             },
@@ -56,18 +58,22 @@
                 "messageSaveSuccess": "Payment profile saved successfully.",
                 "messageSaveError": "The payment profile could not be saved.",
                 "messageSaveValidation": "Please select a payment method before saving.",
+                "labelSalesChannel": "Sales channel",
+                "optionAllSalesChannels": "All sales channels",
+                "messageCombinationExists": "A profile for this combination of payment method and sales channel already exists. Please choose a different sales channel or payment method.",
+                "messageCombinationCheckError": "The existing payment profiles could not be checked. Please try again.",
                 "tab": {
                     "base": "General",
+                    "statusMapping": "Status mapping",
                     "log": "Log"
                 },
                 "base": {
-                    "identityCardTitle": "Payment method",
+                    "identityCardTitle": "General",
                     "labelPaymentMethod": "Payment method",
                     "helpPaymentMethod": "The Shopware payment method this profile configures. Cannot be changed after creation.",
                     "labelTechnicalName": "Technical name",
                     "helpTechnicalName": "Automatically set from the selected payment method's handler identifier.",
                     "labelActive": "Active",
-                    "authorizationCardTitle": "Authorization",
                     "labelAuthorizationMethod": "Authorization method",
                     "labelProvideNarrativeText": "Provide narrative text",
                     "credentialsCardTitle": "PAYONE credentials",
@@ -75,12 +81,13 @@
                     "labelMerchantId": "Merchant ID",
                     "labelAccountId": "Account ID",
                     "labelPortalId": "Portal ID",
-                    "labelPortalKey": "Key",
-                    "statusMappingCardTitle": "Status mapping",
-                    "statusMappingExpand": "Show status mapping",
-                    "statusMappingCollapse": "Hide status mapping",
-                    "statusMappingHint": "15 payment status transitions inherit from the plugin's general configuration. Expand to override them individually for this payment method.",
-                    "statusInherit": "Inherit from plugin configuration",
+                    "labelPortalKey": "Key"
+                },
+                "status-mapping": {
+                    "captureCardTitle": "Capture & payment",
+                    "refundCardTitle": "Refunds & cancellation",
+                    "otherCardTitle": "Other events",
+                    "inherit": "Inherit from plugin configuration",
                     "status": {
                         "appointed": "Transition for APPOINTED",
                         "capture": "Transition for CAPTURE",
@@ -102,6 +109,21 @@
                 "log": {
                     "cardTitle": "Log entries",
                     "noEntries": "No log entries for this payment method yet."
+                }
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "paymentMethodLabel": "Payment methods",
+                "salesChannelLabel": "Sales channels",
+                "authorizationMethodLabel": "Authorization method",
+                "activeLabel": "Status",
+                "authorization-method": {
+                    "none": "All authorization methods"
+                },
+                "active": {
+                    "none": "All",
+                    "active": "Active",
+                    "inactive": "Inactive"
                 }
             }
         },
@@ -159,7 +181,8 @@
     },
     "global": {
         "entities": {
-            "payone_commerce_platform_log": "Logs"
+            "payone_commerce_platform_log": "Logs",
+            "payone_commerce_platform_payment_profile": "PAYONE profiles"
         }
     }
 }

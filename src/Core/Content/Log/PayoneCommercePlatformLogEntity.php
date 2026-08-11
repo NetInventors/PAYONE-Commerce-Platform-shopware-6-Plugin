@@ -21,17 +21,17 @@ final class PayoneCommercePlatformLogEntity extends Entity
 
     protected string $channel = self::CHANNEL_PAYONE_COMMERCE_PLATFORM;
 
-    protected ?array $context = null;
+    protected array|null $context = null;
 
-    protected ?array $extra = null;
+    protected array|null $extra = null;
 
-    protected ?string $paymentMethodId = null;
+    protected string|null $paymentMethodId = null;
 
-    protected ?PaymentMethodEntity $paymentMethod = null;
+    protected PaymentMethodEntity|null $paymentMethod = null;
 
-    protected ?string $orderId = null;
+    protected string|null $orderId = null;
 
-    protected ?OrderEntity $order = null;
+    protected OrderEntity|null $order = null;
 
     protected string $processId = '';
 
@@ -77,12 +77,12 @@ final class PayoneCommercePlatformLogEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getContext(): ?array
+    public function getContext(): array|null
     {
         return $this->context;
     }
 
-    public function setContext(?array $context): void
+    public function setContext(array|null $context): void
     {
         $this->context = $context;
     }
@@ -90,12 +90,12 @@ final class PayoneCommercePlatformLogEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getExtra(): ?array
+    public function getExtra(): array|null
     {
         return $this->extra;
     }
 
-    public function setExtra(?array $extra): void
+    public function setExtra(array|null $extra): void
     {
         $this->extra = $extra;
     }
@@ -103,12 +103,12 @@ final class PayoneCommercePlatformLogEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getPaymentMethodId(): ?string
+    public function getPaymentMethodId(): string|null
     {
         return $this->paymentMethodId;
     }
 
-    public function setPaymentMethodId(?string $paymentMethodId): void
+    public function setPaymentMethodId(string|null $paymentMethodId): void
     {
         $this->paymentMethodId = $paymentMethodId;
     }
@@ -116,12 +116,12 @@ final class PayoneCommercePlatformLogEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getPaymentMethod(): ?PaymentMethodEntity
+    public function getPaymentMethod(): PaymentMethodEntity|null
     {
         return $this->paymentMethod;
     }
 
-    public function setPaymentMethod(?PaymentMethodEntity $paymentMethod): void
+    public function setPaymentMethod(PaymentMethodEntity|null $paymentMethod): void
     {
         $this->paymentMethod = $paymentMethod;
     }
@@ -129,12 +129,12 @@ final class PayoneCommercePlatformLogEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getOrderId(): ?string
+    public function getOrderId(): string|null
     {
         return $this->orderId;
     }
 
-    public function setOrderId(?string $orderId): void
+    public function setOrderId(string|null $orderId): void
     {
         $this->orderId = $orderId;
     }
@@ -142,12 +142,12 @@ final class PayoneCommercePlatformLogEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getOrder(): ?OrderEntity
+    public function getOrder(): OrderEntity|null
     {
         return $this->order;
     }
 
-    public function setOrder(?OrderEntity $order): void
+    public function setOrder(OrderEntity|null $order): void
     {
         $this->order = $order;
     }

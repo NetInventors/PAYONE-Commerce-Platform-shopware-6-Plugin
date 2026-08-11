@@ -6,18 +6,44 @@
                 :title="$t('payone-commerce-platform.payment-profile.detail.base.identityCardTitle')"
                 :isLoading="isLoading"
             >
-                {% block payone_payment_profile_detail_base_payment_method %}
-                    <sw-entity-single-select
-                        :modelValue="profile.paymentMethodId"
-                        @update:modelValue="onPaymentMethodChange($event)"
-                        entity="payment_method"
-                        labelProperty="name"
-                        :criteria="paymentMethodCriteria"
-                        :disabled="!isCreateMode"
-                        :label="$t('payone-commerce-platform.payment-profile.detail.base.labelPaymentMethod')"
-                        :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpPaymentMethod')"
-                        required
-                    ></sw-entity-single-select>
+                {% block payone_payment_profile_detail_base_identity_row %}
+                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                        {% block payone_payment_profile_detail_base_payment_method %}
+                            <sw-entity-single-select
+                                :value="profile.paymentMethodId"
+                                @update:value="onPaymentMethodChange($event)"
+                                entity="payment_method"
+                                labelProperty="name"
+                                :criteria="paymentMethodCriteria"
+                                :disabled="!isCreateMode"
+                                :error="paymentProfileCombinationError"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelPaymentMethod')"
+                                :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpPaymentMethod')"
+                                required
+                            ></sw-entity-single-select>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_base_sales_channel %}
+                            <sw-entity-single-select
+                                class="pcp-payment-profile-detail-base-sales-channel-select"
+                                :value="profile.salesChannelId"
+                                @update:value="onSalesChannelChange($event)"
+                                entity="sales_channel"
+                                labelProperty="name"
+                                :resetOption="$t('payone-commerce-platform.payment-profile.detail.optionAllSalesChannels')"
+                                :error="paymentProfileCombinationError"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.labelSalesChannel')"
+                            ></sw-entity-single-select>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_base_active %}
+                            <mt-switch
+                                v-model="profile.active"
+                                bordered
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelActive')"
+                            ></mt-switch>
+                        {% endblock %}
+                    </sw-container>
                 {% endblock %}
 
                 {% block payone_payment_profile_detail_base_technical_name %}
@@ -29,36 +55,25 @@
                     ></mt-text-field>
                 {% endblock %}
 
-                {% block payone_payment_profile_detail_base_active %}
-                    <mt-switch
-                        v-model="profile.active"
-                        :label="$t('payone-commerce-platform.payment-profile.detail.base.labelActive')"
-                    ></mt-switch>
+                {% block payone_payment_profile_detail_base_authorization_row %}
+                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                        {% block payone_payment_profile_detail_base_authorization_method %}
+                            <mt-select
+                                v-model="profile.authorizationMethod"
+                                :options="authorizationMethodOptions"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelAuthorizationMethod')"
+                            ></mt-select>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_base_provide_narrative_text %}
+                            <mt-switch
+                                v-model="profile.provideNarrativeText"
+                                bordered
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelProvideNarrativeText')"
+                            ></mt-switch>
+                        {% endblock %}
+                    </sw-container>
                 {% endblock %}
-            </mt-card>
-        {% endblock %}
-
-        {% block payone_payment_profile_detail_base_authorization_card %}
-            <mt-card
-                position-identifier="payone-payment-profile-detail-base-authorization-card"
-                :title="$t('payone-commerce-platform.payment-profile.detail.base.authorizationCardTitle')"
-            >
-                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
-                    {% block payone_payment_profile_detail_base_authorization_method %}
-                        <mt-select
-                            v-model="profile.authorizationMethod"
-                            :options="authorizationMethodOptions"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelAuthorizationMethod')"
-                        ></mt-select>
-                    {% endblock %}
-
-                    {% block payone_payment_profile_detail_base_provide_narrative_text %}
-                        <mt-switch
-                            v-model="profile.provideNarrativeText"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelProvideNarrativeText')"
-                        ></mt-switch>
-                    {% endblock %}
-                </sw-container>
             </mt-card>
         {% endblock %}
 
@@ -104,56 +119,6 @@
                         ></mt-text-field>
                     {% endblock %}
                 </sw-container>
-            </mt-card>
-        {% endblock %}
-
-        {% block payone_payment_profile_detail_base_status_mapping_card %}
-            <mt-card
-                position-identifier="payone-payment-profile-detail-base-status-mapping-card"
-                :title="$t('payone-commerce-platform.payment-profile.detail.base.statusMappingCardTitle')"
-            >
-                <template #headerRight>
-                    {% block payone_payment_profile_detail_base_status_mapping_toggle %}
-                        <mt-button
-                            variant="ghost"
-                            size="small"
-                            @click="toggleStatusMapping"
-                        >
-                            <mt-icon
-                                :name="isStatusMappingExpanded ? 'regular-chevron-up-xs' : 'regular-chevron-down-xs'"
-                                size="16"
-                            ></mt-icon>
-
-                            {{ $t(isStatusMappingExpanded
-                                ? 'payone-commerce-platform.payment-profile.detail.base.statusMappingCollapse'
-                                : 'payone-commerce-platform.payment-profile.detail.base.statusMappingExpand') }}
-                        </mt-button>
-                    {% endblock %}
-                </template>
-
-                <template #default>
-                    {% block payone_payment_profile_detail_base_status_mapping_hint %}
-                        <p v-if="!isStatusMappingExpanded" class="pcp-payment-profile-detail-base-status-hint">
-                            {{ $t('payone-commerce-platform.payment-profile.detail.base.statusMappingHint') }}
-                        </p>
-                    {% endblock %}
-
-                    {% block payone_payment_profile_detail_base_status_mapping_fields %}
-                        <sw-container
-                            v-if="isStatusMappingExpanded"
-                            columns="repeat(auto-fit, minmax(250px, 1fr))"
-                            gap="0 32px"
-                        >
-                            <mt-select
-                                v-for="field in $options.STATUS_FIELDS"
-                                :key="field"
-                                v-model="profile[field]"
-                                :options="statusMappingOptions"
-                                :label="statusFieldLabel(field)"
-                            ></mt-select>
-                        </sw-container>
-                    {% endblock %}
-                </template>
             </mt-card>
         {% endblock %}
     </div>

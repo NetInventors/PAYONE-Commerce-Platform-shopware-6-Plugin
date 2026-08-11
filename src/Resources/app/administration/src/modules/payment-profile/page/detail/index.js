@@ -1,6 +1,7 @@
 import template from './template.html.twig';
 import './style.scss';
 import './tabs/base';
+import './tabs/status-mapping';
 import './tabs/log';
 
 const { Component, Mixin } = Shopware;
@@ -50,7 +51,24 @@ Component.register('payone-payment-profile-detail', {
             isLoading: false,
             isSaving: false,
             processSuccess: false,
+            paymentProfileCombinationError: null,
         };
+    },
+
+    watch: {
+        'profile.paymentMethodId': {
+            immediate: true,
+            handler() {
+                this.checkPaymentProfileCombination();
+            },
+        },
+
+        'profile.salesChannelId': {
+            immediate: true,
+            handler() {
+                this.checkPaymentProfileCombination();
+            },
+        },
     },
 
     computed: {
@@ -94,9 +112,10 @@ Component.register('payone-payment-profile-detail', {
             if (this.isCreateMode) {
                 this.profile = this.repository.create(Shopware.Context.api);
                 this.profile.paymentMethodId = null;
+                this.profile.salesChannelId = null;
                 this.profile.technicalName = '';
                 this.profile.active = true;
-                this.profile.authorizationMethod = null;
+                this.profile.authorizationMethod = 'inherit';
                 this.profile.provideNarrativeText = null;
                 this.profile.merchantId = 'inherit';
                 this.profile.accountId = 'inherit';
@@ -126,10 +145,53 @@ Component.register('payone-payment-profile-detail', {
             });
         },
 
+        async checkPaymentProfileCombination() {
+            if (!this.profile || !this.profile.paymentMethodId) {
+                this.paymentProfileCombinationError = null;
+
+                return false;
+            }
+
+            const criteria = new Criteria();
+
+            criteria.addFilter(Criteria.equals('paymentMethodId', this.profile.paymentMethodId));
+            criteria.addFilter(Criteria.equals('salesChannelId', this.profile.salesChannelId));
+
+            try {
+                const existingProfiles = await this.repository.search(criteria, Shopware.Context.api);
+
+                const hasConflict = existingProfiles
+                    .filter((existingProfile) => existingProfile.id !== this.profile.id)
+                    .length > 0;
+
+                this.paymentProfileCombinationError = hasConflict
+                    ? { detail: this.$t('payone-commerce-platform.payment-profile.detail.messageCombinationExists') }
+                    : null;
+
+                return hasConflict;
+            } catch {
+                this.paymentProfileCombinationError = null;
+
+                this.createNotificationError({
+                    message: this.$t('payone-commerce-platform.payment-profile.detail.messageCombinationCheckError'),
+                });
+
+                return true;
+            }
+        },
+
         async onClickSave() {
             if (!this.profile.paymentMethodId) {
                 this.createNotificationError({
                     message: this.$t('payone-commerce-platform.payment-profile.detail.messageSaveValidation'),
+                });
+
+                return;
+            }
+
+            if (await this.checkPaymentProfileCombination()) {
+                this.createNotificationError({
+                    message: this.$t('payone-commerce-platform.payment-profile.detail.messageCombinationExists'),
                 });
 
                 return;
@@ -141,7 +203,7 @@ Component.register('payone-payment-profile-detail', {
                 await this.repository.save(this.profile, Shopware.Context.api);
 
                 this.processSuccess = true;
-                this.isSaving        = false;
+                this.isSaving       = false;
 
                 this.createNotificationSuccess({
                     message: this.$t('payone-commerce-platform.payment-profile.detail.messageSaveSuccess'),

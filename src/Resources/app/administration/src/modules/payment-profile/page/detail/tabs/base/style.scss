@@ -4,7 +4,10 @@
     }
 }
 
-.pcp-payment-profile-detail-base-status-hint {
+.pcp-payment-profile-detail-base-sales-channel-select {
     color: var(--color-text-tertiary-default, #9ca3af);
     margin: 0;
+    .sw-field__error {
+        display: none;
+    }
 }

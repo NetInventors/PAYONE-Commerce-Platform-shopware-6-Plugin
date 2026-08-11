@@ -70,9 +70,10 @@ final class Migration1785159649InitialRelease extends MigrationStep
             CREATE TABLE IF NOT EXISTS `payone_commerce_platform_payment_profile` (
                 `id` BINARY(16) NOT NULL,
                 `payment_method_id` BINARY(16) NOT NULL,
+                `sales_channel_id` BINARY(16) NULL,
                 `technical_name` VARCHAR(255) NOT NULL,
                 `active` TINYINT(1) NOT NULL DEFAULT 1,
-                `authorization_method` VARCHAR(32) NULL,
+                `authorization_method` VARCHAR(32) NOT NULL DEFAULT 'inherit',
                 `provide_narrative_text` TINYINT(1) NULL,
                 `merchant_id` VARCHAR(255) NOT NULL DEFAULT 'inherit',
                 `account_id` VARCHAR(255) NOT NULL DEFAULT 'inherit',
@@ -98,8 +99,10 @@ final class Migration1785159649InitialRelease extends MigrationStep
                 `updated_at` DATETIME(3) NULL,
                 PRIMARY KEY (`id`),
                 CONSTRAINT `json.payone_commerce_platform_payment_profile.extra_config` CHECK (JSON_VALID(`extra_config`)),
-                UNIQUE KEY `uniq.payone_commerce_platform_payment_profile.payment_method_id` (`payment_method_id`),
-                CONSTRAINT `fk.payone_commerce_platform_payment_profile.payment_method_id` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_method` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+                UNIQUE KEY `uniq.payment_method_id__sales_channel_id` (`payment_method_id`, `sales_channel_id`),
+                KEY `fk.payone_commerce_platform_payment_profile.sales_channel_id` (`sales_channel_id`),
+                CONSTRAINT `fk.payone_commerce_platform_payment_profile.payment_method_id` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_method` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+                CONSTRAINT `fk.payone_commerce_platform_payment_profile.sales_channel_id` FOREIGN KEY (`sales_channel_id`) REFERENCES `sales_channel` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         SQL;
 

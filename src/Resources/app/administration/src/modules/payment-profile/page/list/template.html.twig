@@ -42,13 +42,23 @@
                         <sw-entity-listing
                             v-if="items"
                             :items="items"
+                            :repository="repository"
                             :columns="columns"
+                            :detailRoute="'payone.payment_profile.detail'"
                             :showSelection="false"
                             :isLoading="isLoading"
                         >
                             {% block payone_payment_profile_list_column_payment_method %}
-                                <template #column-paymentMethod.name="{ item }">
-                                    {{ item.paymentMethod ? item.paymentMethod.name : item.paymentMethodId }}
+                                <template #column-paymentMethod="{ item }">
+                                    <router-link
+                                        v-if="item.paymentMethod"
+                                        :to="{ name: 'sw.settings.payment.detail', params: { id: item.paymentMethodId } }"
+                                    >
+                                        {{ item.paymentMethod.name }}
+                                    </router-link>
+                                    <template v-else>
+                                        {{ item.paymentMethodId }}
+                                    </template>
                                 </template>
                             {% endblock %}
 
@@ -58,13 +68,26 @@
                                 </template>
                             {% endblock %}
 
+                            {% block payone_payment_profile_list_column_sales_channel %}
+                                <template #column-salesChannel="{ item }">
+                                    {{ getSalesChannelLabel(item) }}
+                                </template>
+                            {% endblock %}
+
                             {% block payone_payment_profile_list_column_active %}
                                 <template #column-active="{ item }">
-                                    <mt-badge :variant="item.active ? 'positive' : 'neutral'">
-                                        {{ $t(item.active
-                                            ? 'payone-commerce-platform.payment-profile.list.activeYes'
-                                            : 'payone-commerce-platform.payment-profile.list.activeNo') }}
-                                    </mt-badge>
+                                    <mt-icon
+                                        v-if="item.active === true"
+                                        class="sw-icon--product-status is--active"
+                                        name="regular-checkmark-xs"
+                                        size="16px"
+                                    />
+                                    <mt-icon
+                                        v-else
+                                        class="sw-icon--product-status is--inactive"
+                                        name="regular-times-s"
+                                        size="16px"
+                                    />
                                 </template>
                             {% endblock %}
 
@@ -100,6 +123,20 @@
                         </sw-empty-state>
                     {% endblock %}
                 </div>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_list_sidebar %}
+            <template #sidebar>
+                <sw-sidebar>
+                    <sw-sidebar-item
+                        icon="solid-undo"
+                        :title="$t('payone-commerce-platform.payment-profile.list.titleSidebarItemRefresh')"
+                        @click="onRefresh"
+                    ></sw-sidebar-item>
+
+                    <payone-commerce-platform-payment-profile-sidebar-filter @change="onFilterChanged"></payone-commerce-platform-payment-profile-sidebar-filter>
+                </sw-sidebar>
             </template>
         {% endblock %}
     </sw-page>

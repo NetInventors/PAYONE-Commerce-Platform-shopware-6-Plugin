@@ -41,6 +41,9 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
             transactionMode: \array_key_exists('transactionMode', $data)
                 ? (string) $data['transactionMode']
                 : 'test',
+            authorizationMethod: \array_key_exists('authorizationMethod', $data)
+                ? (string) $data['authorizationMethod']
+                : 'preauthorization',
             saveUserEnteredDataToCustomer: \array_key_exists('saveUserEnteredDataToCustomer', $data)
                 && $data['saveUserEnteredDataToCustomer'],
             submitOrderLineItems: \array_key_exists('submitOrderLineItems', $data)

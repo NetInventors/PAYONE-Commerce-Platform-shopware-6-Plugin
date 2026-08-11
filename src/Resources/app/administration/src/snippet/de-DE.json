@@ -11,6 +11,7 @@
             "expand": "Seitenleiste ausklappen"
         },
         "authorization-method": {
+            "inherit": "Aus Plugin-Konfiguration übernehmen",
             "preauthorization": "Vorautorisierung",
             "authorization": "Autorisierung"
         },
@@ -38,12 +39,13 @@
                 "buttonCreate": "Profil hinzufügen",
                 "emptyTitle": "Noch keine Zahlungsprofile",
                 "emptySubline": "Erstellen Sie ein Profil für eine Ihrer Zahlungsarten, um PAYONE-spezifische Einstellungen dafür zu konfigurieren.",
-                "activeYes": "Aktiv",
-                "activeNo": "Inaktiv",
+                "allSalesChannels": "Alle Verkaufskanäle",
+                "titleSidebarItemRefresh": "Aktualisieren",
                 "column": {
                     "paymentMethod": "Zahlungsart",
                     "technicalName": "Technischer Name",
                     "authorizationMethod": "Autorisierungsmethode",
+                    "salesChannel": "Verkaufskanal",
                     "active": "Aktiv"
                 }
             },
@@ -56,18 +58,22 @@
                 "messageSaveSuccess": "Zahlungsprofil erfolgreich gespeichert.",
                 "messageSaveError": "Das Zahlungsprofil konnte nicht gespeichert werden.",
                 "messageSaveValidation": "Bitte wählen Sie eine Zahlungsart aus, bevor Sie speichern.",
+                "labelSalesChannel": "Verkaufskanal",
+                "optionAllSalesChannels": "Alle Verkaufskanäle",
+                "messageCombinationExists": "Für diese Kombination aus Zahlungsart und Verkaufskanal existiert bereits ein Profil. Bitte wählen Sie einen anderen Verkaufskanal oder eine andere Zahlungsart.",
+                "messageCombinationCheckError": "Die vorhandenen Zahlungsprofile konnten nicht überprüft werden. Bitte versuchen Sie es erneut.",
                 "tab": {
                     "base": "Allgemein",
+                    "statusMapping": "Statusmapping",
                     "log": "Log"
                 },
                 "base": {
-                    "identityCardTitle": "Zahlungsart",
+                    "identityCardTitle": "Allgemein",
                     "labelPaymentMethod": "Zahlungsart",
                     "helpPaymentMethod": "Die Shopware-Zahlungsart, die dieses Profil konfiguriert. Kann nach dem Anlegen nicht mehr geändert werden.",
                     "labelTechnicalName": "Technischer Name",
                     "helpTechnicalName": "Wird automatisch aus dem Handler-Identifier der gewählten Zahlungsart gesetzt.",
                     "labelActive": "Aktiv",
-                    "authorizationCardTitle": "Autorisierung",
                     "labelAuthorizationMethod": "Autorisierungsmethode",
                     "labelProvideNarrativeText": "Verwendungszweck übermitteln",
                     "credentialsCardTitle": "PAYONE Zugangsdaten",
@@ -75,12 +81,13 @@
                     "labelMerchantId": "Merchant ID",
                     "labelAccountId": "Account ID",
                     "labelPortalId": "Portal ID",
-                    "labelPortalKey": "Key",
-                    "statusMappingCardTitle": "Statusmapping",
-                    "statusMappingExpand": "Statusmapping anzeigen",
-                    "statusMappingCollapse": "Statusmapping ausblenden",
-                    "statusMappingHint": "15 Zahlungsstatus-Übergänge übernehmen die allgemeine Plugin-Konfiguration. Zum individuellen Überschreiben für diese Zahlungsart bitte ausklappen.",
-                    "statusInherit": "Aus Plugin-Konfiguration übernehmen",
+                    "labelPortalKey": "Key"
+                },
+                "status-mapping": {
+                    "captureCardTitle": "Capture & Zahlung",
+                    "refundCardTitle": "Rückerstattungen & Stornierung",
+                    "otherCardTitle": "Weitere Ereignisse",
+                    "inherit": "Aus Plugin-Konfiguration übernehmen",
                     "status": {
                         "appointed": "Statuswechsel für APPOINTED",
                         "capture": "Statuswechsel für CAPTURE",
@@ -102,6 +109,21 @@
                 "log": {
                     "cardTitle": "Log-Einträge",
                     "noEntries": "Für diese Zahlungsart liegen noch keine Log-Einträge vor."
+                }
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "paymentMethodLabel": "Zahlungsarten",
+                "salesChannelLabel": "Verkaufskanäle",
+                "authorizationMethodLabel": "Autorisierungsmethode",
+                "activeLabel": "Status",
+                "authorization-method": {
+                    "none": "Alle Autorisierungsmethoden"
+                },
+                "active": {
+                    "none": "Alle",
+                    "active": "Aktiv",
+                    "inactive": "Inaktiv"
                 }
             }
         },
@@ -159,7 +181,8 @@
     },
     "global": {
         "entities": {
-            "payone_commerce_platform_log": "Logs"
+            "payone_commerce_platform_log": "Logs",
+            "payone_commerce_platform_payment_profile": "PAYONE Profile"
         }
     }
 }

@@ -7,6 +7,7 @@ namespace NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\DataAbstractionLayer\Entity;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityIdTrait;
+use Shopware\Core\System\SalesChannel\SalesChannelEntity;
 
 final class PaymentProfileEntity extends Entity
 {
@@ -14,15 +15,19 @@ final class PaymentProfileEntity extends Entity
 
     protected string $paymentMethodId = '';
 
-    protected ?PaymentMethodEntity $paymentMethod = null;
+    protected PaymentMethodEntity|null $paymentMethod = null;
+
+    protected string|null $salesChannelId = null;
+
+    protected SalesChannelEntity|null $salesChannel = null;
 
     protected string $technicalName = '';
 
     protected bool $active = true;
 
-    protected ?string $authorizationMethod = null;
+    protected string $authorizationMethod = 'inherit';
 
-    protected ?bool $provideNarrativeText = null;
+    protected bool|null $provideNarrativeText = null;
 
     protected string $merchantId = 'inherit';
 
@@ -62,7 +67,7 @@ final class PaymentProfileEntity extends Entity
 
     protected string $statusFailed = 'inherit';
 
-    protected ?array $extraConfig = null;
+    protected array|null $extraConfig = null;
 
     /**
      * @psalm-mutation-free
@@ -80,14 +85,40 @@ final class PaymentProfileEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getPaymentMethod(): ?PaymentMethodEntity
+    public function getPaymentMethod(): PaymentMethodEntity|null
     {
         return $this->paymentMethod;
     }
 
-    public function setPaymentMethod(?PaymentMethodEntity $paymentMethod): void
+    public function setPaymentMethod(PaymentMethodEntity|null $paymentMethod): void
     {
         $this->paymentMethod = $paymentMethod;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getSalesChannelId(): string|null
+    {
+        return $this->salesChannelId;
+    }
+
+    public function setSalesChannelId(string|null $salesChannelId): void
+    {
+        $this->salesChannelId = $salesChannelId;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getSalesChannel(): SalesChannelEntity|null
+    {
+        return $this->salesChannel;
+    }
+
+    public function setSalesChannel(SalesChannelEntity|null $salesChannel): void
+    {
+        $this->salesChannel = $salesChannel;
     }
 
     /**
@@ -119,12 +150,12 @@ final class PaymentProfileEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getAuthorizationMethod(): ?string
+    public function getAuthorizationMethod(): string
     {
         return $this->authorizationMethod;
     }
 
-    public function setAuthorizationMethod(?string $authorizationMethod): void
+    public function setAuthorizationMethod(string $authorizationMethod): void
     {
         $this->authorizationMethod = $authorizationMethod;
     }
@@ -132,12 +163,12 @@ final class PaymentProfileEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getProvideNarrativeText(): ?bool
+    public function getProvideNarrativeText(): bool|null
     {
         return $this->provideNarrativeText;
     }
 
-    public function setProvideNarrativeText(?bool $provideNarrativeText): void
+    public function setProvideNarrativeText(bool|null $provideNarrativeText): void
     {
         $this->provideNarrativeText = $provideNarrativeText;
     }
@@ -392,12 +423,12 @@ final class PaymentProfileEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getExtraConfig(): ?array
+    public function getExtraConfig(): array|null
     {
         return $this->extraConfig;
     }
 
-    public function setExtraConfig(?array $extraConfig): void
+    public function setExtraConfig(array|null $extraConfig): void
     {
         $this->extraConfig = $extraConfig;
     }

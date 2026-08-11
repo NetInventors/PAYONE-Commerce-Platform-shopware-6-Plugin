@@ -10,7 +10,7 @@
             <template #smart-bar-actions>
                 {% block payone_payment_profile_detail_smart_bar_cancel %}
                     <mt-button
-                        variant="ghost"
+                        variant="secondary"
                         size="default"
                         :disabled="isSaving"
                         @click="onCancel"
@@ -52,6 +52,13 @@
                             </sw-tabs-item>
 
                             <sw-tabs-item
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.statusMapping' : 'payone.payment_profile.detail.statusMapping', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.statusMapping')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.statusMapping') }}
+                            </sw-tabs-item>
+
+                            <sw-tabs-item
                                 :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.log', params: $route.params }"
                                 :title="$t('payone-commerce-platform.payment-profile.detail.tab.log')"
                                 :disabled="isCreateMode"
@@ -66,6 +73,7 @@
                         :profile="profile"
                         :isLoading="isLoading"
                         :isCreateMode="isCreateMode"
+                        :paymentProfileCombinationError="paymentProfileCombinationError"
                     ></router-view>
 
                     <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>
