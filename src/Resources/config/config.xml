@@ -194,107 +194,107 @@
         <title>Status Mapping</title>
         <title lang="de-DE">Statusmapping</title>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusAppointed</name>
             <label>Transition for APPOINTED</label>
             <label lang="de-DE">Statuswechsel für APPOINTED</label>
             <defaultValue>reopen</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusCapture</name>
             <label>Transition for CAPTURE</label>
             <label lang="de-DE">Statuswechsel für CAPTURE</label>
             <defaultValue>paid</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusPartialCapture</name>
             <label>Transition for PARTIAL_CAPTURE</label>
             <label lang="de-DE">Statuswechsel für PARTIAL_CAPTURE</label>
             <defaultValue>paid_partially</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusPaid</name>
             <label>Transition for PAID</label>
             <label lang="de-DE">Statuswechsel für PAID</label>
             <defaultValue>paid</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusUnderpaid</name>
             <label>Transition for UNDERPAID</label>
             <label lang="de-DE">Statuswechsel für UNDERPAID</label>
             <defaultValue>paid_partially</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusCancelation</name>
             <label>Transition for CANCELLATION</label>
             <label lang="de-DE">Statuswechsel für CANCELLATION</label>
             <defaultValue>cancel</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusRefund</name>
             <label>Transition for REFUND</label>
             <label lang="de-DE">Statuswechsel für REFUND</label>
             <defaultValue>refund</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusPartialRefund</name>
             <label>Transition for PARTIAL_REFUND</label>
             <label lang="de-DE">Statuswechsel für PARTIAL_REFUND</label>
             <defaultValue>refund_partially</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusDebit</name>
             <label>Transition for DEBIT</label>
             <label lang="de-DE">Statuswechsel für DEBIT</label>
             <defaultValue>paid</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusReminder</name>
             <label>Transition for REMINDER</label>
             <label lang="de-DE">Statuswechsel für REMINDER</label>
             <defaultValue>remind</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusVauthorization</name>
             <label>Transition for VAuthorization</label>
             <label lang="de-DE">Statuswechsel für VAuthorization</label>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusVsettlement</name>
             <label>Transition for VSettlement</label>
             <label lang="de-DE">Statuswechsel für VSettlement</label>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusTransfer</name>
             <label>Transition for TRANSFER</label>
             <label lang="de-DE">Statuswechsel für TRANSFER</label>
             <defaultValue>cancel</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusInvoice</name>
             <label>Transition for INVOICE</label>
             <label lang="de-DE">Statuswechsel für INVOICE</label>
             <defaultValue>paid</defaultValue>
-        </input-field>
+        </component>
 
-        <input-field type="single-select">
+        <component name="payone-commerce-platform-status-transition-select">
             <name>statusFailed</name>
             <label>Transition for FAILED</label>
             <label lang="de-DE">Statuswechsel für FAILED</label>
             <defaultValue>cancel</defaultValue>
-        </input-field>
+        </component>
     </card>
 </config>
