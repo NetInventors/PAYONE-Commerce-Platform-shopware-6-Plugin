@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform;
 
 use Composer\Autoload\ClassLoader;
+use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
+use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUpdater;
 use NetInventors\Shopware6PluginInstaller\Database\DatabaseUninstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderInstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderUninstaller;
@@ -136,6 +138,7 @@ final class PayoneCommercePlatform extends Plugin
 
         $this->installer->registerInstaller(new MailTemplateInstaller($container, __DIR__, self::FALLBACK_ISO_CODE));
         $this->installer->registerInstaller(new FlowBuilderInstaller($container, __DIR__));
+        $this->installer->registerInstaller(new PaymentMethodInstaller($container, __DIR__, self::FALLBACK_ISO_CODE));
 
         return $this->installer;
     }
@@ -152,6 +155,7 @@ final class PayoneCommercePlatform extends Plugin
 
         $this->updater->registerUpdater(new MailTemplateUpdater($container, __DIR__, self::FALLBACK_ISO_CODE));
         $this->updater->registerUpdater(new FlowBuilderUpdater($container, __DIR__));
+        $this->updater->registerUpdater(new PaymentMethodUpdater($container, __DIR__, self::FALLBACK_ISO_CODE));
 
         return $this->updater;
     }
