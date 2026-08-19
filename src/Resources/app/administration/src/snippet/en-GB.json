@@ -1,5 +1,51 @@
 {
     "payone-commerce-platform": {
+        "apple-pay-extra-config": {
+            "cardTitle": "Apple Pay",
+            "labelMerchantIdentifier": "Merchant Identifier",
+            "helpMerchantIdentifier": "Apple's own Merchant ID for your account, e.g. merchant.com.example.shop. Distinct from the PAYONE merchant ID.",
+            "labelDisplayName": "Display name",
+            "helpDisplayName": "The name shown to the customer during the Apple Pay payment session.",
+            "labelIntegrationType": "Integration type",
+            "helpIntegrationType": "Merchant Certificate requires your own paid Apple Pay account and certificate exchange with PAYONE. Mass Enablement uses PAYONE's shared certificate.",
+            "integration-type": {
+                "merchantCertificate": "Merchant Certificate",
+                "massEnablement": "Mass Enablement"
+            },
+            "labelDomainName": "Domain name",
+            "helpDomainName": "Your webshop's domain, required for Mass Enablement integration.",
+            "labelSupportedNetworks": "Supported card networks",
+            "helpSupportedNetworks": "Card networks your Apple Pay account is configured to accept.",
+            "supported-network": {
+                "visa": "Visa",
+                "masterCard": "Mastercard",
+                "amex": "American Express",
+                "girocard": "girocard",
+                "discover": "Discover",
+                "jcb": "JCB"
+            }
+        },
+        "google-pay-extra-config": {
+            "cardTitle": "Google Pay",
+            "labelMerchantId": "Google Merchant ID",
+            "helpMerchantId": "The Merchant ID assigned by the Google Pay & Wallet Console. Distinct from the PAYONE merchant ID above.",
+            "labelMerchantName": "Google Merchant name",
+            "helpMerchantName": "The name shown to the customer in the Google Pay payment sheet.",
+            "labelButtonColor": "Button color",
+            "labelButtonType": "Button type",
+            "button-color": {
+                "default": "Default",
+                "white": "White",
+                "black": "Black"
+            },
+            "button-type": {
+                "buy": "Buy",
+                "checkout": "Checkout",
+                "order": "Order",
+                "pay": "Pay",
+                "plain": "Plain"
+            }
+        },
         "settings-item": {
             "label": "PAYONE Commerce"
         },
@@ -62,6 +108,8 @@
                 "optionAllSalesChannels": "All sales channels",
                 "messageCombinationExists": "A profile for this combination of payment method and sales channel already exists. Please choose a different sales channel or payment method.",
                 "messageCombinationCheckError": "The existing payment profiles could not be checked. Please try again.",
+                "messageExtraConfigValidation": "Please fill out all required fields in this payment method's provider settings before saving.",
+                "messageMultipleErrors": "This profile has multiple errors preventing it from being saved. Please check the highlighted fields.",
                 "tab": {
                     "base": "General",
                     "statusMapping": "Status mapping",
@@ -72,7 +120,7 @@
                     "labelPaymentMethod": "Payment method",
                     "helpPaymentMethod": "The Shopware payment method this profile configures. Cannot be changed after creation.",
                     "labelTechnicalName": "Technical name",
-                    "helpTechnicalName": "Automatically set from the selected payment method's handler identifier.",
+                    "helpTechnicalName": "Automatically set from the selected payment method's technical name.",
                     "labelActive": "Active",
                     "labelAuthorizationMethod": "Authorization method",
                     "labelProvideNarrativeText": "Provide narrative text",

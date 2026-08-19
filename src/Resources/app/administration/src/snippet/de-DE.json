@@ -1,5 +1,51 @@
 {
     "payone-commerce-platform": {
+        "apple-pay-extra-config": {
+            "cardTitle": "Apple Pay",
+            "labelMerchantIdentifier": "Merchant-Identifier",
+            "helpMerchantIdentifier": "Apples eigene Merchant-ID für Ihren Account, z. B. merchant.com.example.shop. Nicht identisch mit der PAYONE-Merchant-ID.",
+            "labelDisplayName": "Anzeigename",
+            "helpDisplayName": "Der Name, der dem Kunden während der Apple Pay-Zahlungssitzung angezeigt wird.",
+            "labelIntegrationType": "Integrationstyp",
+            "helpIntegrationType": "Merchant Certificate erfordert einen eigenen kostenpflichtigen Apple Pay-Account und einen Zertifikatsaustausch mit PAYONE. Mass Enablement nutzt das gemeinsame Zertifikat von PAYONE.",
+            "integration-type": {
+                "merchantCertificate": "Merchant Certificate",
+                "massEnablement": "Mass Enablement"
+            },
+            "labelDomainName": "Domainname",
+            "helpDomainName": "Die Domain Ihres Webshops, erforderlich für die Mass-Enablement-Integration.",
+            "labelSupportedNetworks": "Unterstützte Kartennetzwerke",
+            "helpSupportedNetworks": "Kartennetzwerke, für die Ihr Apple Pay-Account konfiguriert ist.",
+            "supported-network": {
+                "visa": "Visa",
+                "masterCard": "Mastercard",
+                "amex": "American Express",
+                "girocard": "girocard",
+                "discover": "Discover",
+                "jcb": "JCB"
+            }
+        },
+        "google-pay-extra-config": {
+            "cardTitle": "Google Pay",
+            "labelMerchantId": "Google Merchant-ID",
+            "helpMerchantId": "Die von der Google Pay & Wallet Console vergebene Merchant-ID. Nicht identisch mit der PAYONE-Merchant-ID oben.",
+            "labelMerchantName": "Google Merchant-Name",
+            "helpMerchantName": "Der Name, der dem Kunden im Google Pay-Zahlungsfenster angezeigt wird.",
+            "labelButtonColor": "Button-Farbe",
+            "labelButtonType": "Button-Typ",
+            "button-color": {
+                "default": "Standard",
+                "white": "Weiß",
+                "black": "Schwarz"
+            },
+            "button-type": {
+                "buy": "Kaufen",
+                "checkout": "Kasse",
+                "order": "Bestellen",
+                "pay": "Zahlen",
+                "plain": "Einfach"
+            }
+        },
         "settings-item": {
             "label": "PAYONE Commerce"
         },
@@ -62,6 +108,8 @@
                 "optionAllSalesChannels": "Alle Verkaufskanäle",
                 "messageCombinationExists": "Für diese Kombination aus Zahlungsart und Verkaufskanal existiert bereits ein Profil. Bitte wählen Sie einen anderen Verkaufskanal oder eine andere Zahlungsart.",
                 "messageCombinationCheckError": "Die vorhandenen Zahlungsprofile konnten nicht überprüft werden. Bitte versuchen Sie es erneut.",
+                "messageExtraConfigValidation": "Bitte füllen Sie alle Pflichtfelder in den Anbieter-Einstellungen dieser Zahlungsart aus, bevor Sie speichern.",
+                "messageMultipleErrors": "Dieses Profil enthält mehrere Fehler, die das Speichern verhindern. Bitte überprüfen Sie die markierten Felder.",
                 "tab": {
                     "base": "Allgemein",
                     "statusMapping": "Statusmapping",
@@ -72,7 +120,7 @@
                     "labelPaymentMethod": "Zahlungsart",
                     "helpPaymentMethod": "Die Shopware-Zahlungsart, die dieses Profil konfiguriert. Kann nach dem Anlegen nicht mehr geändert werden.",
                     "labelTechnicalName": "Technischer Name",
-                    "helpTechnicalName": "Wird automatisch aus dem Handler-Identifier der gewählten Zahlungsart gesetzt.",
+                    "helpTechnicalName": "Wird automatisch aus dem technischen Namen der gewählten Zahlungsart gesetzt.",
                     "labelActive": "Aktiv",
                     "labelAuthorizationMethod": "Autorisierungsmethode",
                     "labelProvideNarrativeText": "Verwendungszweck übermitteln",

@@ -77,6 +77,15 @@
             </mt-card>
         {% endblock %}
 
+        {% block payone_payment_profile_detail_base_extra_config %}
+            <component
+                v-if="extraConfigComponentName"
+                :is="extraConfigComponentName"
+                :extra-config="profile.extraConfig"
+                :extra-config-errors="extraConfigErrors"
+            ></component>
+        {% endblock %}
+
         {% block payone_payment_profile_detail_base_credentials_card %}
             <mt-card
                 position-identifier="payone-payment-profile-detail-base-credentials-card"

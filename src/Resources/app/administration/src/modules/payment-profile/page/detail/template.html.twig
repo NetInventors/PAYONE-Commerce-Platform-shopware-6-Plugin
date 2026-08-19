@@ -47,6 +47,7 @@
                             <sw-tabs-item
                                 :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.base', params: $route.params }"
                                 :title="$t('payone-commerce-platform.payment-profile.detail.tab.base')"
+                                :has-error="hasExtraConfigError"
                             >
                                 {{ $t('payone-commerce-platform.payment-profile.detail.tab.base') }}
                             </sw-tabs-item>
@@ -74,6 +75,7 @@
                         :isLoading="isLoading"
                         :isCreateMode="isCreateMode"
                         :paymentProfileCombinationError="paymentProfileCombinationError"
+                        :extraConfigErrors="extraConfigErrors"
                     ></router-view>
 
                     <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>

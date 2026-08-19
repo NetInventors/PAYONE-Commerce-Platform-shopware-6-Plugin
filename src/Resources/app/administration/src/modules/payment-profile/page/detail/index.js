@@ -52,6 +52,7 @@ Component.register('payone-payment-profile-detail', {
             isSaving: false,
             processSuccess: false,
             paymentProfileCombinationError: null,
+            extraConfigErrors: {},
         };
     },
 
@@ -67,6 +68,12 @@ Component.register('payone-payment-profile-detail', {
             immediate: true,
             handler() {
                 this.checkPaymentProfileCombination();
+            },
+        },
+
+        'profile.technicalName': {
+            handler() {
+                this.extraConfigErrors = {};
             },
         },
     },
@@ -100,6 +107,10 @@ Component.register('payone-payment-profile-detail', {
             return this.profile.paymentMethod
                 ? this.profile.paymentMethod.name
                 : this.$t('payone-commerce-platform.payment-profile.detail.title');
+        },
+
+        hasExtraConfigError() {
+            return Object.keys(this.extraConfigErrors).length > 0;
         },
     },
 
@@ -181,17 +192,25 @@ Component.register('payone-payment-profile-detail', {
         },
 
         async onClickSave() {
-            if (!this.profile.paymentMethodId) {
-                this.createNotificationError({
-                    message: this.$t('payone-commerce-platform.payment-profile.detail.messageSaveValidation'),
-                });
+            const errorMessages = [];
 
-                return;
+            if (!this.profile.paymentMethodId) {
+                errorMessages.push(this.$t('payone-commerce-platform.payment-profile.detail.messageSaveValidation'));
             }
 
             if (await this.checkPaymentProfileCombination()) {
+                errorMessages.push(this.$t('payone-commerce-platform.payment-profile.detail.messageCombinationExists'));
+            }
+
+            if (!await this.validateExtraConfig()) {
+                errorMessages.push(this.$t('payone-commerce-platform.payment-profile.detail.messageExtraConfigValidation'));
+            }
+
+            if (errorMessages.length > 0) {
                 this.createNotificationError({
-                    message: this.$t('payone-commerce-platform.payment-profile.detail.messageCombinationExists'),
+                    message: 1 === errorMessages.length
+                        ? errorMessages[0]
+                        : this.$t('payone-commerce-platform.payment-profile.detail.messageMultipleErrors'),
                 });
 
                 return;
@@ -233,6 +252,39 @@ Component.register('payone-payment-profile-detail', {
 
         onCancel() {
             this.$router.push({ name: 'payone.payment_profile.list' });
+        },
+
+        resolveExtraConfigComponentName(technicalName) {
+            const suffix = technicalName.replace(/^pcp_/, '').replace(/_/g, '-');
+
+            return `payone-commerce-platform-${suffix}-extra-config`;
+        },
+
+        async validateExtraConfig() {
+            this.extraConfigErrors = {};
+
+            if (!this.profile.technicalName) {
+                return true;
+            }
+
+            const componentName = this.resolveExtraConfigComponentName(this.profile.technicalName);
+            const resolver      = Shopware.Component.getComponentRegistry().get(componentName);
+
+            if (!resolver) {
+                this.profile.extraConfig = null;
+
+                return true;
+            }
+
+            const config = await resolver();
+
+            if (!config || 'function' !== typeof config.validateExtraConfig) {
+                return true;
+            }
+
+            this.extraConfigErrors = config.validateExtraConfig(this.profile.extraConfig ?? {});
+
+            return 0 === Object.keys(this.extraConfigErrors).length;
         },
     },
 });

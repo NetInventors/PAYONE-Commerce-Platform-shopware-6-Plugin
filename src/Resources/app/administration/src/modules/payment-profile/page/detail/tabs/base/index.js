@@ -31,6 +31,11 @@ Component.register('payone-payment-profile-detail-base', {
             required: false,
             default: null,
         },
+        extraConfigErrors: {
+            type: Object,
+            required: false,
+            default: () => ({}),
+        },
     },
 
     data() {
@@ -108,6 +113,16 @@ Component.register('payone-payment-profile-detail-base', {
                 this.profile.portalKey = '' === value.trim() ? 'inherit' : value;
             },
         },
+
+        extraConfigComponentName() {
+            if (!this.profile.technicalName) {
+                return null;
+            }
+
+            const componentName = this.resolveExtraConfigComponentName(this.profile.technicalName);
+
+            return Shopware.Component.getComponentRegistry().has(componentName) ? componentName : null;
+        },
     },
 
     created() {
@@ -117,6 +132,10 @@ Component.register('payone-payment-profile-detail-base', {
     methods: {
         createdComponent() {
             this.loadPluginConfigValues();
+
+            if (!this.profile.extraConfig) {
+                this.profile.extraConfig = {};
+            }
         },
 
         loadPluginConfigValues() {
@@ -135,12 +154,18 @@ Component.register('payone-payment-profile-detail-base', {
             }
 
             this.paymentMethodRepository.get(paymentMethodId, Shopware.Context.api).then((paymentMethod) => {
-                this.profile.technicalName = paymentMethod.handlerIdentifier;
+                this.profile.technicalName = paymentMethod.technicalName;
             });
         },
 
         onSalesChannelChange(salesChannelId) {
             this.profile.salesChannelId = salesChannelId;
+        },
+
+        resolveExtraConfigComponentName(technicalName) {
+            const suffix = technicalName.replace(/^pcp_/, '').replace(/_/g, '-');
+
+            return `payone-commerce-platform-${suffix}-extra-config`;
         },
     },
 });

@@ -1,0 +1,63 @@
+{% block payone_commerce_platform_apple_pay_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-apple-pay-extra-config-card"
+        :title="$t('payone-commerce-platform.apple-pay-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_apple_pay_extra_config_identity_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_merchant_identifier %}
+                    <mt-text-field
+                        v-model="extraConfig.merchantIdentifier"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelMerchantIdentifier')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpMerchantIdentifier')"
+                        :error="extraConfigErrors.merchantIdentifier"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_apple_pay_extra_config_display_name %}
+                    <mt-text-field
+                        v-model="extraConfig.displayName"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelDisplayName')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpDisplayName')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_integration_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_integration_type %}
+                    <mt-select
+                        v-model="extraConfig.integrationType"
+                        :options="integrationTypeOptions"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelIntegrationType')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpIntegrationType')"
+                    ></mt-select>
+                {% endblock %}
+
+                {% block payone_commerce_platform_apple_pay_extra_config_domain_name %}
+                    <mt-text-field
+                        v-if="'MASS_ENABLEMENT' === extraConfig.integrationType"
+                        v-model="extraConfig.domainName"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelDomainName')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpDomainName')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_supported_networks_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_supported_networks %}
+                    <mt-select
+                        v-model="extraConfig.supportedNetworks"
+                        :enableMultiSelection="true"
+                        :options="supportedNetworkOptions"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelSupportedNetworks')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpSupportedNetworks')"
+                    ></mt-select>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+    </mt-card>
+{% endblock %}
