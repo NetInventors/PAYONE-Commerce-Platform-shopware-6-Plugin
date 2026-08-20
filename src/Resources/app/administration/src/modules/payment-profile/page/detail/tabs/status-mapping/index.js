@@ -1,4 +1,5 @@
 import template from './template.html.twig';
+import { CONFIG_DOMAIN, cacheKey } from '../../../../../../store/plugin-config';
 
 const { Component } = Shopware;
 const { Criteria }  = Shopware.Data;
@@ -52,21 +53,33 @@ Component.register('payone-payment-profile-detail-status-mapping', {
     },
 
     computed: {
+        pluginConfigStore() {
+            return Shopware.Store.get('payoneCommercePlatformPluginConfig');
+        },
+
         stateMachineTransitionRepository() {
             return this.repositoryFactory.create('state_machine_transition');
         },
 
-        statusMappingOptions() {
-            return [
-                {
-                    value: 'inherit',
-                    label: this.$t('payone-commerce-platform.payment-profile.detail.status-mapping.inherit'),
-                },
-                ...this.transitionActions.map((action) => ({
-                    value: action.value,
-                    label: this.getTransitionActionLabel(action.value),
-                })),
-            ];
+        statusMappingOptionsFor() {
+            return (field) => {
+                const resolvedValue  = this.pluginConfigValue(field);
+                const resolvedLabel  = resolvedValue ? this.getTransitionActionLabel(resolvedValue) : null;
+                const inheritPreview = resolvedLabel
+                    ? this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.currently', { value: resolvedLabel })
+                    : this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.empty');
+
+                return [
+                    {
+                        value: 'inherit',
+                        label: `${this.$t('payone-commerce-platform.payment-profile.detail.status-mapping.inherit')} (${inheritPreview})`,
+                    },
+                    ...this.transitionActions.map((action) => ({
+                        value: action.value,
+                        label: this.getTransitionActionLabel(action.value),
+                    })),
+                ];
+            };
         },
     },
 
@@ -118,6 +131,12 @@ Component.register('payone-payment-profile-detail-status-mapping', {
                 .split('_')
                 .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
                 .join(' ');
+        },
+
+        pluginConfigValue(field) {
+            const values = this.pluginConfigStore.values[cacheKey(this.profile.salesChannelId)];
+
+            return values?.[`${CONFIG_DOMAIN}.${field}`] ?? null;
         },
     },
 

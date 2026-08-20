@@ -67,7 +67,12 @@ Component.register('payone-payment-profile-detail', {
         'profile.salesChannelId': {
             immediate: true,
             handler() {
+                if (!this.profile) {
+                    return;
+                }
+
                 this.checkPaymentProfileCombination();
+                this.pluginConfigStore.loadConfig(this.profile.salesChannelId);
             },
         },
 
@@ -81,6 +86,10 @@ Component.register('payone-payment-profile-detail', {
     computed: {
         repository() {
             return this.repositoryFactory.create('payone_commerce_platform_payment_profile');
+        },
+
+        pluginConfigStore() {
+            return Shopware.Store.get('payoneCommercePlatformPluginConfig');
         },
 
         profileId() {
@@ -137,6 +146,8 @@ Component.register('payone-payment-profile-detail', {
                 INHERITED_STATUS_FIELDS.forEach((field) => {
                     this.profile[field] = 'inherit';
                 });
+
+                this.pluginConfigStore.loadConfig(this.profile.salesChannelId);
             } else {
                 this.loadProfile();
             }
@@ -148,6 +159,8 @@ Component.register('payone-payment-profile-detail', {
             this.repository.get(this.profileId, Shopware.Context.api, this.defaultCriteria).then((entity) => {
                 this.profile   = entity;
                 this.isLoading = false;
+
+                this.pluginConfigStore.loadConfig(this.profile.salesChannelId);
             }).catch(() => {
                 this.isLoading = false;
                 this.createNotificationError({

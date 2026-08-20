@@ -110,6 +110,10 @@
                 "messageCombinationCheckError": "Die vorhandenen Zahlungsprofile konnten nicht überprüft werden. Bitte versuchen Sie es erneut.",
                 "messageExtraConfigValidation": "Bitte füllen Sie alle Pflichtfelder in den Anbieter-Einstellungen dieser Zahlungsart aus, bevor Sie speichern.",
                 "messageMultipleErrors": "Dieses Profil enthält mehrere Fehler, die das Speichern verhindern. Bitte überprüfen Sie die markierten Felder.",
+                "inherit-preview": {
+                    "currently": "aktuell: {value}",
+                    "empty": "noch nicht konfiguriert"
+                },
                 "tab": {
                     "base": "Allgemein",
                     "statusMapping": "Statusmapping",
@@ -125,7 +129,8 @@
                     "labelAuthorizationMethod": "Autorisierungsmethode",
                     "labelProvideNarrativeText": "Verwendungszweck übermitteln",
                     "credentialsCardTitle": "PAYONE Zugangsdaten",
-                    "credentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden.",
+                    "credentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
+                    "credentialsInheritInfoLink": "Plugin-Konfiguration öffnen",
                     "labelMerchantId": "Merchant ID",
                     "labelAccountId": "Account ID",
                     "labelPortalId": "Portal ID",

@@ -93,6 +93,26 @@
             >
                 <mt-banner variant="info">
                     {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfo') }}
+
+                    {% block payone_payment_profile_detail_base_credentials_inherit_values %}
+                        <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId') }}: {{ credentialValueLabel('merchantId') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelAccountId') }}: {{ credentialValueLabel('accountId') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelPortalId') }}: {{ credentialValueLabel('portalId') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelPortalKey') }}: {{ credentialValueLabel('portalKey') }}</li>
+                        </ul>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_credentials_inherit_link %}
+                        <a
+                            class="pcp-payment-profile-detail-base-credentials-inherit-link"
+                            :href="pluginConfigLink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfoLink') }}
+                        </a>
+                    {% endblock %}
                 </mt-banner>
 
                 <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">

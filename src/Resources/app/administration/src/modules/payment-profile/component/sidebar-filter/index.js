@@ -25,6 +25,14 @@ Component.register('payone-commerce-platform-payment-profile-sidebar-filter', {
             return this.repositoryFactory.create('payment_method');
         },
 
+        paymentMethodCriteria() {
+            const criteria = new Criteria();
+
+            criteria.addFilter(Criteria.contains('technicalName', 'pcp_'));
+
+            return criteria;
+        },
+
         salesChannelRepository() {
             return this.repositoryFactory.create('sales_channel');
         },

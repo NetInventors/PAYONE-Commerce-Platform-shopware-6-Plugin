@@ -6,12 +6,12 @@
                 :title="$t('payone-commerce-platform.payment-profile.detail.status-mapping.captureCardTitle')"
                 :isLoading="isLoading"
             >
-                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                <sw-container columns="repeat(2, 1fr)" gap="0 32px">
                     <mt-select
                         v-for="field in $options.CAPTURE_STATUS_FIELDS"
                         :key="field"
                         v-model="profile[field]"
-                        :options="statusMappingOptions"
+                        :options="statusMappingOptionsFor(field)"
                         :label="statusFieldLabel(field)"
                     ></mt-select>
                 </sw-container>
@@ -23,12 +23,12 @@
                 position-identifier="payone-payment-profile-detail-status-mapping-refund-card"
                 :title="$t('payone-commerce-platform.payment-profile.detail.status-mapping.refundCardTitle')"
             >
-                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                <sw-container columns="repeat(2, 1fr)" gap="0 32px">
                     <mt-select
                         v-for="field in $options.REFUND_STATUS_FIELDS"
                         :key="field"
                         v-model="profile[field]"
-                        :options="statusMappingOptions"
+                        :options="statusMappingOptionsFor(field)"
                         :label="statusFieldLabel(field)"
                     ></mt-select>
                 </sw-container>
@@ -40,12 +40,12 @@
                 position-identifier="payone-payment-profile-detail-status-mapping-other-card"
                 :title="$t('payone-commerce-platform.payment-profile.detail.status-mapping.otherCardTitle')"
             >
-                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                <sw-container columns="repeat(2, 1fr)" gap="0 32px">
                     <mt-select
                         v-for="field in $options.OTHER_STATUS_FIELDS"
                         :key="field"
                         v-model="profile[field]"
-                        :options="statusMappingOptions"
+                        :options="statusMappingOptionsFor(field)"
                         :label="statusFieldLabel(field)"
                     ></mt-select>
                 </sw-container>

@@ -30,6 +30,7 @@
                 <sw-entity-multi-id-select
                     v-model:value="filter.paymentMethods"
                     :repository="paymentMethodRepository"
+                    :criteria="paymentMethodCriteria"
                     :label="$t('payone-commerce-platform.log.sidebar-filter.paymentMethodLabel')"
                     @update:value="onUpdateFilters"
                 ></sw-entity-multi-id-select>

@@ -1,10 +1,9 @@
 import template from './template.html.twig';
 import './style.scss';
+import { CONFIG_DOMAIN, cacheKey } from '../../../../../../store/plugin-config';
 
 const { Component } = Shopware;
 const { Criteria }  = Shopware.Data;
-
-const CONFIG_DOMAIN = 'PayoneCommercePlatform.config';
 
 Component.register('payone-payment-profile-detail-base', {
     template,
@@ -38,13 +37,11 @@ Component.register('payone-payment-profile-detail-base', {
         },
     },
 
-    data() {
-        return {
-            pluginConfigValues: {},
-        };
-    },
-
     computed: {
+        pluginConfigStore() {
+            return Shopware.Store.get('payoneCommercePlatformPluginConfig');
+        },
+
         paymentMethodRepository() {
             return this.repositoryFactory.create('payment_method');
         },
@@ -53,15 +50,24 @@ Component.register('payone-payment-profile-detail-base', {
             const criteria = new Criteria();
 
             criteria.addSorting(Criteria.sort('name', 'ASC', true));
+            criteria.addFilter(Criteria.contains('technicalName', 'pcp_'));
 
             return criteria;
         },
 
         authorizationMethodOptions() {
+            const resolvedValue  = this.pluginConfigValue('authorizationMethod');
+            const resolvedLabel  = resolvedValue
+                ? this.$t(`payone-commerce-platform.authorization-method.${resolvedValue}`)
+                : null;
+            const inheritPreview = resolvedLabel
+                ? this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.currently', { value: resolvedLabel })
+                : this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.empty');
+
             return [
                 {
                     value: 'inherit',
-                    label: this.$t('payone-commerce-platform.authorization-method.inherit'),
+                    label: `${this.$t('payone-commerce-platform.authorization-method.inherit')} (${inheritPreview})`,
                 },
                 {
                     value: 'preauthorization',
@@ -75,7 +81,19 @@ Component.register('payone-payment-profile-detail-base', {
         },
 
         pluginDefault() {
-            return (field) => this.pluginConfigValues[`${CONFIG_DOMAIN}.${field}`] ?? '';
+            return (field) => this.pluginConfigValue(field) ?? '';
+        },
+
+        credentialValueLabel() {
+            return (field) => this.pluginConfigValue(field)
+                || this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.empty');
+        },
+
+        pluginConfigLink() {
+            return this.$router.resolve({
+                name: 'sw.extension.config',
+                params: { namespace: 'PayoneCommercePlatform' },
+            }).href;
         },
 
         merchantIdInput: {
@@ -131,17 +149,9 @@ Component.register('payone-payment-profile-detail-base', {
 
     methods: {
         createdComponent() {
-            this.loadPluginConfigValues();
-
             if (!this.profile.extraConfig) {
                 this.profile.extraConfig = {};
             }
-        },
-
-        loadPluginConfigValues() {
-            Shopware.Service('systemConfigApiService').getValues(CONFIG_DOMAIN, null).then((values) => {
-                this.pluginConfigValues = values;
-            });
         },
 
         onPaymentMethodChange(paymentMethodId) {
@@ -166,6 +176,12 @@ Component.register('payone-payment-profile-detail-base', {
             const suffix = technicalName.replace(/^pcp_/, '').replace(/_/g, '-');
 
             return `payone-commerce-platform-${suffix}-extra-config`;
+        },
+
+        pluginConfigValue(field) {
+            const values = this.pluginConfigStore.values[cacheKey(this.profile.salesChannelId)];
+
+            return values?.[`${CONFIG_DOMAIN}.${field}`] ?? null;
         },
     },
 });

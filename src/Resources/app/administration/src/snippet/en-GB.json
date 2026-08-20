@@ -110,6 +110,10 @@
                 "messageCombinationCheckError": "The existing payment profiles could not be checked. Please try again.",
                 "messageExtraConfigValidation": "Please fill out all required fields in this payment method's provider settings before saving.",
                 "messageMultipleErrors": "This profile has multiple errors preventing it from being saved. Please check the highlighted fields.",
+                "inherit-preview": {
+                    "currently": "currently: {value}",
+                    "empty": "not configured yet"
+                },
                 "tab": {
                     "base": "General",
                     "statusMapping": "Status mapping",
@@ -125,7 +129,8 @@
                     "labelAuthorizationMethod": "Authorization method",
                     "labelProvideNarrativeText": "Provide narrative text",
                     "credentialsCardTitle": "PAYONE credentials",
-                    "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration.",
+                    "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
+                    "credentialsInheritInfoLink": "Open plugin configuration",
                     "labelMerchantId": "Merchant ID",
                     "labelAccountId": "Account ID",
                     "labelPortalId": "Portal ID",
