@@ -2,6 +2,7 @@ import './page/list';
 import './page/detail';
 import './component/sidebar-filter';
 import './component/apple-pay-extra-config';
+import './component/debit-extra-config';
 import './component/google-pay-extra-config';
 
 Shopware.Module.register('payone-payment_profile', {

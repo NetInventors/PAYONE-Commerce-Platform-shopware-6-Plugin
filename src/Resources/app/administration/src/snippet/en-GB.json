@@ -25,6 +25,11 @@
                 "jcb": "JCB"
             }
         },
+        "debit-extra-config": {
+            "cardTitle": "PAYONE Direct Debit",
+            "labelCreditorId": "Creditor identifier",
+            "helpCreditorId": "Your SEPA Creditor Identifier, e.g. DE98ZZZ09999999999."
+        },
         "google-pay-extra-config": {
             "cardTitle": "Google Pay",
             "labelMerchantId": "Google Merchant ID",
