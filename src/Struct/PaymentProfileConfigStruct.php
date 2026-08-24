@@ -12,9 +12,8 @@ final readonly class PaymentProfileConfigStruct
         private string $authorizationMethod,
         private bool|null $provideNarrativeText,
         private string $merchantId,
-        private string $accountId,
-        private string $portalId,
-        private string $portalKey,
+        private string $apiKey,
+        private string $apiSecret,
         private string $statusAppointed,
         private string $statusCapture,
         private string $statusPartialCapture,
@@ -77,25 +76,17 @@ final readonly class PaymentProfileConfigStruct
     /**
      * @psalm-mutation-free
      */
-    public function getAccountId(): string
+    public function getApiKey(): string
     {
-        return $this->accountId;
+        return $this->apiKey;
     }
 
     /**
      * @psalm-mutation-free
      */
-    public function getPortalId(): string
+    public function getApiSecret(): string
     {
-        return $this->portalId;
-    }
-
-    /**
-     * @psalm-mutation-free
-     */
-    public function getPortalKey(): string
-    {
-        return $this->portalKey;
+        return $this->apiSecret;
     }
 
     /**

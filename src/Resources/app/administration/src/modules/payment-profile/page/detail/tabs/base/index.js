@@ -105,30 +105,21 @@ Component.register('payone-payment-profile-detail-base', {
             },
         },
 
-        accountIdInput: {
+        apiKeyInput: {
             get() {
-                return 'inherit' === this.profile.accountId ? '' : this.profile.accountId;
+                return 'inherit' === this.profile.apiKey ? '' : this.profile.apiKey;
             },
             set(value) {
-                this.profile.accountId = '' === value.trim() ? 'inherit' : value;
+                this.profile.apiKey = '' === value.trim() ? 'inherit' : value;
             },
         },
 
-        portalIdInput: {
+        apiSecretInput: {
             get() {
-                return 'inherit' === this.profile.portalId ? '' : this.profile.portalId;
+                return 'inherit' === this.profile.apiSecret ? '' : this.profile.apiSecret;
             },
             set(value) {
-                this.profile.portalId = '' === value.trim() ? 'inherit' : value;
-            },
-        },
-
-        portalKeyInput: {
-            get() {
-                return 'inherit' === this.profile.portalKey ? '' : this.profile.portalKey;
-            },
-            set(value) {
-                this.profile.portalKey = '' === value.trim() ? 'inherit' : value;
+                this.profile.apiSecret = '' === value.trim() ? 'inherit' : value;
             },
         },
 

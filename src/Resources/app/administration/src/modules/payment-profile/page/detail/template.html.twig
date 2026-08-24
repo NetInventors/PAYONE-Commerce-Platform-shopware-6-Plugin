@@ -8,6 +8,17 @@
 
         {% block payone_payment_profile_detail_smart_bar_actions %}
             <template #smart-bar-actions>
+                {% block payone_payment_profile_detail_smart_bar_test_connection %}
+                    <payone-commerce-platform-test-connection-button
+                        v-if="profile"
+                        :merchant-id="effectiveCredential('merchantId')"
+                        :api-key="effectiveCredential('apiKey')"
+                        :api-secret="effectiveCredential('apiSecret')"
+                        :payment-method-id="profile.paymentMethodId"
+                        :sales-channel-id="profile.salesChannelId"
+                    ></payone-commerce-platform-test-connection-button>
+                {% endblock %}
+
                 {% block payone_payment_profile_detail_smart_bar_cancel %}
                     <mt-button
                         variant="secondary"
@@ -22,6 +33,7 @@
                 {% block payone_payment_profile_detail_smart_bar_save %}
                     <sw-button-process
                         :isLoading="isSaving"
+                        :disabled="isSaving || !profile"
                         :processSuccess="processSuccess"
                         variant="primary"
                         size="default"

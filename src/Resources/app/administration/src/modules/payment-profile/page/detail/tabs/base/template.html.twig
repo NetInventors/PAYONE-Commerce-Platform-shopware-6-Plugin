@@ -97,9 +97,8 @@
                     {% block payone_payment_profile_detail_base_credentials_inherit_values %}
                         <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
                             <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId') }}: {{ credentialValueLabel('merchantId') }}</li>
-                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelAccountId') }}: {{ credentialValueLabel('accountId') }}</li>
-                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelPortalId') }}: {{ credentialValueLabel('portalId') }}</li>
-                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelPortalKey') }}: {{ credentialValueLabel('portalKey') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiKey') }}: {{ credentialValueLabel('apiKey') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret') }}: {{ credentialValueLabel('apiSecret') }}</li>
                         </ul>
                     {% endblock %}
 
@@ -124,28 +123,20 @@
                         ></mt-text-field>
                     {% endblock %}
 
-                    {% block payone_payment_profile_detail_base_account_id %}
+                    {% block payone_payment_profile_detail_base_api_key %}
                         <mt-text-field
-                            v-model="accountIdInput"
-                            :placeholder="pluginDefault('accountId')"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelAccountId')"
+                            v-model="apiKeyInput"
+                            :placeholder="pluginDefault('apiKey')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelApiKey')"
                         ></mt-text-field>
                     {% endblock %}
 
-                    {% block payone_payment_profile_detail_base_portal_id %}
-                        <mt-text-field
-                            v-model="portalIdInput"
-                            :placeholder="pluginDefault('portalId')"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelPortalId')"
-                        ></mt-text-field>
-                    {% endblock %}
-
-                    {% block payone_payment_profile_detail_base_portal_key %}
-                        <mt-text-field
-                            v-model="portalKeyInput"
-                            :placeholder="pluginDefault('portalKey')"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelPortalKey')"
-                        ></mt-text-field>
+                    {% block payone_payment_profile_detail_base_api_secret %}
+                        <mt-password-field
+                            v-model="apiSecretInput"
+                            :placeholder="pluginDefault('apiSecret')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret')"
+                        ></mt-password-field>
                     {% endblock %}
                 </sw-container>
             </mt-card>

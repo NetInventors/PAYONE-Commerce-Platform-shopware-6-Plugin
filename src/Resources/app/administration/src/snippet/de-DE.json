@@ -149,9 +149,8 @@
                     "credentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
                     "credentialsInheritInfoLink": "Plugin-Konfiguration öffnen",
                     "labelMerchantId": "Merchant ID",
-                    "labelAccountId": "Account ID",
-                    "labelPortalId": "Portal ID",
-                    "labelPortalKey": "Key"
+                    "labelApiKey": "API-Schlüssel",
+                    "labelApiSecret": "API-Secret"
                 },
                 "status-mapping": {
                     "captureCardTitle": "Capture & Zahlung",
@@ -180,6 +179,14 @@
                     "cardTitle": "Log-Einträge",
                     "noEntries": "Für diese Zahlungsart liegen noch keine Log-Einträge vor."
                 }
+            },
+            "test-connection": {
+                "button": "Verbindung testen",
+                "buttonTestAll": "Alle Verbindungen testen",
+                "contextMenuLabel": "Verbindung testen",
+                "messageSuccess": "Verbindung erfolgreich.",
+                "messageError": "Verbindung fehlgeschlagen. Bitte die Zugangsdaten prüfen.",
+                "messageAllResult": "{success} von {total} Verbindungen erfolgreich."
             },
             "sidebar-filter": {
                 "title": "Filter",

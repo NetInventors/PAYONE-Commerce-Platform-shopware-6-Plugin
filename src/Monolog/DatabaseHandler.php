@@ -61,7 +61,7 @@ final class DatabaseHandler extends AbstractProcessingHandler
         }
 
         $pluginConfig = $this->configFactory->create($salesChannelId);
-        if ($this->level->value < $pluginConfig->getMinimumLogLevel()) {
+        if ($record->level->value < $pluginConfig->getMinimumLogLevel()) {
             return;
         }
 

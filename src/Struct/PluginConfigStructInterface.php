@@ -14,11 +14,9 @@ interface PluginConfigStructInterface
 
     public function getMerchantId(): string;
 
-    public function getAccountId(): string;
+    public function getApiKey(): string;
 
-    public function getPortalId(): string;
-
-    public function getPortalKey(): string;
+    public function getApiSecret(): string;
 
     public function getTransactionMode(): string;
 

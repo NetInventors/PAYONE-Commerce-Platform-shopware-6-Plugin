@@ -31,11 +31,9 @@ final class PaymentProfileEntity extends Entity
 
     protected string $merchantId = 'inherit';
 
-    protected string $accountId = 'inherit';
+    protected string $apiKey = 'inherit';
 
-    protected string $portalId = 'inherit';
-
-    protected string $portalKey = 'inherit';
+    protected string $apiSecret = 'inherit';
 
     protected string $statusAppointed = 'inherit';
 
@@ -189,40 +187,27 @@ final class PaymentProfileEntity extends Entity
     /**
      * @psalm-mutation-free
      */
-    public function getAccountId(): string
+    public function getApiKey(): string
     {
-        return $this->accountId;
+        return $this->apiKey;
     }
 
-    public function setAccountId(string $accountId): void
+    public function setApiKey(string $apiKey): void
     {
-        $this->accountId = $accountId;
-    }
-
-    /**
-     * @psalm-mutation-free
-     */
-    public function getPortalId(): string
-    {
-        return $this->portalId;
-    }
-
-    public function setPortalId(string $portalId): void
-    {
-        $this->portalId = $portalId;
+        $this->apiKey = $apiKey;
     }
 
     /**
      * @psalm-mutation-free
      */
-    public function getPortalKey(): string
+    public function getApiSecret(): string
     {
-        return $this->portalKey;
+        return $this->apiSecret;
     }
 
-    public function setPortalKey(string $portalKey): void
+    public function setApiSecret(string $apiSecret): void
     {
-        $this->portalKey = $portalKey;
+        $this->apiSecret = $apiSecret;
     }
 
     /**

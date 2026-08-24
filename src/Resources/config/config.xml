@@ -114,20 +114,16 @@
         </input-field>
 
         <input-field>
-            <name>accountId</name>
-            <label>Account ID</label>
+            <name>apiKey</name>
+            <label>API key</label>
+            <label lang="de-DE">API-Schlüssel</label>
             <required>true</required>
         </input-field>
 
-        <input-field>
-            <name>portalId</name>
-            <label>Portal ID</label>
-            <required>true</required>
-        </input-field>
-
-        <input-field>
-            <name>portalKey</name>
-            <label>Key</label>
+        <input-field type="password">
+            <name>apiSecret</name>
+            <label>API secret</label>
+            <label lang="de-DE">API-Secret</label>
             <required>true</required>
         </input-field>
 

@@ -50,9 +50,8 @@ final class PaymentProfileDefinition extends EntityDefinition
         $data['active']               = true;
         $data['authorizationMethod']  = 'inherit';
         $data['merchantId']           = 'inherit';
-        $data['accountId']            = 'inherit';
-        $data['portalId']             = 'inherit';
-        $data['portalKey']            = 'inherit';
+        $data['apiKey']               = 'inherit';
+        $data['apiSecret']            = 'inherit';
         $data['statusAppointed']      = 'inherit';
         $data['statusCapture']        = 'inherit';
         $data['statusPartialCapture'] = 'inherit';
@@ -114,9 +113,8 @@ final class PaymentProfileDefinition extends EntityDefinition
                 new BoolField('provide_narrative_text', 'provideNarrativeText'),
 
                 new StringField('merchant_id', 'merchantId'),
-                new StringField('account_id', 'accountId'),
-                new StringField('portal_id', 'portalId'),
-                new StringField('portal_key', 'portalKey'),
+                new StringField('api_key', 'apiKey'),
+                new StringField('api_secret', 'apiSecret'),
 
                 new StringField('status_appointed', 'statusAppointed'),
                 new StringField('status_capture', 'statusCapture'),

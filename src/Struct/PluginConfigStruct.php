@@ -13,9 +13,8 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
         private int $minimumLogLevel = Level::Debug->value,
         private int|null $keepLogsDays = null,
         private string $merchantId = '',
-        private string $accountId = '',
-        private string $portalId = '',
-        private string $portalKey = '',
+        private string $apiKey = '',
+        private string $apiSecret = '',
         private string $transactionMode = 'test',
         private string $authorizationMethod = 'preauthorization',
         private bool $saveUserEnteredDataToCustomer = false,
@@ -78,27 +77,18 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
      * @psalm-mutation-free
      */
     #[\Override]
-    public function getAccountId(): string
+    public function getApiKey(): string
     {
-        return $this->accountId;
+        return $this->apiKey;
     }
 
     /**
      * @psalm-mutation-free
      */
     #[\Override]
-    public function getPortalId(): string
+    public function getApiSecret(): string
     {
-        return $this->portalId;
-    }
-
-    /**
-     * @psalm-mutation-free
-     */
-    #[\Override]
-    public function getPortalKey(): string
-    {
-        return $this->portalKey;
+        return $this->apiSecret;
     }
 
     /**

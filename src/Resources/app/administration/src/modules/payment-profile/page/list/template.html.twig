@@ -24,6 +24,16 @@
         {% block payone_payment_profile_list_smart_bar_actions %}
             <template #smart-bar-actions>
                 <mt-button
+                    variant="secondary"
+                    size="default"
+                    :is-loading="isTestingAll"
+                    :disabled="!total"
+                    @click="onClickTestAll"
+                >
+                    {{ $t('payone-commerce-platform.payment-profile.test-connection.buttonTestAll') }}
+                </mt-button>
+
+                <mt-button
                     variant="primary"
                     size="default"
                     @click="onClickCreate"
@@ -50,6 +60,27 @@
                         >
                             {% block payone_payment_profile_list_column_payment_method %}
                                 <template #column-paymentMethod="{ item }">
+                                    <span
+                                        v-if="'testing' === testResults[item.id]"
+                                        class="payone-payment-profile-list__connection-status payone-payment-profile-list__connection-status-spinner"
+                                    >
+                                        <mt-loader size="16px" :backdrop="false" />
+                                    </span>
+                                    <mt-icon
+                                        v-else-if="testResults[item.id]?.success === true"
+                                        class="payone-payment-profile-list__connection-status sw-icon--product-status is--active"
+                                        name="regular-checkmark-xs"
+                                        size="16px"
+                                        v-tooltip="{ message: $t('payone-commerce-platform.payment-profile.test-connection.messageSuccess') }"
+                                    />
+                                    <mt-icon
+                                        v-else-if="testResults[item.id]?.success === false"
+                                        class="payone-payment-profile-list__connection-status sw-icon--product-status is--inactive"
+                                        name="regular-times-s"
+                                        size="16px"
+                                        v-tooltip="{ message: testResults[item.id].message || $t('payone-commerce-platform.payment-profile.test-connection.messageError') }"
+                                    />
+
                                     <router-link
                                         v-if="item.paymentMethod"
                                         :to="{ name: 'sw.settings.payment.detail', params: { id: item.paymentMethodId } }"
@@ -88,6 +119,14 @@
                                         name="regular-times-s"
                                         size="16px"
                                     />
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_more_actions %}
+                                <template #more-actions="{ item }">
+                                    <sw-context-menu-item @click="onContextMenuTestConnection(item)">
+                                        {{ $t('payone-commerce-platform.payment-profile.test-connection.contextMenuLabel') }}
+                                    </sw-context-menu-item>
                                 </template>
                             {% endblock %}
 

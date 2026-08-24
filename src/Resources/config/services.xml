@@ -10,6 +10,7 @@
         <import resource="services/monolog.xml" />
         <import resource="services/scheduled_task.xml" />
         <import resource="services/entities.xml" />
+        <import resource="services/controller.xml" />
     </imports>
 
     <services>

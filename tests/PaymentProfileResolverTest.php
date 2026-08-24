@@ -105,7 +105,7 @@ class PaymentProfileResolverTest extends TestCase
     {
         $profile = $this->createProfile('specific-profile-id');
         $profile->setMerchantId('inherit');
-        $profile->setAccountId('overridden-account-id');
+        $profile->setApiKey('overridden-api-key');
         $profile->setStatusCapture('inherit');
         $profile->setStatusRefund('overridden-refund-transition');
 
@@ -119,7 +119,7 @@ class PaymentProfileResolverTest extends TestCase
         $this->assertSame('preauthorization', $effectiveConfig->getAuthorizationMethod());
         // PluginConfigStruct's default merchantId is '' (see PluginConfigStruct's constructor defaults).
         $this->assertSame('', $effectiveConfig->getMerchantId());
-        $this->assertSame('overridden-account-id', $effectiveConfig->getAccountId());
+        $this->assertSame('overridden-api-key', $effectiveConfig->getApiKey());
         // PluginConfigStruct's default statusCapture is 'paid'.
         $this->assertSame('paid', $effectiveConfig->getStatusCapture());
         $this->assertSame('overridden-refund-transition', $effectiveConfig->getStatusRefund());
@@ -142,9 +142,8 @@ class PaymentProfileResolverTest extends TestCase
         $profile->setAuthorizationMethod('inherit');
         $profile->setProvideNarrativeText(true);
         $profile->setMerchantId('inherit');
-        $profile->setAccountId('inherit');
-        $profile->setPortalId('inherit');
-        $profile->setPortalKey('inherit');
+        $profile->setApiKey('inherit');
+        $profile->setApiSecret('inherit');
         $profile->setStatusAppointed('inherit');
         $profile->setStatusCapture('inherit');
         $profile->setStatusPartialCapture('inherit');

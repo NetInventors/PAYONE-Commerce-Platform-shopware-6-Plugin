@@ -7,7 +7,7 @@ const { Criteria }         = Shopware.Data;
 Component.register('payone-payment-profile-list', {
     template,
 
-    inject: ['repositoryFactory'],
+    inject: ['repositoryFactory', 'PayoneCommercePlatformTestConnectionService'],
 
     mixins: [
         Mixin.getByName('notification'),
@@ -29,6 +29,8 @@ Component.register('payone-payment-profile-list', {
             naturalSorting: true,
             isLoading: false,
             additionalFilters: [],
+            testResults: {},
+            isTestingAll: false,
         };
     },
 
@@ -133,6 +135,69 @@ Component.register('payone-payment-profile-list', {
             }
 
             return item.salesChannel ? item.salesChannel.name : item.salesChannelId;
+        },
+
+        async onClickTestAll() {
+            this.isTestingAll = true;
+            this.items.forEach((item) => {
+                this.testResults[item.id] = 'testing';
+            });
+
+            try {
+                const response = await this.PayoneCommercePlatformTestConnectionService.testAllConnections();
+
+                this.testResults = response.results;
+
+                const results      = Object.values(response.results);
+                const successCount = results.filter((result) => result.success).length;
+
+                this.createNotificationSuccess({
+                    message: this.$t('payone-commerce-platform.payment-profile.test-connection.messageAllResult', {
+                        success: successCount,
+                        total: results.length,
+                    }),
+                });
+            } catch {
+                this.items.forEach((item) => {
+                    this.testResults[item.id] = { success: false };
+                });
+
+                this.createNotificationError({
+                    message: this.$t('payone-commerce-platform.payment-profile.test-connection.messageError'),
+                });
+            } finally {
+                this.isTestingAll = false;
+            }
+        },
+
+        async onContextMenuTestConnection(item) {
+            this.testResults[item.id] = 'testing';
+
+            try {
+                const result = await this.PayoneCommercePlatformTestConnectionService.testConnection({
+                    paymentMethodId: item.paymentMethodId,
+                    salesChannelId: item.salesChannelId,
+                });
+
+                this.testResults[item.id] = result;
+
+                if (result.success) {
+                    this.createNotificationSuccess({
+                        message: this.$t('payone-commerce-platform.payment-profile.test-connection.messageSuccess'),
+                    });
+                } else {
+                    this.createNotificationError({
+                        message: result.message
+                            || this.$t('payone-commerce-platform.payment-profile.test-connection.messageError'),
+                    });
+                }
+            } catch {
+                this.testResults[item.id] = { success: false };
+
+                this.createNotificationError({
+                    message: this.$t('payone-commerce-platform.payment-profile.test-connection.messageError'),
+                });
+            }
         },
     },
 });

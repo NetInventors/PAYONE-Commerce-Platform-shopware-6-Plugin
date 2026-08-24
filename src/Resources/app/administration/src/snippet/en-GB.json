@@ -149,9 +149,8 @@
                     "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
                     "credentialsInheritInfoLink": "Open plugin configuration",
                     "labelMerchantId": "Merchant ID",
-                    "labelAccountId": "Account ID",
-                    "labelPortalId": "Portal ID",
-                    "labelPortalKey": "Key"
+                    "labelApiKey": "API key",
+                    "labelApiSecret": "API secret"
                 },
                 "status-mapping": {
                     "captureCardTitle": "Capture & payment",
@@ -180,6 +179,14 @@
                     "cardTitle": "Log entries",
                     "noEntries": "No log entries for this payment method yet."
                 }
+            },
+            "test-connection": {
+                "button": "Test connection",
+                "buttonTestAll": "Test all connections",
+                "contextMenuLabel": "Test connection",
+                "messageSuccess": "Connection successful.",
+                "messageError": "Connection failed. Please check the credentials.",
+                "messageAllResult": "{success} of {total} connections OK."
             },
             "sidebar-filter": {
                 "title": "Filter",

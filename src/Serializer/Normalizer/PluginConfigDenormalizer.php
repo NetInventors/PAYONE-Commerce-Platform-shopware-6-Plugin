@@ -35,9 +35,8 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
                 ? (int) $data['keepLogsDays']
                 : null,
             merchantId: \array_key_exists('merchantId', $data) ? (string) $data['merchantId'] : '',
-            accountId: \array_key_exists('accountId', $data) ? (string) $data['accountId'] : '',
-            portalId: \array_key_exists('portalId', $data) ? (string) $data['portalId'] : '',
-            portalKey: \array_key_exists('portalKey', $data) ? (string) $data['portalKey'] : '',
+            apiKey: \array_key_exists('apiKey', $data) ? (string) $data['apiKey'] : '',
+            apiSecret: \array_key_exists('apiSecret', $data) ? (string) $data['apiSecret'] : '',
             transactionMode: \array_key_exists('transactionMode', $data)
                 ? (string) $data['transactionMode']
                 : 'test',

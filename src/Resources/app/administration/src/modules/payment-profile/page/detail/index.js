@@ -3,6 +3,7 @@ import './style.scss';
 import './tabs/base';
 import './tabs/status-mapping';
 import './tabs/log';
+import { CONFIG_DOMAIN, cacheKey } from '../../../../store/plugin-config';
 
 const { Component, Mixin } = Shopware;
 const { Criteria }         = Shopware.Data;
@@ -130,18 +131,17 @@ Component.register('payone-payment-profile-detail', {
     methods: {
         createdComponent() {
             if (this.isCreateMode) {
-                this.profile = this.repository.create(Shopware.Context.api);
-                this.profile.paymentMethodId = null;
-                this.profile.salesChannelId = null;
-                this.profile.technicalName = '';
-                this.profile.active = true;
-                this.profile.authorizationMethod = 'inherit';
+                this.profile                      = this.repository.create(Shopware.Context.api);
+                this.profile.paymentMethodId      = null;
+                this.profile.salesChannelId       = null;
+                this.profile.technicalName        = '';
+                this.profile.active               = true;
+                this.profile.authorizationMethod  = 'inherit';
                 this.profile.provideNarrativeText = null;
-                this.profile.merchantId = 'inherit';
-                this.profile.accountId = 'inherit';
-                this.profile.portalId = 'inherit';
-                this.profile.portalKey = 'inherit';
-                this.profile.extraConfig = null;
+                this.profile.merchantId           = 'inherit';
+                this.profile.apiKey               = 'inherit';
+                this.profile.apiSecret            = 'inherit';
+                this.profile.extraConfig          = null;
 
                 INHERITED_STATUS_FIELDS.forEach((field) => {
                     this.profile[field] = 'inherit';
@@ -298,6 +298,16 @@ Component.register('payone-payment-profile-detail', {
             this.extraConfigErrors = config.validateExtraConfig(this.profile.extraConfig ?? {});
 
             return 0 === Object.keys(this.extraConfigErrors).length;
+        },
+
+        pluginConfigValue(field) {
+            const values = this.pluginConfigStore.values[cacheKey(this.profile.salesChannelId)];
+
+            return values?.[`${CONFIG_DOMAIN}.${field}`] ?? '';
+        },
+
+        effectiveCredential(field) {
+            return 'inherit' === this.profile[field] ? this.pluginConfigValue(field) : this.profile[field];
         },
     },
 });
