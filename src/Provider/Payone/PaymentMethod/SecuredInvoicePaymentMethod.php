@@ -28,9 +28,6 @@ final class SecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
                 ],
             ],
             600,
-            [
-                'allowDifferentShippingAddress' => false,
-            ],
         );
     }
 

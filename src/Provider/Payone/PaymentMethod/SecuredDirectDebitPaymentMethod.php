@@ -28,9 +28,6 @@ final class SecuredDirectDebitPaymentMethod extends AbstractPcpPaymentMethod
                 ],
             ],
             500,
-            [
-                'allowDifferentShippingAddress' => false,
-            ],
         );
     }
 
