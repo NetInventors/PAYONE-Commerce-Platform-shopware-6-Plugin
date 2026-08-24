@@ -63,7 +63,7 @@ final class TestConnectionController extends AbstractController
         $result = $this->performTest($merchantId, $apiKey, $apiSecret, $salesChannelId);
 
         if ('' !== $paymentMethodId) {
-            $this->logResult($paymentMethodId, $technicalName, $result);
+            $this->logResult($paymentMethodId, $technicalName, $salesChannelId, $merchantId, $result);
         }
 
         return new JsonResponse($result);
@@ -106,7 +106,13 @@ final class TestConnectionController extends AbstractController
             $result = $testedCredentials[$merchantId][$apiKey][$apiSecret]
                 ??= $this->performTest($merchantId, $apiKey, $apiSecret, $profile->getSalesChannelId());
 
-            $this->logResult($profile->getPaymentMethodId(), $effectiveConfig->getTechnicalName(), $result);
+            $this->logResult(
+                $profile->getPaymentMethodId(),
+                $effectiveConfig->getTechnicalName(),
+                $profile->getSalesChannelId(),
+                $merchantId,
+                $result,
+            );
 
             $resultsByProfileId[$profile->getId()] = $result;
         }
@@ -157,9 +163,18 @@ final class TestConnectionController extends AbstractController
     /**
      * @param array{success: bool, message?: string} $result
      */
-    private function logResult(string $paymentMethodId, string $technicalName, array $result): void
-    {
-        $context = ['payment_method_id' => $paymentMethodId];
+    private function logResult(
+        string $paymentMethodId,
+        string $technicalName,
+        string|null $salesChannelId,
+        string $merchantId,
+        array $result,
+    ): void {
+        $context = [
+            'payment_method_id' => $paymentMethodId,
+            'sales_channel_id'  => $salesChannelId,
+            'merchant_id'       => $merchantId,
+        ];
 
         if ($result['success']) {
             $this->payoneCommercePlatformLogger->info(

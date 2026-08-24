@@ -53,7 +53,7 @@
                             {% endblock %}
 
                             {% block payone_commerce_platform_log_list_column_payment_method %}
-                                <template #column-paymentMethod.name="{ item }">
+                                <template #column-paymentMethod="{ item }">
                                     <router-link
                                         v-if="item.paymentMethodId && item.paymentMethod"
                                         :to="{ name: 'sw.settings.payment.detail', params: { id: item.paymentMethodId } }"
@@ -68,7 +68,7 @@
                             {% endblock %}
 
                             {% block payone_commerce_platform_log_list_column_order %}
-                                <template #column-order.orderNumber="{ item }">
+                                <template #column-order="{ item }">
                                     <router-link
                                         v-if="item.orderId && item.order"
                                         :to="{ name: 'sw.order.detail', params: { id: item.orderId } }"

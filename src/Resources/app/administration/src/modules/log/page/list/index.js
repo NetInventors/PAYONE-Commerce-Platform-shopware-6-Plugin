@@ -88,6 +88,7 @@ Component.register('payone-commerce-platform-log-list', {
                     property: 'channel',
                     label: this.$t('payone-commerce-platform.log.list.column.channel'),
                     allowResize: true,
+                    visible: false,
                 },
                 {
                     property: 'createdAt',

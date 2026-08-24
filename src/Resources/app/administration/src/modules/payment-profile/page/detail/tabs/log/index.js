@@ -52,11 +52,6 @@ Component.register('payone-payment-profile-detail-log', {
                     allowResize: true,
                 },
                 {
-                    property: 'channel',
-                    label: this.$t('payone-commerce-platform.log.list.column.channel'),
-                    allowResize: true,
-                },
-                {
                     property: 'createdAt',
                     label: this.$t('payone-commerce-platform.log.list.column.createdAt'),
                     allowResize: true,
