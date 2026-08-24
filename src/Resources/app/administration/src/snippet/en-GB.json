@@ -51,6 +51,18 @@
                 "plain": "Plain"
             }
         },
+        "wero-extra-config": {
+            "cardTitle": "Wero",
+            "labelCaptureTrigger": "Capture trigger",
+            "helpCaptureTrigger": "The event upon which the payment should be captured. Shown to customers in the Wero portal.",
+            "capture-trigger": {
+                "shipping": "Upon shipping the order",
+                "delivery": "Upon delivering the order",
+                "availability": "As soon as the order is available",
+                "serviceFulfillment": "Upon fulfilling the service",
+                "other": "Other"
+            }
+        },
         "settings-item": {
             "label": "PAYONE Commerce"
         },

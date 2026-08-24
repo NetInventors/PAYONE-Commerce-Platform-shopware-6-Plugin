@@ -51,6 +51,18 @@
                 "plain": "Einfach"
             }
         },
+        "wero-extra-config": {
+            "cardTitle": "Wero",
+            "labelCaptureTrigger": "Belastungszeitpunkt",
+            "helpCaptureTrigger": "Das Ereignis, zu dem die Zahlung belastet werden soll. Wird dem Kunden im Wero-Portal angezeigt.",
+            "capture-trigger": {
+                "shipping": "Beim Versand der Bestellung",
+                "delivery": "Bei Zustellung der Bestellung",
+                "availability": "Sobald die Bestellung verfügbar ist",
+                "serviceFulfillment": "Bei Erbringung der Dienstleistung",
+                "other": "Sonstiges"
+            }
+        },
         "settings-item": {
             "label": "PAYONE Commerce"
         },
