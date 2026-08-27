@@ -21,6 +21,8 @@ final class PayoneCommercePlatformLogEntity extends Entity
 
     protected string $channel = self::CHANNEL_PAYONE_COMMERCE_PLATFORM;
 
+    protected string|null $environment = null;
+
     protected array|null $context = null;
 
     protected array|null $extra = null;
@@ -72,6 +74,19 @@ final class PayoneCommercePlatformLogEntity extends Entity
     public function setChannel(string $channel): void
     {
         $this->channel = $channel;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getEnvironment(): string|null
+    {
+        return $this->environment;
+    }
+
+    public function setEnvironment(string|null $environment): void
+    {
+        $this->environment = $environment;
     }
 
     /**

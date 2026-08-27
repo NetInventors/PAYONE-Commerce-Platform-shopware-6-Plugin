@@ -69,6 +69,8 @@ final class PaymentProfileResolver
             $this->resolveValue($profile->getMerchantId(), $pluginConfig->getMerchantId()),
             $this->resolveValue($profile->getApiKey(), $pluginConfig->getApiKey()),
             $this->resolveValue($profile->getApiSecret(), $pluginConfig->getApiSecret()),
+            $this->resolveValue($profile->getTestApiKey(), $pluginConfig->getTestApiKey()),
+            $this->resolveValue($profile->getTestApiSecret(), $pluginConfig->getTestApiSecret()),
             $this->resolveValue($profile->getStatusAppointed(), $pluginConfig->getStatusAppointed()),
             $this->resolveValue($profile->getStatusCapture(), $pluginConfig->getStatusCapture()),
             $this->resolveValue($profile->getStatusPartialCapture(), $pluginConfig->getStatusPartialCapture()),

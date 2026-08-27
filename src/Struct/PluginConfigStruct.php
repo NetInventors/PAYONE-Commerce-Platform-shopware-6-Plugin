@@ -15,7 +15,9 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
         private string $merchantId = '',
         private string $apiKey = '',
         private string $apiSecret = '',
-        private string $transactionMode = 'test',
+        private string $testApiKey = '',
+        private string $testApiSecret = '',
+        private string $environment = 'test',
         private string $authorizationMethod = 'preauthorization',
         private bool $saveUserEnteredDataToCustomer = false,
         private bool $submitOrderLineItems = false,
@@ -95,9 +97,27 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
      * @psalm-mutation-free
      */
     #[\Override]
-    public function getTransactionMode(): string
+    public function getTestApiKey(): string
     {
-        return $this->transactionMode;
+        return $this->testApiKey;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    #[\Override]
+    public function getTestApiSecret(): string
+    {
+        return $this->testApiSecret;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    #[\Override]
+    public function getEnvironment(): string
+    {
+        return $this->environment;
     }
 
     /**

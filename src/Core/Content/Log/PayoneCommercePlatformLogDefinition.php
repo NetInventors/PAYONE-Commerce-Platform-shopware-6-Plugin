@@ -59,6 +59,8 @@ final class PayoneCommercePlatformLogDefinition extends EntityDefinition
 
                 new StringField('channel', 'channel'),
 
+                new StringField('environment', 'environment', 16),
+
                 (new JsonField('context', 'context'))->addFlags(
                     new SearchRanking(SearchRanking::MIDDLE_SEARCH_RANKING),
                 ),

@@ -84,6 +84,20 @@
                                 </template>
                             {% endblock %}
 
+                            {% block payone_commerce_platform_log_list_column_environment %}
+                                <template #column-environment="{ item }">
+                                    <sw-label
+                                        v-if="item.environment"
+                                        :variant="getEnvironmentVariant(item.environment)"
+                                        appearance="pill"
+                                    >
+                                        {{ getEnvironmentLabel(item.environment) }}
+                                    </sw-label>
+
+                                    <template v-else>–</template>
+                                </template>
+                            {% endblock %}
+
                             {% block payone_commerce_platform_log_list_column_created_at %}
                                 <template #column-createdAt="{ item }">
                                     <sw-time-ago :date="item.createdAt"></sw-time-ago>

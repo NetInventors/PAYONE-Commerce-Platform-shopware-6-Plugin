@@ -13,6 +13,7 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             filterCount: 0,
             filter: {
                 level: 'none',
+                environment: 'none',
                 paymentMethods: [],
                 orders: [],
             },
@@ -54,12 +55,30 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
 
             return options;
         },
+
+        environmentOptions() {
+            return [
+                {
+                    value: 'none',
+                    label: this.$t('payone-commerce-platform.log.sidebar-filter.environment.none'),
+                },
+                {
+                    value: 'live',
+                    label: this.$t('payone-commerce-platform.log.environment.live'),
+                },
+                {
+                    value: 'test',
+                    label: this.$t('payone-commerce-platform.log.environment.test'),
+                },
+            ];
+        },
     },
 
     methods: {
         onResetFilters() {
             this.filter = {
                 level: 'none',
+                environment: 'none',
                 paymentMethods: [],
                 orders: [],
             };
@@ -72,6 +91,10 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
 
             if (this.filter.level !== 'none') {
                 filters.push(Criteria.equals('level', parseInt(this.filter.level)));
+            }
+
+            if (this.filter.environment !== 'none') {
+                filters.push(Criteria.equals('environment', this.filter.environment));
             }
 
             if (this.filter.paymentMethods.length > 0) {

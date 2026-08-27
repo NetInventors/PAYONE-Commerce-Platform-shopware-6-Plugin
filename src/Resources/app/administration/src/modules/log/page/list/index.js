@@ -71,6 +71,8 @@ Component.register('payone-commerce-platform-log-list', {
                     label: this.$t('payone-commerce-platform.log.list.column.message'),
                     allowResize: true,
                     primary: true,
+                    multiLine: true,
+                    width: '400px',
                 },
                 {
                     property: 'paymentMethod',
@@ -82,6 +84,11 @@ Component.register('payone-commerce-platform-log-list', {
                     property: 'order',
                     dataIndex: 'order.orderNumber',
                     label: this.$t('payone-commerce-platform.log.list.column.order'),
+                    allowResize: true,
+                },
+                {
+                    property: 'environment',
+                    label: this.$t('payone-commerce-platform.log.list.column.environment'),
                     allowResize: true,
                 },
                 {
@@ -146,6 +153,14 @@ Component.register('payone-commerce-platform-log-list', {
 
         getLevelLabel(level) {
             return this.$t('payone-commerce-platform.log.level.' + level);
+        },
+
+        getEnvironmentVariant(environment) {
+            return 'live' === environment ? 'primary' : 'neutral';
+        },
+
+        getEnvironmentLabel(environment) {
+            return this.$t('payone-commerce-platform.log.environment.' + environment);
         },
 
         getShortId(id) {

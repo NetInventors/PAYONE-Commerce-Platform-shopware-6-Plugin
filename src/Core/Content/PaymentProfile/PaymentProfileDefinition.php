@@ -52,6 +52,8 @@ final class PaymentProfileDefinition extends EntityDefinition
         $data['merchantId']           = 'inherit';
         $data['apiKey']               = 'inherit';
         $data['apiSecret']            = 'inherit';
+        $data['testApiKey']           = 'inherit';
+        $data['testApiSecret']        = 'inherit';
         $data['statusAppointed']      = 'inherit';
         $data['statusCapture']        = 'inherit';
         $data['statusPartialCapture'] = 'inherit';
@@ -115,6 +117,8 @@ final class PaymentProfileDefinition extends EntityDefinition
                 new StringField('merchant_id', 'merchantId'),
                 new StringField('api_key', 'apiKey'),
                 new StringField('api_secret', 'apiSecret'),
+                new StringField('test_api_key', 'testApiKey'),
+                new StringField('test_api_secret', 'testApiSecret'),
 
                 new StringField('status_appointed', 'statusAppointed'),
                 new StringField('status_capture', 'statusCapture'),

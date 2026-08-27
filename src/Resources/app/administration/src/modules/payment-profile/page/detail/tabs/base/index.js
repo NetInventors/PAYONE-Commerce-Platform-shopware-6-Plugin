@@ -123,6 +123,24 @@ Component.register('payone-payment-profile-detail-base', {
             },
         },
 
+        testApiKeyInput: {
+            get() {
+                return 'inherit' === this.profile.testApiKey ? '' : this.profile.testApiKey;
+            },
+            set(value) {
+                this.profile.testApiKey = '' === value.trim() ? 'inherit' : value;
+            },
+        },
+
+        testApiSecretInput: {
+            get() {
+                return 'inherit' === this.profile.testApiSecret ? '' : this.profile.testApiSecret;
+            },
+            set(value) {
+                this.profile.testApiSecret = '' === value.trim() ? 'inherit' : value;
+            },
+        },
+
         extraConfigComponentName() {
             if (!this.profile.technicalName) {
                 return null;

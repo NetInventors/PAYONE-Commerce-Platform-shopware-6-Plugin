@@ -27,6 +27,16 @@ Component.register('payone-commerce-platform-test-connection-button', {
             required: false,
             default: '',
         },
+        testApiKey: {
+            type: String,
+            required: false,
+            default: '',
+        },
+        testApiSecret: {
+            type: String,
+            required: false,
+            default: '',
+        },
         paymentMethodId: {
             type: String,
             required: false,
@@ -46,16 +56,19 @@ Component.register('payone-commerce-platform-test-connection-button', {
     },
 
     methods: {
-        async onClick() {
+        // environment is chosen per click (main button = live, dropdown = test), not per instance —
+        // send the API key/secret pair that actually matches it, never the other one.
+        async onClick(environment = 'live') {
             this.isTesting = true;
 
             try {
                 const result = await this.PayoneCommercePlatformTestConnectionService.testConnection({
                     merchantId: this.merchantId,
-                    apiKey: this.apiKey,
-                    apiSecret: this.apiSecret,
+                    apiKey: 'test' === environment ? this.testApiKey : this.apiKey,
+                    apiSecret: 'test' === environment ? this.testApiSecret : this.apiSecret,
                     paymentMethodId: this.paymentMethodId,
                     salesChannelId: this.salesChannelId,
+                    environment,
                 });
 
                 if (result.success) {

@@ -31,15 +31,18 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
             minimumLogLevel: \array_key_exists('minimumLogLevel', $data)
                 ? (int) $data['minimumLogLevel']
                 : Level::Debug->value,
-            keepLogsDays: isset($data['keepLogsDays']) && \is_numeric($data['keepLogsDays'])
-                ? (int) $data['keepLogsDays']
-                : null,
+            keepLogsDays: match (true) {
+                !\array_key_exists('keepLogsDays', $data) => 30,
+                'forever' === $data['keepLogsDays']       => null,
+                \is_numeric($data['keepLogsDays'])        => (int) $data['keepLogsDays'],
+                default                                   => 30,
+            },
             merchantId: \array_key_exists('merchantId', $data) ? (string) $data['merchantId'] : '',
             apiKey: \array_key_exists('apiKey', $data) ? (string) $data['apiKey'] : '',
             apiSecret: \array_key_exists('apiSecret', $data) ? (string) $data['apiSecret'] : '',
-            transactionMode: \array_key_exists('transactionMode', $data)
-                ? (string) $data['transactionMode']
-                : 'test',
+            testApiKey: \array_key_exists('testApiKey', $data) ? (string) $data['testApiKey'] : '',
+            testApiSecret: \array_key_exists('testApiSecret', $data) ? (string) $data['testApiSecret'] : '',
+            environment: \array_key_exists('environment', $data) ? (string) $data['environment'] : 'test',
             authorizationMethod: \array_key_exists('authorizationMethod', $data)
                 ? (string) $data['authorizationMethod']
                 : 'preauthorization',

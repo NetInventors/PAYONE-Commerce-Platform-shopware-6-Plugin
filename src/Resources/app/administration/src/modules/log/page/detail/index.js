@@ -125,6 +125,14 @@ Component.register('payone-commerce-platform-log-detail', {
             return this.$t('payone-commerce-platform.log.level.' + level);
         },
 
+        getEnvironmentVariant(environment) {
+            return 'live' === environment ? 'primary' : 'neutral';
+        },
+
+        getEnvironmentLabel(environment) {
+            return this.$t('payone-commerce-platform.log.environment.' + environment);
+        },
+
         onCancel() {
             this.$router.push({ name: 'payone.commerce_platform_log.list' });
         }

@@ -141,5 +141,52 @@
                 </sw-container>
             </mt-card>
         {% endblock %}
+
+        {% block payone_payment_profile_detail_base_test_credentials_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-base-test-credentials-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.base.testCredentialsCardTitle')"
+            >
+                <mt-banner variant="info">
+                    {{ $t('payone-commerce-platform.payment-profile.detail.base.testCredentialsInheritInfo') }}
+
+                    {% block payone_payment_profile_detail_base_test_credentials_inherit_values %}
+                        <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiKey') }}: {{ credentialValueLabel('testApiKey') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret') }}: {{ credentialValueLabel('testApiSecret') }}</li>
+                        </ul>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_test_credentials_inherit_link %}
+                        <a
+                            class="pcp-payment-profile-detail-base-credentials-inherit-link"
+                            :href="pluginConfigLink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfoLink') }}
+                        </a>
+                    {% endblock %}
+                </mt-banner>
+
+                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                    {% block payone_payment_profile_detail_base_test_api_key %}
+                        <mt-text-field
+                            v-model="testApiKeyInput"
+                            :placeholder="pluginDefault('testApiKey')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTestApiKey')"
+                        ></mt-text-field>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_test_api_secret %}
+                        <mt-password-field
+                            v-model="testApiSecretInput"
+                            :placeholder="pluginDefault('testApiSecret')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret')"
+                        ></mt-password-field>
+                    {% endblock %}
+                </sw-container>
+            </mt-card>
+        {% endblock %}
     </div>
 {% endblock %}

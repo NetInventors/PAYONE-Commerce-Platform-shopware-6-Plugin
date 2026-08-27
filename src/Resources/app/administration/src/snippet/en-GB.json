@@ -145,12 +145,16 @@
                     "labelActive": "Active",
                     "labelAuthorizationMethod": "Authorization method",
                     "labelProvideNarrativeText": "Provide narrative text",
-                    "credentialsCardTitle": "PAYONE credentials",
+                    "credentialsCardTitle": "PAYONE credentials (Live)",
                     "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
                     "credentialsInheritInfoLink": "Open plugin configuration",
                     "labelMerchantId": "Merchant ID",
                     "labelApiKey": "API key",
-                    "labelApiSecret": "API secret"
+                    "labelApiSecret": "API secret",
+                    "testCredentialsCardTitle": "PAYONE credentials (Test)",
+                    "testCredentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
+                    "labelTestApiKey": "API key",
+                    "labelTestApiSecret": "API secret"
                 },
                 "status-mapping": {
                     "captureCardTitle": "Capture & payment",
@@ -186,7 +190,8 @@
                 "contextMenuLabel": "Test connection",
                 "messageSuccess": "Connection successful.",
                 "messageError": "Connection failed. Please check the credentials.",
-                "messageAllResult": "{success} of {total} connections OK."
+                "messageAllResult": "{success} of {total} connections OK.",
+                "buttonTestEnvironment": "Test in Test environment"
             },
             "sidebar-filter": {
                 "title": "Filter",
@@ -216,6 +221,7 @@
                     "paymentMethod": "Payment method",
                     "order": "Order",
                     "channel": "Channel",
+                    "environment": "Environment",
                     "createdAt": "Created at"
                 }
             },
@@ -229,6 +235,10 @@
                 "550": "Alert",
                 "600": "Emergency"
             },
+            "environment": {
+                "live": "Live",
+                "test": "Test"
+            },
             "detail": {
                 "title": "Log entry",
                 "titleWithDate": "Log entry — {date}",
@@ -238,6 +248,7 @@
                 "level": "Level",
                 "message": "Message",
                 "channel": "Channel",
+                "environment": "Environment",
                 "processId": "Process ID",
                 "paymentMethod": "Payment method",
                 "order": "Order",
@@ -248,10 +259,14 @@
             "sidebar-filter": {
                 "title": "Filter",
                 "levelLabel": "Log level",
+                "environmentLabel": "Environment",
                 "paymentMethodLabel": "Payment methods",
                 "orderLabel": "Orders",
                 "level": {
                     "none": "All levels"
+                },
+                "environment": {
+                    "none": "All environments"
                 }
             }
         }

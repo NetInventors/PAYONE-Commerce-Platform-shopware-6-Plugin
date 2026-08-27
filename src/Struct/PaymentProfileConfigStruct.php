@@ -14,6 +14,8 @@ final readonly class PaymentProfileConfigStruct
         private string $merchantId,
         private string $apiKey,
         private string $apiSecret,
+        private string $testApiKey,
+        private string $testApiSecret,
         private string $statusAppointed,
         private string $statusCapture,
         private string $statusPartialCapture,
@@ -87,6 +89,22 @@ final readonly class PaymentProfileConfigStruct
     public function getApiSecret(): string
     {
         return $this->apiSecret;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getTestApiKey(): string
+    {
+        return $this->testApiKey;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getTestApiSecret(): string
+    {
+        return $this->testApiSecret;
     }
 
     /**

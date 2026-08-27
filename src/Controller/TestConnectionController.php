@@ -43,28 +43,47 @@ final class TestConnectionController extends AbstractController
         $salesChannelId  = $request->request->getString('salesChannelId');
         $salesChannelId  = '' === $salesChannelId ? null : $salesChannelId;
 
+        $pluginConfig = $this->pluginConfigFactory->create($salesChannelId);
+
+        // Explicit value wins; callers that don't send one (e.g. the list page) fall back to the
+        // active environment. Normalized to a literal here, once, for safe comparisons below.
+        $environment = $request->request->getString('environment');
+        $environment = '' !== $environment ? $environment : $pluginConfig->getEnvironment();
+        $environment = 'test' === $environment ? 'test' : 'live';
+
         $effectiveConfig = '' !== $paymentMethodId
             ? $this->paymentProfileResolver->resolveEffectiveConfig($paymentMethodId, $salesChannelId, $context)
             : null;
-        $pluginConfig = $this->pluginConfigFactory->create($salesChannelId);
 
-        // The detail page sends the currently entered (possibly unsaved) values directly, so
-        // testing reflects what's about to be saved. Any field left empty (still on "inherit",
-        // or not sent at all, as from the profile list) falls back to the resolved/global value.
+        // Merchant ID is shared across environments. The caller must send the apiKey/secret
+        // matching $environment — never Live while testing 'test', or vice versa.
         $merchantId = $request->request->getString('merchantId')
             ?: $effectiveConfig?->getMerchantId() ?: $pluginConfig->getMerchantId();
-        $apiKey = $request->request->getString('apiKey')
-            ?: $effectiveConfig?->getApiKey() ?: $pluginConfig->getApiKey();
-        $apiSecret = $request->request->getString('apiSecret')
-            ?: $effectiveConfig?->getApiSecret() ?: $pluginConfig->getApiSecret();
 
-        $technicalName = $effectiveConfig?->getTechnicalName() ?? 'general configuration';
-
-        $result = $this->performTest($merchantId, $apiKey, $apiSecret, $salesChannelId);
-
-        if ('' !== $paymentMethodId) {
-            $this->logResult($paymentMethodId, $technicalName, $salesChannelId, $merchantId, $result);
+        if ('test' === $environment) {
+            $apiKey = $request->request->getString('apiKey')
+                ?: $effectiveConfig?->getTestApiKey() ?: $pluginConfig->getTestApiKey();
+            $apiSecret = $request->request->getString('apiSecret')
+                ?: $effectiveConfig?->getTestApiSecret() ?: $pluginConfig->getTestApiSecret();
+            $technicalName = $effectiveConfig?->getTechnicalName() ?? 'test configuration';
+        } else {
+            $apiKey = $request->request->getString('apiKey')
+                ?: $effectiveConfig?->getApiKey() ?: $pluginConfig->getApiKey();
+            $apiSecret = $request->request->getString('apiSecret')
+                ?: $effectiveConfig?->getApiSecret() ?: $pluginConfig->getApiSecret();
+            $technicalName = $effectiveConfig?->getTechnicalName() ?? 'live configuration';
         }
+
+        $result = $this->performTest($merchantId, $apiKey, $apiSecret, $environment);
+
+        $this->logResult(
+            '' !== $paymentMethodId ? $paymentMethodId : null,
+            $technicalName,
+            $salesChannelId,
+            $merchantId,
+            $environment,
+            $result,
+        );
 
         return new JsonResponse($result);
     }
@@ -82,8 +101,8 @@ final class TestConnectionController extends AbstractController
         /** @var PaymentProfileCollection $profiles */
         $profiles = $this->paymentProfileRepository->search($criteria, $context)->getEntities();
 
-        // Dedupe the real API call per credential triple, but still log once per profile.
-        /** @var array<string, array<string, array<string, array{success: bool, message?: string}>>> $testedCredentials */
+        // Dedupe the real API call per environment+credential combo, but still log once per profile.
+        /** @var array<string, array<string, array<string, array<string, array{success: bool, message?: string}>>>> $testedCredentials */
         $testedCredentials = [];
         /** @var array<string, array{success: bool, message?: string}> $resultsByProfileId */
         $resultsByProfileId = [];
@@ -99,18 +118,23 @@ final class TestConnectionController extends AbstractController
                 continue;
             }
 
-            $merchantId = $effectiveConfig->getMerchantId();
-            $apiKey     = $effectiveConfig->getApiKey();
-            $apiSecret  = $effectiveConfig->getApiSecret();
+            // environment is global-only (not on PaymentProfileConfigStruct), read per sales channel.
+            $environment = $this->pluginConfigFactory->create($profile->getSalesChannelId())->getEnvironment();
+            $merchantId  = $effectiveConfig->getMerchantId();
+            $apiKey      = 'test' === $environment ? $effectiveConfig->getTestApiKey() : $effectiveConfig->getApiKey();
+            $apiSecret   = 'test' === $environment
+                ? $effectiveConfig->getTestApiSecret()
+                : $effectiveConfig->getApiSecret();
 
-            $result = $testedCredentials[$merchantId][$apiKey][$apiSecret]
-                ??= $this->performTest($merchantId, $apiKey, $apiSecret, $profile->getSalesChannelId());
+            $result = $testedCredentials[$environment][$merchantId][$apiKey][$apiSecret]
+                ??= $this->performTest($merchantId, $apiKey, $apiSecret, $environment);
 
             $this->logResult(
                 $profile->getPaymentMethodId(),
                 $effectiveConfig->getTechnicalName(),
                 $profile->getSalesChannelId(),
                 $merchantId,
+                $environment,
                 $result,
             );
 
@@ -127,19 +151,21 @@ final class TestConnectionController extends AbstractController
         string $merchantId,
         string $apiKey,
         string $apiSecret,
-        string|null $salesChannelId,
+        string $environment,
     ): array {
         if ('' === $merchantId || '' === $apiKey || '' === $apiSecret) {
             return [
                 'success' => false,
-                'message' => 'Merchant ID, API key and API secret must be configured (either on the profile or in'
-                    . ' the plugin\'s general configuration).',
+                'message' => 'test' === $environment
+                    ? 'Merchant ID and the Test API key/secret must be configured (either on the profile or in'
+                        . ' the plugin\'s general configuration).'
+                    : 'Merchant ID and the Live API key/secret must be configured (either on the profile or in'
+                        . ' the plugin\'s general configuration).',
             ];
         }
 
-        $transactionMode = $this->pluginConfigFactory->create($salesChannelId)->getTransactionMode();
-        $hosts           = CommunicatorConfiguration::getPredefinedHosts();
-        $host            = $hosts['live' === $transactionMode ? 'prod' : 'preprod']['url'];
+        $hosts = CommunicatorConfiguration::getPredefinedHosts();
+        $host  = $hosts['test' === $environment ? 'preprod' : 'prod']['url'];
 
         $client = new AuthenticationApiClient(new CommunicatorConfiguration(
             apiKey: $apiKey,
@@ -164,16 +190,18 @@ final class TestConnectionController extends AbstractController
      * @param array{success: bool, message?: string} $result
      */
     private function logResult(
-        string $paymentMethodId,
+        string|null $paymentMethodId,
         string $technicalName,
         string|null $salesChannelId,
         string $merchantId,
+        string $environment,
         array $result,
     ): void {
         $context = [
             'payment_method_id' => $paymentMethodId,
             'sales_channel_id'  => $salesChannelId,
             'merchant_id'       => $merchantId,
+            'environment'       => $environment,
         ];
 
         if ($result['success']) {

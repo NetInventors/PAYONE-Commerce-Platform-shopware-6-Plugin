@@ -18,7 +18,11 @@ interface PluginConfigStructInterface
 
     public function getApiSecret(): string;
 
-    public function getTransactionMode(): string;
+    public function getTestApiKey(): string;
+
+    public function getTestApiSecret(): string;
+
+    public function getEnvironment(): string;
 
     public function getAuthorizationMethod(): string;
 

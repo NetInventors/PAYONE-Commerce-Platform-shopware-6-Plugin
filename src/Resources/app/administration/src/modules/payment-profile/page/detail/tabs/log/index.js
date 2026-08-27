@@ -50,6 +50,8 @@ Component.register('payone-payment-profile-detail-log', {
                     property: 'message',
                     label: this.$t('payone-commerce-platform.log.list.column.message'),
                     allowResize: true,
+                    multiLine: true,
+                    width: '600px',
                 },
                 {
                     property: 'createdAt',

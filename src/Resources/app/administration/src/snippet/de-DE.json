@@ -145,12 +145,16 @@
                     "labelActive": "Aktiv",
                     "labelAuthorizationMethod": "Autorisierungsmethode",
                     "labelProvideNarrativeText": "Verwendungszweck übermitteln",
-                    "credentialsCardTitle": "PAYONE Zugangsdaten",
+                    "credentialsCardTitle": "PAYONE Zugangsdaten (Live)",
                     "credentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
                     "credentialsInheritInfoLink": "Plugin-Konfiguration öffnen",
                     "labelMerchantId": "Merchant ID",
                     "labelApiKey": "API-Schlüssel",
-                    "labelApiSecret": "API-Secret"
+                    "labelApiSecret": "API-Secret",
+                    "testCredentialsCardTitle": "PAYONE Zugangsdaten (Test)",
+                    "testCredentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
+                    "labelTestApiKey": "API-Schlüssel",
+                    "labelTestApiSecret": "API-Secret"
                 },
                 "status-mapping": {
                     "captureCardTitle": "Capture & Zahlung",
@@ -186,7 +190,8 @@
                 "contextMenuLabel": "Verbindung testen",
                 "messageSuccess": "Verbindung erfolgreich.",
                 "messageError": "Verbindung fehlgeschlagen. Bitte die Zugangsdaten prüfen.",
-                "messageAllResult": "{success} von {total} Verbindungen erfolgreich."
+                "messageAllResult": "{success} von {total} Verbindungen erfolgreich.",
+                "buttonTestEnvironment": "Im Testsystem testen"
             },
             "sidebar-filter": {
                 "title": "Filter",
@@ -216,6 +221,7 @@
                     "paymentMethod": "Zahlungsart",
                     "order": "Bestellung",
                     "channel": "Kanal",
+                    "environment": "Umgebung",
                     "createdAt": "Erstellt am"
                 }
             },
@@ -229,6 +235,10 @@
                 "550": "Alarm",
                 "600": "Notfall"
             },
+            "environment": {
+                "live": "Live",
+                "test": "Test"
+            },
             "detail": {
                 "title": "Log-Eintrag",
                 "titleWithDate": "Log-Eintrag — {date}",
@@ -238,6 +248,7 @@
                 "level": "Level",
                 "message": "Nachricht",
                 "channel": "Kanal",
+                "environment": "Umgebung",
                 "processId": "Prozess-ID",
                 "paymentMethod": "Zahlungsart",
                 "order": "Bestellung",
@@ -248,10 +259,14 @@
             "sidebar-filter": {
                 "title": "Filter",
                 "levelLabel": "Log-Level",
+                "environmentLabel": "Umgebung",
                 "paymentMethodLabel": "Zahlungsarten",
                 "orderLabel": "Bestellungen",
                 "level": {
                     "none": "Alle Level"
+                },
+                "environment": {
+                    "none": "Alle Umgebungen"
                 }
             }
         }

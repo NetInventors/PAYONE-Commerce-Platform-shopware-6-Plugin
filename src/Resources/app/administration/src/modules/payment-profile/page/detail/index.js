@@ -141,6 +141,8 @@ Component.register('payone-payment-profile-detail', {
                 this.profile.merchantId           = 'inherit';
                 this.profile.apiKey               = 'inherit';
                 this.profile.apiSecret            = 'inherit';
+                this.profile.testApiKey           = 'inherit';
+                this.profile.testApiSecret        = 'inherit';
                 this.profile.extraConfig          = null;
 
                 INHERITED_STATUS_FIELDS.forEach((field) => {

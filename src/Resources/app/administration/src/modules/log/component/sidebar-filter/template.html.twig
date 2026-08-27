@@ -26,6 +26,15 @@
                 ></mt-select>
             {% endblock %}
 
+            {% block payone_commerce_platform_log_sidebar_filter_environment %}
+                <mt-select
+                    v-model="filter.environment"
+                    :label="$t('payone-commerce-platform.log.sidebar-filter.environmentLabel')"
+                    :options="environmentOptions"
+                    @update:model-value="onUpdateFilters"
+                ></mt-select>
+            {% endblock %}
+
             {% block payone_commerce_platform_log_sidebar_filter_payment_method %}
                 <sw-entity-multi-id-select
                     v-model:value="filter.paymentMethods"

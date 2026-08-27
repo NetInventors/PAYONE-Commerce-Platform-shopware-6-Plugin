@@ -35,6 +35,10 @@ final class PaymentProfileEntity extends Entity
 
     protected string $apiSecret = 'inherit';
 
+    protected string $testApiKey = 'inherit';
+
+    protected string $testApiSecret = 'inherit';
+
     protected string $statusAppointed = 'inherit';
 
     protected string $statusCapture = 'inherit';
@@ -208,6 +212,32 @@ final class PaymentProfileEntity extends Entity
     public function setApiSecret(string $apiSecret): void
     {
         $this->apiSecret = $apiSecret;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getTestApiKey(): string
+    {
+        return $this->testApiKey;
+    }
+
+    public function setTestApiKey(string $testApiKey): void
+    {
+        $this->testApiKey = $testApiKey;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    public function getTestApiSecret(): string
+    {
+        return $this->testApiSecret;
+    }
+
+    public function setTestApiSecret(string $testApiSecret): void
+    {
+        $this->testApiSecret = $testApiSecret;
     }
 
     /**
