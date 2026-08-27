@@ -75,6 +75,11 @@ Component.register('payone-payment-profile-list', {
                     allowResize: true,
                 },
                 {
+                    property: 'active',
+                    label: this.$t('payone-commerce-platform.payment-profile.list.column.active'),
+                    allowResize: true,
+                },
+                {
                     property: 'authorizationMethod',
                     label: this.$t('payone-commerce-platform.payment-profile.list.column.authorizationMethod'),
                     allowResize: true,
@@ -82,11 +87,6 @@ Component.register('payone-payment-profile-list', {
                 {
                     property: 'salesChannel',
                     label: this.$t('payone-commerce-platform.payment-profile.list.column.salesChannel'),
-                    allowResize: true,
-                },
-                {
-                    property: 'active',
-                    label: this.$t('payone-commerce-platform.payment-profile.list.column.active'),
                     allowResize: true,
                 },
             ];

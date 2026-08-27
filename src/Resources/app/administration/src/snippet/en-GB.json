@@ -199,6 +199,33 @@
             "chargeback": "Chargeback",
             "fail": "Fail"
         },
+        "payment-method": {
+            "payment-method-profiles": {
+                "cardTitle": "Payment profiles",
+                "linkAllProfiles": "View all payment profiles",
+                "contextMenuOpen": "Open",
+                "contextMenuDelete": "Delete",
+                "emptyTitle": "No payment profiles configured",
+                "emptySubline": "This payment method has no PAYONE payment profile yet. Create one from the payment profile list.",
+                "delete-modal": {
+                    "title": "Warning",
+                    "text": "Are you sure you want to delete this payment profile?",
+                    "buttonCancel": "Cancel",
+                    "buttonDelete": "Delete"
+                },
+                "mass-delete-modal": {
+                    "title": "Warning",
+                    "text": "Are you sure you want to delete {count} payment profile(s)?",
+                    "buttonCancel": "Cancel",
+                    "buttonDelete": "Delete"
+                },
+                "column": {
+                    "salesChannel": "Sales channel",
+                    "active": "Active",
+                    "createdAt": "Created at"
+                }
+            }
+        },
         "payment-profile": {
             "list": {
                 "title": "Payment profiles",
@@ -244,6 +271,7 @@
                     "identityCardTitle": "General",
                     "labelPaymentMethod": "Payment method",
                     "helpPaymentMethod": "The Shopware payment method this profile configures. Cannot be changed after creation.",
+                    "linkPaymentMethodDetail": "Open payment method",
                     "labelTechnicalName": "Technical name",
                     "helpTechnicalName": "Automatically set from the selected payment method's technical name.",
                     "labelActive": "Active",

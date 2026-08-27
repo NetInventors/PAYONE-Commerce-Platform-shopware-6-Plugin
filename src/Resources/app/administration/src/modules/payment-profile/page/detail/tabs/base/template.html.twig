@@ -6,6 +6,19 @@
                 :title="$t('payone-commerce-platform.payment-profile.detail.base.identityCardTitle')"
                 :isLoading="isLoading"
             >
+                {% block payone_payment_profile_detail_base_payment_method_detail_link %}
+                    <template #headerRight>
+                        <mt-link
+                            v-if="profile.paymentMethodId"
+                            :to="{ name: 'sw.settings.payment.detail', params: { id: profile.paymentMethodId } }"
+                            variant="primary"
+                            type="internal"
+                        >
+                            {{ $t('payone-commerce-platform.payment-profile.detail.base.linkPaymentMethodDetail') }}
+                        </mt-link>
+                    </template>
+                {% endblock %}
+
                 {% block payone_payment_profile_detail_base_identity_row %}
                     <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
                         {% block payone_payment_profile_detail_base_payment_method %}

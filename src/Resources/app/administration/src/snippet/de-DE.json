@@ -199,6 +199,33 @@
             "chargeback": "Rückbuchung",
             "fail": "Fehlschlagen"
         },
+        "payment-method": {
+            "payment-method-profiles": {
+                "cardTitle": "Zahlungsprofile",
+                "linkAllProfiles": "Alle Zahlungsprofile anzeigen",
+                "contextMenuOpen": "Öffnen",
+                "contextMenuDelete": "Löschen",
+                "emptyTitle": "Keine Zahlungsprofile konfiguriert",
+                "emptySubline": "Für diese Zahlungsart wurde noch kein PAYONE-Zahlungsprofil angelegt. Erstellen Sie eines über die Zahlungsprofil-Liste.",
+                "delete-modal": {
+                    "title": "Warnung",
+                    "text": "Möchten Sie dieses Zahlungsprofil wirklich löschen?",
+                    "buttonCancel": "Abbrechen",
+                    "buttonDelete": "Löschen"
+                },
+                "mass-delete-modal": {
+                    "title": "Warnung",
+                    "text": "Möchten Sie wirklich {count} Zahlungsprofil(e) löschen?",
+                    "buttonCancel": "Abbrechen",
+                    "buttonDelete": "Löschen"
+                },
+                "column": {
+                    "salesChannel": "Verkaufskanal",
+                    "active": "Aktiv",
+                    "createdAt": "Erstellt am"
+                }
+            }
+        },
         "payment-profile": {
             "list": {
                 "title": "Zahlungsprofile",
@@ -244,6 +271,7 @@
                     "identityCardTitle": "Allgemein",
                     "labelPaymentMethod": "Zahlungsart",
                     "helpPaymentMethod": "Die Shopware-Zahlungsart, die dieses Profil konfiguriert. Kann nach dem Anlegen nicht mehr geändert werden.",
+                    "linkPaymentMethodDetail": "Zahlungsart öffnen",
                     "labelTechnicalName": "Technischer Name",
                     "helpTechnicalName": "Wird automatisch aus dem technischen Namen der gewählten Zahlungsart gesetzt.",
                     "labelActive": "Aktiv",
