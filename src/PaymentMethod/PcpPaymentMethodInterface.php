@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\PaymentMethod;
 
+use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 
 interface PcpPaymentMethodInterface
@@ -31,4 +32,12 @@ interface PcpPaymentMethodInterface
      * @return array<string, mixed>|null
      */
     public function getDefaultExtraConfig(): array|null;
+
+    /**
+     * The typed DTO class that PaymentProfileResolver hydrates a profile's raw `extraConfig`
+     * array into. Null when the payment method has no method-specific settings.
+     *
+     * @return class-string<PcpExtraConfigInterface>|null
+     */
+    public function getExtraConfigClass(): string|null;
 }

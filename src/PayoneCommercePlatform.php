@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform;
 
 use Composer\Autoload\ClassLoader;
 use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
+use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUninstaller;
 use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUpdater;
 use NetInventors\Shopware6PluginInstaller\Database\DatabaseUninstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderInstaller;
@@ -173,6 +174,7 @@ final class PayoneCommercePlatform extends Plugin
         $this->uninstaller->registerUninstaller(new DatabaseUninstaller($container, __NAMESPACE__, __DIR__));
         $this->uninstaller->registerUninstaller(new FlowBuilderUninstaller($container, __DIR__));
         $this->uninstaller->registerUninstaller(new MailTemplateUninstaller($container, __DIR__));
+        $this->uninstaller->registerUninstaller(new PaymentMethodUninstaller($container, __DIR__));
 
         return $this->uninstaller;
     }

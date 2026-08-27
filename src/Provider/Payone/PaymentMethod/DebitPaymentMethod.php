@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
 use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\DebitPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Payone\Struct\DebitExtraConfig;
 
 final class DebitPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -31,6 +32,7 @@ final class DebitPaymentMethod extends AbstractPcpPaymentMethod
             [
                 'creditorId' => '',
             ],
+            DebitExtraConfig::class,
         );
     }
 

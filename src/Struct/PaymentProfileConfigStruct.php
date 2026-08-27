@@ -31,7 +31,7 @@ final readonly class PaymentProfileConfigStruct
         private string $statusTransfer,
         private string $statusInvoice,
         private string $statusFailed,
-        private array|null $extraConfig,
+        private PcpExtraConfigInterface|null $extraConfig,
     ) {
     }
 
@@ -230,7 +230,7 @@ final readonly class PaymentProfileConfigStruct
     /**
      * @psalm-mutation-free
      */
-    public function getExtraConfig(): array|null
+    public function getExtraConfig(): PcpExtraConfigInterface|null
     {
         return $this->extraConfig;
     }

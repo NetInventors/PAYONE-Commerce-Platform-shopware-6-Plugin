@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
 use NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\GooglePay\Struct\GooglePayExtraConfig;
 
 final class StandardPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -34,6 +35,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
                 'buttonColor'  => 'default',
                 'buttonType'   => 'pay',
             ],
+            GooglePayExtraConfig::class,
         );
     }
 

@@ -7,7 +7,7 @@ namespace NetInventors\PayoneCommercePlatform\PaymentMethod;
 use Shopware\Core\Framework\Struct\Collection;
 
 /**
- * @extends Collection<PcpPaymentMethodInterface>
+ * @extends Collection<PcpPaymentMethodInterface, string>
  */
 final class PcpPaymentMethodRegistry extends Collection
 {

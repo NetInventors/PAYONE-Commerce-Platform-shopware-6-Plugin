@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
 use NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Wero\Struct\WeroExtraConfig;
 
 final class StandardPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -31,6 +32,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
             [
                 'captureTrigger' => 'shipping',
             ],
+            WeroExtraConfig::class,
         );
     }
 

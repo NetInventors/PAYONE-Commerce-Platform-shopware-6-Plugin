@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
 use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
 
 final class StandardPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -35,6 +36,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
                 'domainName'         => '',
                 'supportedNetworks'  => ['visa', 'masterCard', 'girocard'],
             ],
+            ApplePayExtraConfig::class,
         );
     }
 

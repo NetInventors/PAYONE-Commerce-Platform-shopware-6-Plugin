@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Provider\Card\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
 use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Card\Struct\CardExtraConfig;
 
 final class StandardPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -28,6 +29,89 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
                 ],
             ],
             800,
+            [
+                // General
+                'allowedCardSchemes'                      => [],
+                'showCardholderName'                      => true,
+
+                // Card field styling (JS client SDK uiConfig)
+                'formBgColor'                             => '',
+                'formMarginLeft'                          => '',
+                'formMarginRight'                         => '',
+                'fieldBgColor'                            => '',
+                'fieldBorder'                             => '',
+                'fieldOutline'                            => '',
+                'fieldLabelColor'                         => '',
+                'fieldPlaceholderColor'                   => '',
+                'fieldTextColor'                          => '',
+                'fieldErrorCodeColor'                     => '',
+                'fontFamily'                              => '',
+                'fontUrl'                                 => '',
+                'btnBgColor'                              => '',
+                'btnTextColor'                            => '',
+                'btnBorderColor'                          => '',
+                'separatorColor'                          => '',
+                'separatorTextColor'                      => '',
+                'inputBorderRadius'                       => '',
+                'inputBorderColorDefault'                 => '',
+                'inputBorderColorSuccess'                 => '',
+                'inputBorderColorError'                   => '',
+                'inputFocusOutline'                       => '',
+                'inputPadding'                            => '',
+                'iconWidth'                               => '',
+                'iconPaddingRight'                        => '',
+                'fieldSpacingVertical'                    => '',
+                'labelMarginBottom'                       => '',
+                'inputMarginBottom'                       => '',
+                'errorMarginBottom'                       => '',
+                'buttonMarginBottom'                      => '',
+                'labelStyleFontSize'                      => '',
+                'labelStyleFontWeight'                    => '',
+                'labelStyleFontSizeMobile'                => '',
+                'inputStyleFontSize'                      => '',
+                'inputStyleFontWeight'                    => '',
+                'inputStyleFontSizeMobile'                => '',
+                'errorValidationStyleFontSize'            => '',
+                'errorValidationStyleFontWeight'          => '',
+                'errorValidationStyleFontSizeMobile'      => '',
+                'manualEntryFormLabelStyleFontSize'       => '',
+                'manualEntryFormLabelStyleFontWeight'     => '',
+                'manualEntryFormLabelStyleFontSizeMobile' => '',
+                'checkboxLabelStyleFontSize'              => '',
+                'checkboxLabelStyleFontWeight'            => '',
+                'checkboxLabelStyleFontSizeMobile'        => '',
+                'termsTextStyleFontSize'                  => '',
+                'termsTextStyleFontWeight'                => '',
+                'termsTextStyleFontSizeMobile'            => '',
+
+                // Custom validation/card-brand icons
+                'useCustomValidationIcons'                => false,
+                'showCardBrandIcons'                      => false,
+                'successIcon'                             => '',
+                'errorIcon'                               => '',
+
+                // Raw JSON, mirrors the JS client SDK's per-locale customTextConfig shape
+                'customTextConfig'                        => '',
+
+                // Click to Pay
+                'enableCTP'                               => false,
+                'enableCustomerOnboarding'                => false,
+                'merchantPresentationName'                => '',
+                'visaSrcInitiatorId'                      => '',
+                'visaSrcDpaId'                            => '',
+                'visaEncryptionKey'                       => '',
+                'visaNModulus'                            => '',
+                'mastercardSrcInitiatorId'                => '',
+                'mastercardSrcDpaId'                      => '',
+                'ctpButtonStyle'                          => 'solid',
+                'ctpButtonTextCase'                       => '',
+                'ctpButtonAndBadgeColor'                  => '',
+                'ctpButtonAndBadgeTextColor'              => '',
+                'ctpFontFamily'                           => '',
+                'ctpButtonAndInputRadius'                 => '',
+                'ctpCardItemRadius'                       => '',
+            ],
+            CardExtraConfig::class,
         );
     }
 

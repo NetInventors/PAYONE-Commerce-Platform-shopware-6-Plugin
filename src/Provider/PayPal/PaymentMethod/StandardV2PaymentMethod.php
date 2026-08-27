@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
 use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\StandardV2PaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\PayPal\Struct\PayPalV2ExtraConfig;
 
 final class StandardV2PaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -28,6 +29,11 @@ final class StandardV2PaymentMethod extends AbstractPcpPaymentMethod
                 ],
             ],
             100,
+            [
+                'addressSelectionAtPayPal' => false,
+                'javaScriptSdkFlow'        => false,
+            ],
+            PayPalV2ExtraConfig::class,
         );
     }
 

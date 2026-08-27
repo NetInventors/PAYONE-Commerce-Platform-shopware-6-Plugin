@@ -57,20 +57,35 @@ final class TestConnectionController extends AbstractController
 
         // Merchant ID is shared across environments. The caller must send the apiKey/secret
         // matching $environment — never Live while testing 'test', or vice versa.
-        $merchantId = $request->request->getString('merchantId')
-            ?: $effectiveConfig?->getMerchantId() ?: $pluginConfig->getMerchantId();
+        $merchantId = $this->firstNonEmpty(
+            $request->request->getString('merchantId'),
+            $effectiveConfig?->getMerchantId() ?? '',
+            $pluginConfig->getMerchantId(),
+        );
 
         if ('test' === $environment) {
-            $apiKey = $request->request->getString('apiKey')
-                ?: $effectiveConfig?->getTestApiKey() ?: $pluginConfig->getTestApiKey();
-            $apiSecret = $request->request->getString('apiSecret')
-                ?: $effectiveConfig?->getTestApiSecret() ?: $pluginConfig->getTestApiSecret();
+            $apiKey = $this->firstNonEmpty(
+                $request->request->getString('apiKey'),
+                $effectiveConfig?->getTestApiKey() ?? '',
+                $pluginConfig->getTestApiKey(),
+            );
+            $apiSecret = $this->firstNonEmpty(
+                $request->request->getString('apiSecret'),
+                $effectiveConfig?->getTestApiSecret() ?? '',
+                $pluginConfig->getTestApiSecret(),
+            );
             $technicalName = $effectiveConfig?->getTechnicalName() ?? 'test configuration';
         } else {
-            $apiKey = $request->request->getString('apiKey')
-                ?: $effectiveConfig?->getApiKey() ?: $pluginConfig->getApiKey();
-            $apiSecret = $request->request->getString('apiSecret')
-                ?: $effectiveConfig?->getApiSecret() ?: $pluginConfig->getApiSecret();
+            $apiKey = $this->firstNonEmpty(
+                $request->request->getString('apiKey'),
+                $effectiveConfig?->getApiKey() ?? '',
+                $pluginConfig->getApiKey(),
+            );
+            $apiSecret = $this->firstNonEmpty(
+                $request->request->getString('apiSecret'),
+                $effectiveConfig?->getApiSecret() ?? '',
+                $pluginConfig->getApiSecret(),
+            );
             $technicalName = $effectiveConfig?->getTechnicalName() ?? 'live configuration';
         }
 
@@ -142,6 +157,17 @@ final class TestConnectionController extends AbstractController
         }
 
         return new JsonResponse(['results' => $resultsByProfileId]);
+    }
+
+    private function firstNonEmpty(string ...$values): string
+    {
+        foreach ($values as $value) {
+            if ('' !== $value) {
+                return $value;
+            }
+        }
+
+        return '';
     }
 
     /**
