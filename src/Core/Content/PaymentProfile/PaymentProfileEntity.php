@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile;
 
+use NetInventors\PayoneCommercePlatform\Enum\PaymentProfileFieldValue;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\DataAbstractionLayer\Entity;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityIdTrait;
@@ -25,49 +26,49 @@ final class PaymentProfileEntity extends Entity
 
     protected bool $active = true;
 
-    protected string $authorizationMethod = 'inherit';
+    protected string $authorizationMethod = PaymentProfileFieldValue::Inherit->value;
 
     protected bool|null $provideNarrativeText = null;
 
-    protected string $merchantId = 'inherit';
+    protected string $merchantId = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $apiKey = 'inherit';
+    protected string $apiKey = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $apiSecret = 'inherit';
+    protected string $apiSecret = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $testApiKey = 'inherit';
+    protected string $testApiKey = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $testApiSecret = 'inherit';
+    protected string $testApiSecret = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusAppointed = 'inherit';
+    protected string $statusAppointed = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusCapture = 'inherit';
+    protected string $statusCapture = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusPartialCapture = 'inherit';
+    protected string $statusPartialCapture = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusPaid = 'inherit';
+    protected string $statusPaid = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusUnderpaid = 'inherit';
+    protected string $statusUnderpaid = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusCancelation = 'inherit';
+    protected string $statusCancelation = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusRefund = 'inherit';
+    protected string $statusRefund = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusPartialRefund = 'inherit';
+    protected string $statusPartialRefund = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusDebit = 'inherit';
+    protected string $statusDebit = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusReminder = 'inherit';
+    protected string $statusReminder = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusVauthorization = 'inherit';
+    protected string $statusVauthorization = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusVsettlement = 'inherit';
+    protected string $statusVsettlement = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusTransfer = 'inherit';
+    protected string $statusTransfer = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusInvoice = 'inherit';
+    protected string $statusInvoice = PaymentProfileFieldValue::Inherit->value;
 
-    protected string $statusFailed = 'inherit';
+    protected string $statusFailed = PaymentProfileFieldValue::Inherit->value;
 
     protected array|null $extraConfig = null;
 

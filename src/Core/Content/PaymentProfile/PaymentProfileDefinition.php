@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile;
 
+use NetInventors\PayoneCommercePlatform\Enum\PaymentProfileFieldValue;
 use Shopware\Core\Checkout\Payment\PaymentMethodDefinition;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityDefinition;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\BoolField;
@@ -48,27 +49,27 @@ final class PaymentProfileDefinition extends EntityDefinition
         $data = parent::getDefaults();
 
         $data['active']               = true;
-        $data['authorizationMethod']  = 'inherit';
-        $data['merchantId']           = 'inherit';
-        $data['apiKey']               = 'inherit';
-        $data['apiSecret']            = 'inherit';
-        $data['testApiKey']           = 'inherit';
-        $data['testApiSecret']        = 'inherit';
-        $data['statusAppointed']      = 'inherit';
-        $data['statusCapture']        = 'inherit';
-        $data['statusPartialCapture'] = 'inherit';
-        $data['statusPaid']           = 'inherit';
-        $data['statusUnderpaid']      = 'inherit';
-        $data['statusCancelation']    = 'inherit';
-        $data['statusRefund']         = 'inherit';
-        $data['statusPartialRefund']  = 'inherit';
-        $data['statusDebit']          = 'inherit';
-        $data['statusReminder']       = 'inherit';
-        $data['statusVauthorization'] = 'inherit';
-        $data['statusVsettlement']    = 'inherit';
-        $data['statusTransfer']       = 'inherit';
-        $data['statusInvoice']        = 'inherit';
-        $data['statusFailed']         = 'inherit';
+        $data['authorizationMethod']  = PaymentProfileFieldValue::Inherit->value;
+        $data['merchantId']           = PaymentProfileFieldValue::Inherit->value;
+        $data['apiKey']               = PaymentProfileFieldValue::Inherit->value;
+        $data['apiSecret']            = PaymentProfileFieldValue::Inherit->value;
+        $data['testApiKey']           = PaymentProfileFieldValue::Inherit->value;
+        $data['testApiSecret']        = PaymentProfileFieldValue::Inherit->value;
+        $data['statusAppointed']      = PaymentProfileFieldValue::Inherit->value;
+        $data['statusCapture']        = PaymentProfileFieldValue::Inherit->value;
+        $data['statusPartialCapture'] = PaymentProfileFieldValue::Inherit->value;
+        $data['statusPaid']           = PaymentProfileFieldValue::Inherit->value;
+        $data['statusUnderpaid']      = PaymentProfileFieldValue::Inherit->value;
+        $data['statusCancelation']    = PaymentProfileFieldValue::Inherit->value;
+        $data['statusRefund']         = PaymentProfileFieldValue::Inherit->value;
+        $data['statusPartialRefund']  = PaymentProfileFieldValue::Inherit->value;
+        $data['statusDebit']          = PaymentProfileFieldValue::Inherit->value;
+        $data['statusReminder']       = PaymentProfileFieldValue::Inherit->value;
+        $data['statusVauthorization'] = PaymentProfileFieldValue::Inherit->value;
+        $data['statusVsettlement']    = PaymentProfileFieldValue::Inherit->value;
+        $data['statusTransfer']       = PaymentProfileFieldValue::Inherit->value;
+        $data['statusInvoice']        = PaymentProfileFieldValue::Inherit->value;
+        $data['statusFailed']         = PaymentProfileFieldValue::Inherit->value;
 
         return $data;
     }

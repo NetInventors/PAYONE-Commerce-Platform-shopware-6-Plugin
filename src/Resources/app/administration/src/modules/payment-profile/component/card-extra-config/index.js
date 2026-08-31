@@ -3,7 +3,7 @@ import template from './template.html.twig';
 const { Component }     = Shopware;
 const { ShopwareError } = Shopware.Classes;
 
-// Every field here defaults to '' in PaymentMethod\Card\StandardPaymentMethod::getDefaultExtraConfig() —
+// Every field here defaults to '' in PaymentMethod\Card\CardPaymentMethod::getDefaultExtraConfig() —
 // used only to decide whether the styling cards should start expanded, never sent anywhere.
 const STYLING_STRING_FIELDS = [
     'formBgColor', 'formMarginLeft', 'formMarginRight', 'fieldBgColor', 'fieldBorder', 'fieldOutline',

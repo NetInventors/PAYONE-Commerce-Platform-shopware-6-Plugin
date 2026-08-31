@@ -322,8 +322,7 @@
                 "contextMenuLabel": "Test connection",
                 "messageSuccess": "Connection successful.",
                 "messageError": "Connection failed. Please check the credentials.",
-                "messageAllResult": "{success} of {total} connections OK.",
-                "buttonTestEnvironment": "Test in Test environment"
+                "messageAllResult": "{success} of {total} connections OK."
             },
             "sidebar-filter": {
                 "title": "Filter",

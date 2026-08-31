@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentHandler;
+namespace NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentHandler;
 
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\PaymentHandlerType;
@@ -12,7 +12,7 @@ use Shopware\Core\Framework\Struct\Struct;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-final class StandardPaymentHandler extends AbstractPaymentHandler
+final class WeroPaymentHandler extends AbstractPaymentHandler
 {
     #[\Override]
     public function supports(PaymentHandlerType $type, string $paymentMethodId, Context $context): bool

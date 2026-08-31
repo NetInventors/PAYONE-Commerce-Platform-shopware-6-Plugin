@@ -27,15 +27,10 @@ Component.register('payone-commerce-platform-test-connection-button', {
             required: false,
             default: '',
         },
-        testApiKey: {
+        environment: {
             type: String,
             required: false,
-            default: '',
-        },
-        testApiSecret: {
-            type: String,
-            required: false,
-            default: '',
+            default: 'live',
         },
         paymentMethodId: {
             type: String,
@@ -56,19 +51,19 @@ Component.register('payone-commerce-platform-test-connection-button', {
     },
 
     methods: {
-        // environment is chosen per click (main button = live, dropdown = test), not per instance —
-        // send the API key/secret pair that actually matches it, never the other one.
-        async onClick(environment = 'live') {
+        // One instance always tests the one environment it was given (each credentials fieldset gets
+        // its own instance) — the apiKey/apiSecret props are already the pair matching that environment.
+        async onClick() {
             this.isTesting = true;
 
             try {
                 const result = await this.PayoneCommercePlatformTestConnectionService.testConnection({
                     merchantId: this.merchantId,
-                    apiKey: 'test' === environment ? this.testApiKey : this.apiKey,
-                    apiSecret: 'test' === environment ? this.testApiSecret : this.apiSecret,
+                    apiKey: this.apiKey,
+                    apiSecret: this.apiSecret,
                     paymentMethodId: this.paymentMethodId,
                     salesChannelId: this.salesChannelId,
-                    environment,
+                    environment: this.environment,
                 });
 
                 if (result.success) {

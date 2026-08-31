@@ -1,36 +1,10 @@
 {% block payone_commerce_platform_test_connection_button %}
-    <sw-button-group :split-button="true">
-        {% block payone_commerce_platform_test_connection_button_main %}
-            <mt-button
-                variant="secondary"
-                size="default"
-                :is-loading="isTesting"
-                @click="onClick('live')"
-            >
-                {{ $t('payone-commerce-platform.payment-profile.test-connection.button') }}
-            </mt-button>
-        {% endblock %}
-
-        {% block payone_commerce_platform_test_connection_button_context_menu %}
-            <sw-context-button>
-                <template #button>
-                    <mt-button
-                        class="payone-commerce-platform-test-connection-button__context-menu"
-                        square
-                        variant="secondary"
-                        size="default"
-                        :disabled="isTesting"
-                    >
-                        <mt-icon name="regular-chevron-down-xs" size="16" />
-                    </mt-button>
-                </template>
-
-                {% block payone_commerce_platform_test_connection_button_context_menu_test %}
-                    <sw-context-menu-item @click="onClick('test')">
-                        {{ $t('payone-commerce-platform.payment-profile.test-connection.buttonTestEnvironment') }}
-                    </sw-context-menu-item>
-                {% endblock %}
-            </sw-context-button>
-        {% endblock %}
-    </sw-button-group>
+    <mt-button
+        variant="secondary"
+        size="default"
+        :is-loading="isTesting"
+        @click="onClick"
+    >
+        {{ $t('payone-commerce-platform.payment-profile.test-connection.button') }}
+    </mt-button>
 {% endblock %}

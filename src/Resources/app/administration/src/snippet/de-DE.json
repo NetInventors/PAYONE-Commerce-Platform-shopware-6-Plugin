@@ -322,8 +322,7 @@
                 "contextMenuLabel": "Verbindung testen",
                 "messageSuccess": "Verbindung erfolgreich.",
                 "messageError": "Verbindung fehlgeschlagen. Bitte die Zugangsdaten prüfen.",
-                "messageAllResult": "{success} von {total} Verbindungen erfolgreich.",
-                "buttonTestEnvironment": "Im Testsystem testen"
+                "messageAllResult": "{success} von {total} Verbindungen erfolgreich."
             },
             "sidebar-filter": {
                 "title": "Filter",

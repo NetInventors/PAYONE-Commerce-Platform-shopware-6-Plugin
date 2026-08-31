@@ -9,15 +9,7 @@ use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
 final readonly class WeroExtraConfig implements PcpExtraConfigInterface
 {
     public function __construct(
-        private string $captureTrigger,
+        public string $captureTrigger,
     ) {
-    }
-
-    /**
-     * @psalm-mutation-free
-     */
-    public function getCaptureTrigger(): string
-    {
-        return $this->captureTrigger;
     }
 }

@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Service;
 
 use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileCollection;
 use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
+use NetInventors\PayoneCommercePlatform\Enum\PaymentProfileFieldValue;
 use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
 use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
 use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\CardExtraConfigDenormalizer;
@@ -145,6 +146,6 @@ final class PaymentProfileResolver
 
     private function resolveValue(string $profileValue, string $pluginConfigValue): string
     {
-        return 'inherit' === $profileValue ? $pluginConfigValue : $profileValue;
+        return PaymentProfileFieldValue::Inherit->value === $profileValue ? $pluginConfigValue : $profileValue;
     }
 }

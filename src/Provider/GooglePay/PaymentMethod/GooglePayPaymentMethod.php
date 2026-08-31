@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentHandler\GooglePayPaymentHandler;
 use NetInventors\PayoneCommercePlatform\Provider\GooglePay\Struct\GooglePayExtraConfig;
 
-final class StandardPaymentMethod extends AbstractPcpPaymentMethod
+final class GooglePayPaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = '97c53b2be9f3469186987ba2a85fee24';
 
@@ -17,7 +17,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            StandardPaymentHandler::class,
+            GooglePayPaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE Google Pay',

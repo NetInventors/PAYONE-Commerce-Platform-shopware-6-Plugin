@@ -1,5 +1,6 @@
 import template from './template.html.twig';
 import './style.scss';
+import { INHERITED_VALUE } from '../../../../../../constant/inherited-value';
 import { CONFIG_DOMAIN, cacheKey } from '../../../../../../store/plugin-config';
 
 const { Component } = Shopware;
@@ -66,7 +67,7 @@ Component.register('payone-payment-profile-detail-base', {
 
             return [
                 {
-                    value: 'inherit',
+                    value: INHERITED_VALUE,
                     label: `${this.$t('payone-commerce-platform.authorization-method.inherit')} (${inheritPreview})`,
                 },
                 {
@@ -98,46 +99,46 @@ Component.register('payone-payment-profile-detail-base', {
 
         merchantIdInput: {
             get() {
-                return 'inherit' === this.profile.merchantId ? '' : this.profile.merchantId;
+                return INHERITED_VALUE === this.profile.merchantId ? '' : this.profile.merchantId;
             },
             set(value) {
-                this.profile.merchantId = '' === value.trim() ? 'inherit' : value;
+                this.profile.merchantId = '' === value.trim() ? INHERITED_VALUE : value;
             },
         },
 
         apiKeyInput: {
             get() {
-                return 'inherit' === this.profile.apiKey ? '' : this.profile.apiKey;
+                return INHERITED_VALUE === this.profile.apiKey ? '' : this.profile.apiKey;
             },
             set(value) {
-                this.profile.apiKey = '' === value.trim() ? 'inherit' : value;
+                this.profile.apiKey = '' === value.trim() ? INHERITED_VALUE : value;
             },
         },
 
         apiSecretInput: {
             get() {
-                return 'inherit' === this.profile.apiSecret ? '' : this.profile.apiSecret;
+                return INHERITED_VALUE === this.profile.apiSecret ? '' : this.profile.apiSecret;
             },
             set(value) {
-                this.profile.apiSecret = '' === value.trim() ? 'inherit' : value;
+                this.profile.apiSecret = '' === value.trim() ? INHERITED_VALUE : value;
             },
         },
 
         testApiKeyInput: {
             get() {
-                return 'inherit' === this.profile.testApiKey ? '' : this.profile.testApiKey;
+                return INHERITED_VALUE === this.profile.testApiKey ? '' : this.profile.testApiKey;
             },
             set(value) {
-                this.profile.testApiKey = '' === value.trim() ? 'inherit' : value;
+                this.profile.testApiKey = '' === value.trim() ? INHERITED_VALUE : value;
             },
         },
 
         testApiSecretInput: {
             get() {
-                return 'inherit' === this.profile.testApiSecret ? '' : this.profile.testApiSecret;
+                return INHERITED_VALUE === this.profile.testApiSecret ? '' : this.profile.testApiSecret;
             },
             set(value) {
-                this.profile.testApiSecret = '' === value.trim() ? 'inherit' : value;
+                this.profile.testApiSecret = '' === value.trim() ? INHERITED_VALUE : value;
             },
         },
 
@@ -191,6 +192,10 @@ Component.register('payone-payment-profile-detail-base', {
             const values = this.pluginConfigStore.values[cacheKey(this.profile.salesChannelId)];
 
             return values?.[`${CONFIG_DOMAIN}.${field}`] ?? null;
+        },
+
+        effectiveCredential(field) {
+            return INHERITED_VALUE === this.profile[field] ? (this.pluginConfigValue(field) ?? '') : this.profile[field];
         },
     },
 });

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\DebitPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\PayoneDebitPaymentHandler;
 use NetInventors\PayoneCommercePlatform\Provider\Payone\Struct\DebitExtraConfig;
 
-final class DebitPaymentMethod extends AbstractPcpPaymentMethod
+final class PayoneDebitPaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = '5da4aaddc4a342c693417f3ce642d076';
 
@@ -17,7 +17,7 @@ final class DebitPaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            DebitPaymentHandler::class,
+            PayoneDebitPaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE Lastschrift',

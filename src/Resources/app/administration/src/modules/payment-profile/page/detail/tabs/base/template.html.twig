@@ -104,6 +104,19 @@
                 position-identifier="payone-payment-profile-detail-base-credentials-card"
                 :title="$t('payone-commerce-platform.payment-profile.detail.base.credentialsCardTitle')"
             >
+                {% block payone_payment_profile_detail_base_credentials_test_connection %}
+                    <template #headerRight>
+                        <payone-commerce-platform-test-connection-button
+                            :merchant-id="effectiveCredential('merchantId')"
+                            :api-key="effectiveCredential('apiKey')"
+                            :api-secret="effectiveCredential('apiSecret')"
+                            environment="live"
+                            :payment-method-id="profile.paymentMethodId"
+                            :sales-channel-id="profile.salesChannelId"
+                        ></payone-commerce-platform-test-connection-button>
+                    </template>
+                {% endblock %}
+
                 <mt-banner variant="info">
                     {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfo') }}
 
@@ -160,6 +173,19 @@
                 position-identifier="payone-payment-profile-detail-base-test-credentials-card"
                 :title="$t('payone-commerce-platform.payment-profile.detail.base.testCredentialsCardTitle')"
             >
+                {% block payone_payment_profile_detail_base_test_credentials_test_connection %}
+                    <template #headerRight>
+                        <payone-commerce-platform-test-connection-button
+                            :merchant-id="effectiveCredential('merchantId')"
+                            :api-key="effectiveCredential('testApiKey')"
+                            :api-secret="effectiveCredential('testApiSecret')"
+                            environment="test"
+                            :payment-method-id="profile.paymentMethodId"
+                            :sales-channel-id="profile.salesChannelId"
+                        ></payone-commerce-platform-test-connection-button>
+                    </template>
+                {% endblock %}
+
                 <mt-banner variant="info">
                     {{ $t('payone-commerce-platform.payment-profile.detail.base.testCredentialsInheritInfo') }}
 

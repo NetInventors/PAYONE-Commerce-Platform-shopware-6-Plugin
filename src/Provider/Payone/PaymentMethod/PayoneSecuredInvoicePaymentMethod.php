@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\SecuredInvoicePaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\PayoneSecuredInvoicePaymentHandler;
 
-final class SecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
+final class PayoneSecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = 'f7c55c5a2cc249f1b6690cc011f619af';
 
@@ -16,7 +16,7 @@ final class SecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            SecuredInvoicePaymentHandler::class,
+            PayoneSecuredInvoicePaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE Gesicherter Rechnungskauf',

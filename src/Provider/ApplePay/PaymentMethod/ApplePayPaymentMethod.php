@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentHandler\ApplePayPaymentHandler;
 use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
 
-final class StandardPaymentMethod extends AbstractPcpPaymentMethod
+final class ApplePayPaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = '9286b2edca85cf10f787b94e0a791c59';
 
@@ -17,7 +17,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            StandardPaymentHandler::class,
+            ApplePayPaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE Apple Pay',

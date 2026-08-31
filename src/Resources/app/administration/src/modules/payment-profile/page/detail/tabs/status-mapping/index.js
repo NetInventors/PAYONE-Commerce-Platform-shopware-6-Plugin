@@ -1,4 +1,5 @@
 import template from './template.html.twig';
+import { INHERITED_VALUE } from '../../../../../../constant/inherited-value';
 import { CONFIG_DOMAIN, cacheKey } from '../../../../../../store/plugin-config';
 
 const { Component } = Shopware;
@@ -71,7 +72,7 @@ Component.register('payone-payment-profile-detail-status-mapping', {
 
                 return [
                     {
-                        value: 'inherit',
+                        value: INHERITED_VALUE,
                         label: `${this.$t('payone-commerce-platform.payment-profile.detail.status-mapping.inherit')} (${inheritPreview})`,
                     },
                     ...this.transitionActions.map((action) => ({

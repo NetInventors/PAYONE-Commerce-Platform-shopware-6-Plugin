@@ -12,7 +12,7 @@ use Shopware\Core\Framework\Struct\Struct;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-final class DebitPaymentHandler extends AbstractPaymentHandler
+final class PayoneSecuredDirectDebitPaymentHandler extends AbstractPaymentHandler
 {
     #[\Override]
     public function supports(PaymentHandlerType $type, string $paymentMethodId, Context $context): bool

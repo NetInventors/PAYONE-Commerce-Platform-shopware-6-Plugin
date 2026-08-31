@@ -9,15 +9,7 @@ use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
 final readonly class DebitExtraConfig implements PcpExtraConfigInterface
 {
     public function __construct(
-        private string $creditorId,
+        public string $creditorId,
     ) {
-    }
-
-    /**
-     * @psalm-mutation-free
-     */
-    public function getCreditorId(): string
-    {
-        return $this->creditorId;
     }
 }

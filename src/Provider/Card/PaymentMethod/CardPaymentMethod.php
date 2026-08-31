@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\Card\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentHandler\CardPaymentHandler;
 use NetInventors\PayoneCommercePlatform\Provider\Card\Struct\CardExtraConfig;
 
-final class StandardPaymentMethod extends AbstractPcpPaymentMethod
+final class CardPaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = 'cdb676e092b2a0d91e597e7b710270d4';
 
@@ -17,7 +17,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            StandardPaymentHandler::class,
+            CardPaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE Kreditkarte',

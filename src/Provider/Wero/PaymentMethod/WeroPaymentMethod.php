@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentHandler\StandardPaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentHandler\WeroPaymentHandler;
 use NetInventors\PayoneCommercePlatform\Provider\Wero\Struct\WeroExtraConfig;
 
-final class StandardPaymentMethod extends AbstractPcpPaymentMethod
+final class WeroPaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = '0c56900fcc0fbf7fe1c4154958960012';
 
@@ -17,7 +17,7 @@ final class StandardPaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            StandardPaymentHandler::class,
+            WeroPaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE Wero',

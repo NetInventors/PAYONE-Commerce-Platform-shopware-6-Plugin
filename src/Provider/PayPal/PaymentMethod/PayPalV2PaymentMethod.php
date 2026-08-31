@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\StandardV2PaymentHandler;
+use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use NetInventors\PayoneCommercePlatform\Provider\PayPal\Struct\PayPalV2ExtraConfig;
 
-final class StandardV2PaymentMethod extends AbstractPcpPaymentMethod
+final class PayPalV2PaymentMethod extends AbstractPcpPaymentMethod
 {
     final public const UUID = '03c0013be63f472b8188c18d26ee81f8';
 
@@ -17,7 +17,7 @@ final class StandardV2PaymentMethod extends AbstractPcpPaymentMethod
     public function __construct()
     {
         parent::__construct(
-            StandardV2PaymentHandler::class,
+            PayPalV2PaymentHandler::class,
             [
                 'de-DE' => [
                     'name'        => 'PAYONE PayPal',

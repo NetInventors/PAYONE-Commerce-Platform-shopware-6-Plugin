@@ -1,3 +1,4 @@
+import { INHERITED_VALUE } from '../../../../constant/inherited-value';
 import template from './template.html.twig';
 import './style.scss';
 
@@ -44,7 +45,7 @@ Component.register('payone-commerce-platform-payment-profile-sidebar-filter', {
                     label: this.$t('payone-commerce-platform.payment-profile.sidebar-filter.authorization-method.none'),
                 },
                 {
-                    value: 'inherit',
+                    value: INHERITED_VALUE,
                     label: this.$t('payone-commerce-platform.authorization-method.inherit'),
                 },
                 {
