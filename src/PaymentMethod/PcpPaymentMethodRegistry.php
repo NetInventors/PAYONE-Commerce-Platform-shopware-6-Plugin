@@ -8,6 +8,10 @@ use Shopware\Core\Framework\Struct\Collection;
 
 /**
  * @extends Collection<PcpPaymentMethodInterface, string>
+ *
+ * @psalm-suppress TooManyTemplateParams The installed Collection has two template params
+ *     (TElement, TKey) and this is correct against it; CI resolves an older Collection stub with
+ *     only TElement, which flags the second arg as too many.
  */
 final class PcpPaymentMethodRegistry extends Collection
 {

@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Tests;
 
 use Doctrine\DBAL\Exception as DBALException;
 use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
+use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
 use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
 use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -129,7 +130,7 @@ class PaymentProfileResolverTest extends TestCase
     {
         $pluginConfigFactory = new PluginConfigFactory($this->systemConfigMock, $this->requestStackMock);
 
-        return new PaymentProfileResolver($repository, $pluginConfigFactory);
+        return new PaymentProfileResolver($repository, $pluginConfigFactory, new PcpPaymentMethodRegistry());
     }
 
     private function createProfile(string $id): PaymentProfileEntity
