@@ -14,9 +14,12 @@ return static function (RectorConfig $rectorConfig): void {
         $baseDir . '/dev-ops',
         $baseDir . '/local-repository',
         $baseDir . '/manual',
+        $baseDir . '/src/DependencyInjection/*Configuration.php',
         $baseDir . '/src/Resources',
         $baseDir . '/tests',
         $baseDir . '/vendor',
+
+        GetFiltersAndFunctionsToAsTwigAttributeRector::class,
     ]);
 
     $rectorConfig->sets([
