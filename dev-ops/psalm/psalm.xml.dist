@@ -74,6 +74,7 @@
     </issueHandlers>
 
     <plugins>
+        <pluginClass class="NetInventors\Shopware6PsalmPlugins\ImplicitlyNullableParameterChecker\ImplicitlyNullableParameterChecker" />
         <pluginClass class="NetInventors\Shopware6PsalmPlugins\MigrationUpdateDestructiveChecker\MigrationUpdateDestructiveChecker" />
         <pluginClass class="NetInventors\Shopware6PsalmPlugins\RequireOnceEnforcer\RequireOnceEnforcer" />
         

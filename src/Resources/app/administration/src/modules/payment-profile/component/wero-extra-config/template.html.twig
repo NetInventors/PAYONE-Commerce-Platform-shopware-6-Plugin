@@ -1,0 +1,15 @@
+{% block payone_commerce_platform_wero_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-wero-extra-config-card"
+        :title="$t('payone-commerce-platform.wero-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_wero_extra_config_capture_trigger %}
+            <mt-select
+                v-model="extraConfig.captureTrigger"
+                :options="captureTriggerOptions"
+                :label="$t('payone-commerce-platform.wero-extra-config.labelCaptureTrigger')"
+                :helpText="$t('payone-commerce-platform.wero-extra-config.helpCaptureTrigger')"
+            ></mt-select>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

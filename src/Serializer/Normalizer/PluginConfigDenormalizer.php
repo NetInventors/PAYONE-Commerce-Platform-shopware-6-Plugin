@@ -31,9 +31,66 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
             minimumLogLevel: \array_key_exists('minimumLogLevel', $data)
                 ? (int) $data['minimumLogLevel']
                 : Level::Debug->value,
-            keepLogsDays: isset($data['keepLogsDays']) && \is_numeric($data['keepLogsDays'])
-                ? (int) $data['keepLogsDays']
-                : null,
+            keepLogsDays: match (true) {
+                !\array_key_exists('keepLogsDays', $data) => 30,
+                'forever' === $data['keepLogsDays']       => null,
+                \is_numeric($data['keepLogsDays'])        => (int) $data['keepLogsDays'],
+                default                                   => 30,
+            },
+            merchantId: \array_key_exists('merchantId', $data) ? (string) $data['merchantId'] : '',
+            apiKey: \array_key_exists('apiKey', $data) ? (string) $data['apiKey'] : '',
+            apiSecret: \array_key_exists('apiSecret', $data) ? (string) $data['apiSecret'] : '',
+            testApiKey: \array_key_exists('testApiKey', $data) ? (string) $data['testApiKey'] : '',
+            testApiSecret: \array_key_exists('testApiSecret', $data) ? (string) $data['testApiSecret'] : '',
+            environment: \array_key_exists('environment', $data) ? (string) $data['environment'] : 'test',
+            authorizationMethod: \array_key_exists('authorizationMethod', $data)
+                ? (string) $data['authorizationMethod']
+                : 'preauthorization',
+            saveUserEnteredDataToCustomer: \array_key_exists('saveUserEnteredDataToCustomer', $data)
+                && $data['saveUserEnteredDataToCustomer'],
+            submitOrderLineItems: \array_key_exists('submitOrderLineItems', $data)
+                && $data['submitOrderLineItems'],
+            statusAppointed: \array_key_exists('statusAppointed', $data)
+                ? (string) $data['statusAppointed']
+                : 'reopen',
+            statusCapture: \array_key_exists('statusCapture', $data)
+                ? (string) $data['statusCapture']
+                : 'paid',
+            statusPartialCapture: \array_key_exists('statusPartialCapture', $data)
+                ? (string) $data['statusPartialCapture']
+                : 'paid_partially',
+            statusPaid: \array_key_exists('statusPaid', $data) ? (string) $data['statusPaid'] : 'paid',
+            statusUnderpaid: \array_key_exists('statusUnderpaid', $data)
+                ? (string) $data['statusUnderpaid']
+                : 'paid_partially',
+            statusCancelation: \array_key_exists('statusCancelation', $data)
+                ? (string) $data['statusCancelation']
+                : 'cancel',
+            statusRefund: \array_key_exists('statusRefund', $data)
+                ? (string) $data['statusRefund']
+                : 'refund',
+            statusPartialRefund: \array_key_exists('statusPartialRefund', $data)
+                ? (string) $data['statusPartialRefund']
+                : 'refund_partially',
+            statusDebit: \array_key_exists('statusDebit', $data) ? (string) $data['statusDebit'] : 'paid',
+            statusReminder: \array_key_exists('statusReminder', $data)
+                ? (string) $data['statusReminder']
+                : 'remind',
+            statusVauthorization: \array_key_exists('statusVauthorization', $data)
+                ? (string) $data['statusVauthorization']
+                : '',
+            statusVsettlement: \array_key_exists('statusVsettlement', $data)
+                ? (string) $data['statusVsettlement']
+                : '',
+            statusTransfer: \array_key_exists('statusTransfer', $data)
+                ? (string) $data['statusTransfer']
+                : 'cancel',
+            statusInvoice: \array_key_exists('statusInvoice', $data)
+                ? (string) $data['statusInvoice']
+                : 'paid',
+            statusFailed: \array_key_exists('statusFailed', $data)
+                ? (string) $data['statusFailed']
+                : 'cancel',
         );
     }
 

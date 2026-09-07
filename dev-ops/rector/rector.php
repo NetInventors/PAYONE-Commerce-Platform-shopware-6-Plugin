@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Frosh\Rector\Set\ShopwareSetList;
 use Rector\Config\RectorConfig;
+use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
 
 return static function (RectorConfig $rectorConfig): void {
     $baseDir = dirname(__DIR__, 2);
@@ -14,9 +15,12 @@ return static function (RectorConfig $rectorConfig): void {
         $baseDir . '/dev-ops',
         $baseDir . '/local-repository',
         $baseDir . '/manual',
+        $baseDir . '/src/DependencyInjection/*Configuration.php',
         $baseDir . '/src/Resources',
         $baseDir . '/tests',
         $baseDir . '/vendor',
+
+        GetFiltersAndFunctionsToAsTwigAttributeRector::class,
     ]);
 
     $rectorConfig->sets([

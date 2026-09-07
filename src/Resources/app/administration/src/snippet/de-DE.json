@@ -1,5 +1,172 @@
 {
     "payone-commerce-platform": {
+        "apple-pay-extra-config": {
+            "cardTitle": "Apple Pay",
+            "labelMerchantIdentifier": "Merchant-Identifier",
+            "helpMerchantIdentifier": "Apples eigene Merchant-ID für Ihren Account, z. B. merchant.com.example.shop. Nicht identisch mit der PAYONE-Merchant-ID.",
+            "labelDisplayName": "Anzeigename",
+            "helpDisplayName": "Der Name, der dem Kunden während der Apple Pay-Zahlungssitzung angezeigt wird.",
+            "labelIntegrationType": "Integrationstyp",
+            "helpIntegrationType": "Merchant Certificate erfordert einen eigenen kostenpflichtigen Apple Pay-Account und einen Zertifikatsaustausch mit PAYONE. Mass Enablement nutzt das gemeinsame Zertifikat von PAYONE.",
+            "integration-type": {
+                "merchantCertificate": "Merchant Certificate",
+                "massEnablement": "Mass Enablement"
+            },
+            "labelDomainName": "Domainname",
+            "helpDomainName": "Die Domain Ihres Webshops, erforderlich für die Mass-Enablement-Integration.",
+            "labelSupportedNetworks": "Unterstützte Kartennetzwerke",
+            "helpSupportedNetworks": "Kartennetzwerke, für die Ihr Apple Pay-Account konfiguriert ist.",
+            "supported-network": {
+                "visa": "Visa",
+                "masterCard": "Mastercard",
+                "amex": "American Express",
+                "girocard": "girocard",
+                "discover": "Discover",
+                "jcb": "JCB"
+            }
+        },
+        "card-extra-config": {
+            "generalCardTitle": "Allgemein",
+            "labelAllowedCardSchemes": "Erlaubte Kartensysteme",
+            "helpAllowedCardSchemes": "Schränkt ein, welche Kartenmarken das gehostete Kartenformular akzeptiert. Leer lassen, um alle unterstützten Systeme zuzulassen.",
+            "labelShowCardholderName": "Feld für Karteninhabernamen anzeigen",
+            "labelCustomStyling": "Kartendesign anpassen",
+            "helpCustomStyling": "Standardmäßig deaktiviert — es wird das Standarddesign von PAYONE verwendet. Nur aktivieren, wenn Sie Farben, Schriftarten, Abstände oder das Erscheinungsbild des Click-to-Pay-Buttons anpassen möchten.",
+            "card-scheme": {
+                "visa": "Visa",
+                "mastercard": "Mastercard",
+                "amex": "American Express",
+                "diners": "Diners Club",
+                "discover": "Discover",
+                "jcb": "JCB",
+                "maestro": "Maestro",
+                "unionpay": "UnionPay"
+            },
+            "colorsCardTitle": "Farben des Kartenformulars",
+            "helpColorsCard": "CSS-Farbwerte (z. B. #ffffff) für die Felder und den Button des gehosteten Kartenformulars, gemäß dem uiConfig des Client SDK.",
+            "labelFormBgColor": "Hintergrundfarbe Formular",
+            "labelFieldBgColor": "Hintergrundfarbe Feld",
+            "labelFieldBorder": "Feldrahmen",
+            "labelFieldOutline": "Feld-Outline",
+            "labelFieldLabelColor": "Farbe Feldlabel",
+            "labelFieldPlaceholderColor": "Farbe Platzhaltertext",
+            "labelFieldTextColor": "Feldtextfarbe",
+            "labelFieldErrorCodeColor": "Farbe Fehlertext",
+            "labelBtnBgColor": "Hintergrundfarbe Button",
+            "labelBtnTextColor": "Textfarbe Button",
+            "labelBtnBorderColor": "Rahmenfarbe Button",
+            "labelSeparatorColor": "Farbe Trennlinie",
+            "labelSeparatorTextColor": "Textfarbe Trennlinie",
+            "labelInputBorderColorDefault": "Rahmenfarbe Eingabe (Standard)",
+            "labelInputBorderColorSuccess": "Rahmenfarbe Eingabe (Erfolg)",
+            "labelInputBorderColorError": "Rahmenfarbe Eingabe (Fehler)",
+            "labelInputFocusOutline": "Fokus-Outline Eingabe",
+            "layoutCardTitle": "Layout & Typografie des Kartenformulars",
+            "helpLayoutCard": "CSS-Abstands-, Größen- und Schriftwerte für das gehostete Kartenformular, gemäß dem uiConfig des Client SDK.",
+            "labelFormMarginLeft": "Formular-Rand links",
+            "labelFormMarginRight": "Formular-Rand rechts",
+            "labelFontFamily": "Schriftart",
+            "labelFontUrl": "URL für eigene Schriftart",
+            "labelInputBorderRadius": "Eckenradius Eingabefeld",
+            "labelInputPadding": "Innenabstand Eingabefeld",
+            "labelIconWidth": "Icon-Breite",
+            "labelIconPaddingRight": "Icon-Abstand rechts",
+            "labelFieldSpacingVertical": "Vertikaler Feldabstand",
+            "labelLabelMarginBottom": "Abstand unter Label",
+            "labelInputMarginBottom": "Abstand unter Eingabefeld",
+            "labelErrorMarginBottom": "Abstand unter Fehlertext",
+            "labelButtonMarginBottom": "Abstand unter Button",
+            "labelLabelStyleFontSize": "Schriftgröße Label",
+            "labelLabelStyleFontWeight": "Schriftstärke Label",
+            "labelLabelStyleFontSizeMobile": "Schriftgröße Label (Mobil)",
+            "labelInputStyleFontSize": "Schriftgröße Eingabe",
+            "labelInputStyleFontWeight": "Schriftstärke Eingabe",
+            "labelInputStyleFontSizeMobile": "Schriftgröße Eingabe (Mobil)",
+            "labelErrorValidationStyleFontSize": "Schriftgröße Fehlertext",
+            "labelErrorValidationStyleFontWeight": "Schriftstärke Fehlertext",
+            "labelErrorValidationStyleFontSizeMobile": "Schriftgröße Fehlertext (Mobil)",
+            "labelManualEntryFormLabelStyleFontSize": "Schriftgröße Label (manuelle Eingabe)",
+            "labelManualEntryFormLabelStyleFontWeight": "Schriftstärke Label (manuelle Eingabe)",
+            "labelManualEntryFormLabelStyleFontSizeMobile": "Schriftgröße Label (manuelle Eingabe, Mobil)",
+            "labelCheckboxLabelStyleFontSize": "Schriftgröße Checkbox-Label",
+            "labelCheckboxLabelStyleFontWeight": "Schriftstärke Checkbox-Label",
+            "labelCheckboxLabelStyleFontSizeMobile": "Schriftgröße Checkbox-Label (Mobil)",
+            "labelTermsTextStyleFontSize": "Schriftgröße AGB-Text",
+            "labelTermsTextStyleFontWeight": "Schriftstärke AGB-Text",
+            "labelTermsTextStyleFontSizeMobile": "Schriftgröße AGB-Text (Mobil)",
+            "iconsCardTitle": "Eigene Icons & Texte",
+            "labelUseCustomValidationIcons": "Eigene Validierungs-Icons verwenden",
+            "labelShowCardBrandIcons": "Stattdessen erkanntes Kartenmarken-Icon anzeigen",
+            "labelSuccessIcon": "Erfolgs-Icon URL",
+            "helpSuccessIcon": "SVG, PNG, JPEG oder WebP.",
+            "labelErrorIcon": "Fehler-Icon URL",
+            "helpErrorIcon": "SVG, PNG, JPEG oder WebP.",
+            "labelCustomTextConfig": "Eigene Texte (rohes JSON)",
+            "helpCustomTextConfig": "Optionale, sprachspezifische Label-/Platzhalter-/Aria-Label-/Fehlertext-Überschreibungen als rohes JSON gemäß dem customTextConfig-Format des Client SDK. Leer lassen, um die SDK-Standardwerte zu verwenden.",
+            "ctpCardTitle": "Click to Pay",
+            "labelEnableCTP": "Click to Pay aktivieren",
+            "labelEnableCustomerOnboarding": "Kunden-Onboarding aktivieren",
+            "labelMerchantPresentationName": "Angezeigter Händlername",
+            "helpMerchantPresentationName": "Der Shop-Name, der dem Kunden während des Click to Pay Checkouts angezeigt wird.",
+            "labelVisaSrcInitiatorId": "Visa SRC Initiator-ID",
+            "labelVisaSrcDpaId": "Visa SRC DPA-ID",
+            "labelVisaEncryptionKey": "Visa Verschlüsselungsschlüssel",
+            "labelVisaNModulus": "Visa N-Modulus",
+            "labelMastercardSrcInitiatorId": "Mastercard SRC Initiator-ID",
+            "labelMastercardSrcDpaId": "Mastercard SRC DPA-ID",
+            "labelCtpButtonStyle": "Button-Stil",
+            "labelCtpButtonTextCase": "Schreibweise Button-Text",
+            "labelCtpButtonAndBadgeColor": "Farbe Button/Badge",
+            "labelCtpButtonAndBadgeTextColor": "Textfarbe Button/Badge",
+            "labelCtpFontFamily": "Schriftart",
+            "labelCtpButtonAndInputRadius": "Eckenradius Button/Eingabe",
+            "labelCtpCardItemRadius": "Eckenradius Kartenelement"
+        },
+        "debit-extra-config": {
+            "cardTitle": "PAYONE Lastschrift",
+            "labelCreditorId": "Gläubiger-ID",
+            "helpCreditorId": "Ihre SEPA-Gläubiger-Identifikationsnummer, z. B. DE98ZZZ09999999999."
+        },
+        "google-pay-extra-config": {
+            "cardTitle": "Google Pay",
+            "labelMerchantId": "Google Merchant-ID",
+            "helpMerchantId": "Die von der Google Pay & Wallet Console vergebene Merchant-ID. Nicht identisch mit der PAYONE-Merchant-ID oben.",
+            "labelMerchantName": "Google Merchant-Name",
+            "helpMerchantName": "Der Name, der dem Kunden im Google Pay-Zahlungsfenster angezeigt wird.",
+            "labelButtonColor": "Button-Farbe",
+            "labelButtonType": "Button-Typ",
+            "button-color": {
+                "default": "Standard",
+                "white": "Weiß",
+                "black": "Schwarz"
+            },
+            "button-type": {
+                "buy": "Kaufen",
+                "checkout": "Kasse",
+                "order": "Bestellen",
+                "pay": "Zahlen",
+                "plain": "Einfach"
+            }
+        },
+        "paypal-v2-extra-config": {
+            "cardTitle": "PayPal",
+            "labelAddressSelectionAtPayPal": "Adressauswahl bei PayPal erlauben",
+            "helpAddressSelectionAtPayPal": "Wenn aktiviert, kann der Kunde beim PayPal Express Checkout eine abweichende Lieferadresse wählen. Wenn deaktiviert, wird die im Shop-Checkout hinterlegte Adresse verwendet. Wird bei Bestellungen mit digitalen Gütern ignoriert.",
+            "labelJavaScriptSdkFlow": "PayPal JavaScript SDK Flow verwenden",
+            "helpJavaScriptSdkFlow": "Legt fest, ob für diesen Checkout der PayPal JavaScript SDK Integrationsflow verwendet wird."
+        },
+        "wero-extra-config": {
+            "cardTitle": "Wero",
+            "labelCaptureTrigger": "Belastungszeitpunkt",
+            "helpCaptureTrigger": "Das Ereignis, zu dem die Zahlung belastet werden soll. Wird dem Kunden im Wero-Portal angezeigt.",
+            "capture-trigger": {
+                "shipping": "Beim Versand der Bestellung",
+                "delivery": "Bei Zustellung der Bestellung",
+                "availability": "Sobald die Bestellung verfügbar ist",
+                "serviceFulfillment": "Bei Erbringung der Dienstleistung",
+                "other": "Sonstiges"
+            }
+        },
         "settings-item": {
             "label": "PAYONE Commerce"
         },
@@ -10,32 +177,166 @@
             "collapse": "Seitenleiste einklappen",
             "expand": "Seitenleiste ausklappen"
         },
+        "authorization-method": {
+            "inherit": "Aus Plugin-Konfiguration übernehmen",
+            "preauthorization": "Vorautorisierung",
+            "authorization": "Autorisierung"
+        },
+        "state-machine-action": {
+            "cancel": "Stornieren",
+            "remind": "Erinnern",
+            "refund": "Erstatten",
+            "refund_partially": "Teilweise erstatten",
+            "reopen": "Wieder öffnen",
+            "pay": "Bezahlen",
+            "pay_partially": "Teilweise bezahlen",
+            "do_pay": "Zahlung verarbeiten",
+            "paid": "Bezahlt",
+            "paid_partially": "Teilweise bezahlt",
+            "process": "Zahlung verarbeiten",
+            "process_unconfirmed": "In Bearbeitung (unbestätigt)",
+            "authorize": "Autorisieren",
+            "chargeback": "Rückbuchung",
+            "fail": "Fehlschlagen"
+        },
+        "payment-method": {
+            "payment-method-profiles": {
+                "cardTitle": "Zahlungsprofile",
+                "linkAllProfiles": "Alle Zahlungsprofile anzeigen",
+                "contextMenuOpen": "Öffnen",
+                "contextMenuDelete": "Löschen",
+                "emptyTitle": "Keine Zahlungsprofile konfiguriert",
+                "emptySubline": "Für diese Zahlungsart wurde noch kein PAYONE-Zahlungsprofil angelegt. Erstellen Sie eines über die Zahlungsprofil-Liste.",
+                "delete-modal": {
+                    "title": "Warnung",
+                    "text": "Möchten Sie dieses Zahlungsprofil wirklich löschen?",
+                    "buttonCancel": "Abbrechen",
+                    "buttonDelete": "Löschen"
+                },
+                "mass-delete-modal": {
+                    "title": "Warnung",
+                    "text": "Möchten Sie wirklich {count} Zahlungsprofil(e) löschen?",
+                    "buttonCancel": "Abbrechen",
+                    "buttonDelete": "Löschen"
+                },
+                "column": {
+                    "salesChannel": "Verkaufskanal",
+                    "active": "Aktiv",
+                    "createdAt": "Erstellt am"
+                }
+            }
+        },
         "payment-profile": {
             "list": {
                 "title": "Zahlungsprofile",
                 "description": "Zahlungsprofile verwalten",
                 "buttonCreate": "Profil hinzufügen",
                 "emptyTitle": "Noch keine Zahlungsprofile",
-                "emptySubline": "Diese Funktion ist noch nicht implementiert.",
+                "emptySubline": "Erstellen Sie ein Profil für eine Ihrer Zahlungsarten, um PAYONE-spezifische Einstellungen dafür zu konfigurieren.",
+                "allSalesChannels": "Alle Verkaufskanäle",
+                "titleSidebarItemRefresh": "Aktualisieren",
                 "column": {
-                    "createdAt": "Erstellt am"
+                    "paymentMethod": "Zahlungsart",
+                    "technicalName": "Technischer Name",
+                    "authorizationMethod": "Autorisierungsmethode",
+                    "salesChannel": "Verkaufskanal",
+                    "active": "Aktiv"
                 }
             },
             "detail": {
                 "title": "Zahlungsprofil",
                 "newTitle": "Neues Zahlungsprofil",
                 "cancel": "Abbrechen",
+                "save": "Speichern",
+                "loadError": "Das Zahlungsprofil konnte nicht geladen werden.",
+                "messageSaveSuccess": "Zahlungsprofil erfolgreich gespeichert.",
+                "messageSaveError": "Das Zahlungsprofil konnte nicht gespeichert werden.",
+                "messageSaveValidation": "Bitte wählen Sie eine Zahlungsart aus, bevor Sie speichern.",
+                "labelSalesChannel": "Verkaufskanal",
+                "optionAllSalesChannels": "Alle Verkaufskanäle",
+                "messageCombinationExists": "Für diese Kombination aus Zahlungsart und Verkaufskanal existiert bereits ein Profil. Bitte wählen Sie einen anderen Verkaufskanal oder eine andere Zahlungsart.",
+                "messageCombinationCheckError": "Die vorhandenen Zahlungsprofile konnten nicht überprüft werden. Bitte versuchen Sie es erneut.",
+                "messageExtraConfigValidation": "Bitte füllen Sie alle Pflichtfelder in den Anbieter-Einstellungen dieser Zahlungsart aus, bevor Sie speichern.",
+                "messageMultipleErrors": "Dieses Profil enthält mehrere Fehler, die das Speichern verhindern. Bitte überprüfen Sie die markierten Felder.",
+                "inherit-preview": {
+                    "currently": "aktuell: {value}",
+                    "empty": "noch nicht konfiguriert"
+                },
                 "tab": {
                     "base": "Allgemein",
+                    "statusMapping": "Statusmapping",
                     "log": "Log"
                 },
                 "base": {
-                    "cardTitle": "Allgemeine Informationen",
-                    "notImplemented": "Diese Funktion ist noch nicht implementiert."
+                    "identityCardTitle": "Allgemein",
+                    "labelPaymentMethod": "Zahlungsart",
+                    "helpPaymentMethod": "Die Shopware-Zahlungsart, die dieses Profil konfiguriert. Kann nach dem Anlegen nicht mehr geändert werden.",
+                    "linkPaymentMethodDetail": "Zahlungsart öffnen",
+                    "labelTechnicalName": "Technischer Name",
+                    "helpTechnicalName": "Wird automatisch aus dem technischen Namen der gewählten Zahlungsart gesetzt.",
+                    "labelActive": "Aktiv",
+                    "labelAuthorizationMethod": "Autorisierungsmethode",
+                    "labelProvideNarrativeText": "Verwendungszweck übermitteln",
+                    "credentialsCardTitle": "PAYONE Zugangsdaten (Live)",
+                    "credentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
+                    "credentialsInheritInfoLink": "Plugin-Konfiguration öffnen",
+                    "labelMerchantId": "Merchant ID",
+                    "labelApiKey": "API-Schlüssel",
+                    "labelApiSecret": "API-Secret",
+                    "testCredentialsCardTitle": "PAYONE Zugangsdaten (Test)",
+                    "testCredentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
+                    "labelTestApiKey": "API-Schlüssel",
+                    "labelTestApiSecret": "API-Secret"
+                },
+                "status-mapping": {
+                    "captureCardTitle": "Capture & Zahlung",
+                    "refundCardTitle": "Rückerstattungen & Stornierung",
+                    "otherCardTitle": "Weitere Ereignisse",
+                    "inherit": "Aus Plugin-Konfiguration übernehmen",
+                    "status": {
+                        "appointed": "Statuswechsel für APPOINTED",
+                        "capture": "Statuswechsel für CAPTURE",
+                        "partialCapture": "Statuswechsel für PARTIAL_CAPTURE",
+                        "paid": "Statuswechsel für PAID",
+                        "underpaid": "Statuswechsel für UNDERPAID",
+                        "cancelation": "Statuswechsel für CANCELLATION",
+                        "refund": "Statuswechsel für REFUND",
+                        "partialRefund": "Statuswechsel für PARTIAL_REFUND",
+                        "debit": "Statuswechsel für DEBIT",
+                        "reminder": "Statuswechsel für REMINDER",
+                        "vauthorization": "Statuswechsel für VAuthorization",
+                        "vsettlement": "Statuswechsel für VSettlement",
+                        "transfer": "Statuswechsel für TRANSFER",
+                        "invoice": "Statuswechsel für INVOICE",
+                        "failed": "Statuswechsel für FAILED"
+                    }
                 },
                 "log": {
                     "cardTitle": "Log-Einträge",
-                    "notImplemented": "Diese Funktion ist noch nicht implementiert."
+                    "noEntries": "Für diese Zahlungsart liegen noch keine Log-Einträge vor."
+                }
+            },
+            "test-connection": {
+                "button": "Verbindung testen",
+                "buttonTestAll": "Alle Verbindungen testen",
+                "contextMenuLabel": "Verbindung testen",
+                "messageSuccess": "Verbindung erfolgreich.",
+                "messageError": "Verbindung fehlgeschlagen. Bitte die Zugangsdaten prüfen.",
+                "messageAllResult": "{success} von {total} Verbindungen erfolgreich."
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "paymentMethodLabel": "Zahlungsarten",
+                "salesChannelLabel": "Verkaufskanäle",
+                "authorizationMethodLabel": "Autorisierungsmethode",
+                "activeLabel": "Status",
+                "authorization-method": {
+                    "none": "Alle Autorisierungsmethoden"
+                },
+                "active": {
+                    "none": "Alle",
+                    "active": "Aktiv",
+                    "inactive": "Inaktiv"
                 }
             }
         },
@@ -51,6 +352,7 @@
                     "paymentMethod": "Zahlungsart",
                     "order": "Bestellung",
                     "channel": "Kanal",
+                    "environment": "Umgebung",
                     "createdAt": "Erstellt am"
                 }
             },
@@ -64,6 +366,10 @@
                 "550": "Alarm",
                 "600": "Notfall"
             },
+            "environment": {
+                "live": "Live",
+                "test": "Test"
+            },
             "detail": {
                 "title": "Log-Eintrag",
                 "titleWithDate": "Log-Eintrag — {date}",
@@ -73,6 +379,7 @@
                 "level": "Level",
                 "message": "Nachricht",
                 "channel": "Kanal",
+                "environment": "Umgebung",
                 "processId": "Prozess-ID",
                 "paymentMethod": "Zahlungsart",
                 "order": "Bestellung",
@@ -83,17 +390,22 @@
             "sidebar-filter": {
                 "title": "Filter",
                 "levelLabel": "Log-Level",
+                "environmentLabel": "Umgebung",
                 "paymentMethodLabel": "Zahlungsarten",
                 "orderLabel": "Bestellungen",
                 "level": {
                     "none": "Alle Level"
+                },
+                "environment": {
+                    "none": "Alle Umgebungen"
                 }
             }
         }
     },
     "global": {
         "entities": {
-            "payone_commerce_platform_log": "Logs"
+            "payone_commerce_platform_log": "Logs",
+            "payone_commerce_platform_payment_profile": "PAYONE Profile"
         }
     }
 }

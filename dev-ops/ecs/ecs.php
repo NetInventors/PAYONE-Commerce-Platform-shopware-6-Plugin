@@ -3,7 +3,6 @@
 use NetInventors\EcsSetList\SetList;
 use Reinfi\EasyCodingStandard\JUnitOutputFormatter;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
-use Symplify\EasyCodingStandard\Contract\Console\Output\OutputFormatterInterface;
 
 return static function (ECSConfig $config): void {
     $config->sets([ SetList::NET_INVENTORS ]);

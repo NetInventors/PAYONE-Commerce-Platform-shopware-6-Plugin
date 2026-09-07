@@ -61,7 +61,7 @@ final class DatabaseHandler extends AbstractProcessingHandler
         }
 
         $pluginConfig = $this->configFactory->create($salesChannelId);
-        if ($this->level->value < $pluginConfig->getMinimumLogLevel()) {
+        if ($record->level->value < $pluginConfig->getMinimumLogLevel()) {
             return;
         }
 
@@ -86,11 +86,17 @@ final class DatabaseHandler extends AbstractProcessingHandler
             $channel = $context['channel'];
         }
 
+        $environment = null;
+        if (isset($context['environment']) && is_string($context['environment'])) {
+            $environment = $context['environment'];
+        }
+
         $envelope = [
             'id'                => Uuid::randomBytes(),
             'message'           => mb_substr($record->message, 0, 255),
             'level'             => $record->level->value,
             'channel'           => $channel,
+            'environment'       => $environment,
             'context'           => json_encode($record->context, JSON_THROW_ON_ERROR),
             'extra'             => json_encode($record->extra, JSON_THROW_ON_ERROR),
             'payment_method_id' => $paymentMethodId,
@@ -114,6 +120,7 @@ final class DatabaseHandler extends AbstractProcessingHandler
                 'message'           => $envelope['message'],
                 'level'             => $envelope['level'],
                 'channel'           => $envelope['channel'],
+                'environment'       => $envelope['environment'],
                 'context'           => '{}',
                 'extra'             => '{}',
                 'payment_method_id' => null,

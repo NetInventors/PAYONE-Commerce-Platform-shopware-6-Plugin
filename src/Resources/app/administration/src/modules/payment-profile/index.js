@@ -1,5 +1,13 @@
 import './page/list';
 import './page/detail';
+import './component/sidebar-filter';
+import './component/test-connection-button';
+import './component/apple-pay-extra-config';
+import './component/card-extra-config';
+import './component/debit-extra-config';
+import './component/google-pay-extra-config';
+import './component/paypal-v2-extra-config';
+import './component/wero-extra-config';
 
 Shopware.Module.register('payone-payment_profile', {
     type: 'plugin',
@@ -7,7 +15,8 @@ Shopware.Module.register('payone-payment_profile', {
     title: 'payone-commerce-platform.payment-profile.list.title',
     description: 'payone-commerce-platform.payment-profile.list.description',
     icon: 'regular-credit-card',
-    color: '#00457C',
+    color: '#004069',
+    entity: 'payone_commerce_platform_payment_profile',
 
     routes: {
         list: {
@@ -24,6 +33,13 @@ Shopware.Module.register('payone-payment_profile', {
                 base: {
                     component: 'payone-payment-profile-detail-base',
                     path: 'base',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                    },
+                },
+                statusMapping: {
+                    component: 'payone-payment-profile-detail-status-mapping',
+                    path: 'status-mapping',
                     meta: {
                         parentPath: 'payone.payment_profile.list',
                     },
@@ -47,6 +63,13 @@ Shopware.Module.register('payone-payment_profile', {
                 base: {
                     component: 'payone-payment-profile-detail-base',
                     path: 'base',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                    },
+                },
+                statusMapping: {
+                    component: 'payone-payment-profile-detail-status-mapping',
+                    path: 'status-mapping',
                     meta: {
                         parentPath: 'payone.payment_profile.list',
                     },

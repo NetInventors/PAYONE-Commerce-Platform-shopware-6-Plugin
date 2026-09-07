@@ -55,6 +55,15 @@
                                     </div>
                                 {% endblock %}
 
+                                {% block payone_commerce_platform_log_detail_environment %}
+                                    <div class="pcp-log-detail-row" v-if="logEntry.environment">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.environment') }}</span>
+                                        <sw-label :variant="getEnvironmentVariant(logEntry.environment)" appearance="pill">
+                                            {{ getEnvironmentLabel(logEntry.environment) }}
+                                        </sw-label>
+                                    </div>
+                                {% endblock %}
+
                                 {% block payone_commerce_platform_log_detail_process_id %}
                                     <div class="pcp-log-detail-row">
                                         <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.processId') }}</span>

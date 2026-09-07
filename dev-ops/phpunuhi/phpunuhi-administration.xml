@@ -13,6 +13,10 @@
                 <style>camel</style>
                 <style>kebab</style>
                 <style>snake</style>
+
+                <ignore>
+                    <key fqp="false">paypal-v2-extra-config</key>
+                </ignore>
             </styles>
 
             <locales basePath="../../src/Resources/app/administration/src/snippet">

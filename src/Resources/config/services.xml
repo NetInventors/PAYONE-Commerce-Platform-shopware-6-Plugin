@@ -10,12 +10,23 @@
         <import resource="services/monolog.xml" />
         <import resource="services/scheduled_task.xml" />
         <import resource="services/entities.xml" />
+        <import resource="services/controller.xml" />
     </imports>
 
     <services>
         <service id="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory">
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService" />
             <argument type="service" id="request_stack" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry">
+            <factory class="NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistryServiceFactory" method="create" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver">
+            <argument type="service" id="payone_commerce_platform_payment_profile.repository" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry" />
         </service>
 
         <service
