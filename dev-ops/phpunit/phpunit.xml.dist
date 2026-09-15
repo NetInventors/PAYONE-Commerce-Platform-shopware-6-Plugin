@@ -2,7 +2,7 @@
 <phpunit
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
-    bootstrap="../../vendor/shopware/core/TestBootstrap.php"
+    bootstrap="./bootstrap.php"
     failOnRisky="true"
     failOnWarning="true"
     executionOrder="random"
@@ -18,8 +18,29 @@
     </php>
 
     <testsuites>
-        <testsuite name="Testsuite">
+        <testsuite name="legacy">
             <directory>../../tests</directory>
+
+            <exclude>../../tests/functional</exclude>
+            <exclude>../../tests/integration</exclude>
+            <exclude>../../tests/structural</exclude>
+            <exclude>../../tests/unit</exclude>
+        </testsuite>
+
+        <testsuite name="functional">
+            <directory>../../tests/functional</directory>
+        </testsuite>
+
+        <testsuite name="integration">
+            <directory>../../tests/integration</directory>
+        </testsuite>
+
+        <testsuite name="structural">
+            <directory>../../tests/structural</directory>
+        </testsuite>
+
+        <testsuite name="unit">
+            <directory>../../tests/unit</directory>
         </testsuite>
     </testsuites>
 
@@ -33,7 +54,9 @@
         </exclude>
     </source>
 
+    <!--
     <extensions>
         <bootstrap class="Symfony\Bridge\PhpUnit\SymfonyExtension" />
     </extensions>
+    -->
 </phpunit>

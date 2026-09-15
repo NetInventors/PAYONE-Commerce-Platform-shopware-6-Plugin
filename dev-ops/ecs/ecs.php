@@ -16,6 +16,7 @@ return static function (ECSConfig $config): void {
     $config->skip([
         $baseDir . '/dev-ops',
         $baseDir . '/local-repository',
+        $baseDir . '/src/DependencyInjection/*Configuration.php',
         $baseDir . '/src/Resources',
         $baseDir . '/vendor',
     ]);
