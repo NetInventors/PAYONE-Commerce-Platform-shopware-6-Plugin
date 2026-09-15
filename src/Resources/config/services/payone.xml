@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+
+<container
+    xmlns="http://symfony.com/schema/dic/services"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd"
+>
+    <services>
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommerceCaseSdkMapper">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentExecutionSdkMapper">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentInformationSdkMapper" />
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentIntentSdkMapper">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper" />
+        </service>
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkQueryMapper" />
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper" />
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper" />
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\SdkApiClientFactory" />
+
+        <service id="NetInventors\PayoneCommercePlatform\Service\PayoneApiCredentialsProvider">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory" />
+        </service>
+
+        <service
+            id="NetInventors\PayoneCommercePlatform\Core\Payone\Contract\ApiCredentialsProviderInterface"
+            alias="NetInventors\PayoneCommercePlatform\Service\PayoneApiCredentialsProvider"
+        />
+
+        <service id="NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\PayoneGatewayFactory">
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\SdkApiClientFactory" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Contract\ApiCredentialsProviderInterface" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommerceCaseSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentExecutionSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentInformationSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentIntentSdkMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkQueryMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper" />
+        </service>
+
+        <service
+            id="NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface"
+            alias="NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\PayoneGatewayFactory"
+        />
+    </services>
+</container>

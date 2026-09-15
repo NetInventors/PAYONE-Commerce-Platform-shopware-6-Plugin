@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Controller;
 
 use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileCollection;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneException;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
 use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
 use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
-use PayoneCommercePlatform\Sdk\ApiClient\AuthenticationApiClient;
-use PayoneCommercePlatform\Sdk\CommunicatorConfiguration;
-use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
-use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -29,6 +30,7 @@ final class TestConnectionController extends AbstractController
         private readonly PluginConfigFactory $pluginConfigFactory,
         private readonly EntityRepository $paymentProfileRepository,
         private readonly LoggerInterface $payoneCommercePlatformLogger,
+        private readonly PayoneGatewayFactoryInterface $payoneGatewayFactory,
     ) {
     }
 
@@ -190,23 +192,20 @@ final class TestConnectionController extends AbstractController
             ];
         }
 
-        $hosts = CommunicatorConfiguration::getPredefinedHosts();
-        $host  = $hosts['test' === $environment ? 'preprod' : 'prod']['url'];
-
-        $client = new AuthenticationApiClient(new CommunicatorConfiguration(
-            apiKey: $apiKey,
-            apiSecret: $apiSecret,
-            host: $host,
-        ));
-
         try {
-            $client->getAuthenticationTokens($merchantId);
+            $credentials = new ApiCredentialsDto(
+                $apiKey,
+                $apiSecret,
+                'test' === $environment ? Environment::Test : Environment::Live,
+            );
+
+            $this->payoneGatewayFactory
+                ->authenticationByCredentials($credentials)
+                ->createToken(new GetAuthenticationTokensRequest($merchantId));
 
             return ['success' => true];
-        } catch (ApiErrorResponseException $e) {
-            $message = ($e->getErrors()[0] ?? null)?->getMessage() ?? $e->getMessage();
-        } catch (ApiResponseRetrievalException $e) {
-            $message = $e->getMessage();
+        } catch (PayoneException $exception) {
+            $message = $exception->getMessage();
         }
 
         return ['success' => false, 'message' => $message];

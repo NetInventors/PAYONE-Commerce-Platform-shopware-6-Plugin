@@ -15,6 +15,7 @@
             <argument type="service" id="NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory" />
             <argument type="service" id="payone_commerce_platform_payment_profile.repository" />
             <argument type="service" id="monolog.logger.payone_commerce_platform" />
+            <argument type="service" id="NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface" />
         </service>
     </services>
 </container>
