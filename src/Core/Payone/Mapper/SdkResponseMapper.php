@@ -33,6 +33,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\CardP
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationRefundResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\FundDistributionType;
 use PayoneCommercePlatform\Sdk\Models\AmountOfMoney;
 use PayoneCommercePlatform\Sdk\Models\AuthenticationToken;
 use PayoneCommercePlatform\Sdk\Models\CancelPaymentResponse;
@@ -53,6 +54,7 @@ use PayoneCommercePlatform\Sdk\Models\FundSplitResponse;
 use PayoneCommercePlatform\Sdk\Models\MerchantAction;
 use PayoneCommercePlatform\Sdk\Models\OrderResponse;
 use PayoneCommercePlatform\Sdk\Models\PausePaymentResponse;
+use PayoneCommercePlatform\Sdk\Models\PaymentEvent;
 use PayoneCommercePlatform\Sdk\Models\PaymentExecution;
 use PayoneCommercePlatform\Sdk\Models\PaymentInformationRefundResponse;
 use PayoneCommercePlatform\Sdk\Models\PaymentInformationResponse;
@@ -491,7 +493,7 @@ final readonly class SdkResponseMapper
             $distributions[] = new FundDistributionDto(
                 accountId: $distribution->getAccountId(),
                 amount: $distribution->getAmount(),
-                type: \NetInventors\PayoneCommercePlatform\Core\Payone\Enum\FundDistributionType::from(
+                type: FundDistributionType::from(
                     $distribution->getType()->value,
                 ),
                 id: $distribution->getId(),
@@ -509,7 +511,7 @@ final readonly class SdkResponseMapper
     }
 
     /**
-     * @param list<\PayoneCommercePlatform\Sdk\Models\PaymentEvent>|null $events
+     * @param list<PaymentEvent>|null $events
      * @return list<PaymentEventDto>
      */
     private function mapPaymentEvents(array|null $events): array

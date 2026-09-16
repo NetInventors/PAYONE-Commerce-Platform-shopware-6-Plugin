@@ -7,6 +7,7 @@ namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\InstallmentCompletionDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PayPalCompletionDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\FundSplitDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CancelPaymentExecutionRequest;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CapturePaymentExecutionRequest;
@@ -19,6 +20,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\Ref
 use PayoneCommercePlatform\Sdk\Models\CancellationReason as SdkCancellationReason;
 use PayoneCommercePlatform\Sdk\Models\CancelPaymentRequest as SdkCancelPaymentRequest;
 use PayoneCommercePlatform\Sdk\Models\CapturePaymentRequest as SdkCapturePaymentRequest;
+use PayoneCommercePlatform\Sdk\Models\CartItemInput;
 use PayoneCommercePlatform\Sdk\Models\CompleteFinancingPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\CompletePaymentRequest as SdkCompletePaymentRequest;
 use PayoneCommercePlatform\Sdk\Models\CompleteRedirectPaymentMethodSpecificInput;
@@ -219,8 +221,8 @@ final readonly class PaymentExecutionSdkMapper
     }
 
     /**
-     * @param list<\NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto> $items
-     * @return list<\PayoneCommercePlatform\Sdk\Models\CartItemInput>
+     * @param list<LineItemDto> $items
+     * @return list<CartItemInput>
      */
     private function mapLineItems(array $items): array
     {

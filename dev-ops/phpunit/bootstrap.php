@@ -8,36 +8,77 @@ if (!is_file('/.dockerenv')) {
     return;
 }
 
+use Shopware\Core\Framework\Test\TestCaseBase\KernelLifecycleManager;
 use Shopware\Core\TestBootstrapper;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
 
-$pluginRoot         = dirname(__DIR__, 2);
-$pathToComposerJson = $pluginRoot . '/composer.json';
-$json               = json_decode(file_get_contents($pathToComposerJson), true, 512, \JSON_THROW_ON_ERROR);
+$forceInstall        = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL'] ?? '0');
+$forceInstallPlugins = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL_PLUGINS'] ?? '1');
 
-$baseClass = $json['extra']['shopware-plugin-class'] ?? throw new \RuntimeException(
-    'composer.json does not contain `extra.shopware-plugin-class`. Path: ' . $pathToComposerJson,
-);
+$bootstrapper = new class(dirname(__DIR__, 2), $forceInstall, $forceInstallPlugins) extends TestBootstrapper {
+    public function __construct(
+        string $pluginRoot,
+        bool $forceInstall,
+        bool $forceInstallPlugins,
+    ) {
+        $pathToComposerJson = $pluginRoot . '/composer.json';
+        $json               = json_decode(file_get_contents($pathToComposerJson), true, 512, \JSON_THROW_ON_ERROR);
+        $autoloadDev        = $json['autoload-dev']['psr-4'] ?? [];
 
-$baseClassParts = explode('\\', (string) $baseClass);
-$pluginName     = $baseClassParts[array_key_last($baseClassParts)];
+        if ([] === $autoloadDev) {
+            throw new \RuntimeException(
+                'composer.json does not contain `autoload-dev.psr-4`. Path: ' . $pathToComposerJson,
+            );
+        }
 
-$loader = (new TestBootstrapper())
-    ->addCallingPlugin($pluginRoot . '/composer.json')
-    ->addActivePlugins($pluginName)
-    ->setForceInstall(false)
-    ->setForceInstallPlugins(true)
-    ->bootstrap()
-    ->getClassLoader()
-;
+        $baseClass = $json['extra']['shopware-plugin-class'] ?? throw new \RuntimeException(
+            'composer.json does not contain `extra.shopware-plugin-class`. Path: ' . $pathToComposerJson,
+        );
 
-$autoloadDev = $json['autoload-dev']['psr-4'] ?? [];
+        // $pluginName = array_last(explode('\\', (string) $baseClass));
+        $baseClassParts = explode('\\', (string) $baseClass);
+        $pluginName     = $baseClassParts[array_key_last($baseClassParts)];
+        $plugins        = [ $pluginName ];
 
-if ([] === $autoloadDev) {
-    throw new \RuntimeException(
-        'composer.json does not contain `autoload-dev.psr-4`. Path: ' . $pathToComposerJson,
-    );
-}
+        $this->addCallingPlugin($pluginRoot . '/composer.json');
+        $this->addActivePlugins(...$plugins);
+        $this->setForceInstall($forceInstall);
+        $this->setForceInstallPlugins($forceInstallPlugins);
+        $this->bootstrap();
 
-foreach ($json['autoload-dev']['psr-4'] as $ns => $path) {
-    $loader->addPsr4($ns, realpath($pluginRoot . '/' . $path));
-}
+        $loader = $this->getClassLoader();
+
+        foreach ($autoloadDev as $ns => $path) {
+            $loader->addPsr4($ns, realpath($pluginRoot . '/' . $path));
+        }
+
+        if (!$forceInstall && !$forceInstallPlugins) {
+            return;
+        }
+
+        $output = $this->getOutput();
+
+        register_shutdown_function(static function () use ($plugins, $output): void {
+            $kernel = KernelLifecycleManager::bootKernel();
+
+            $application = new Application($kernel);
+            $input       = new ArrayInput([
+                'command'     => 'plugin:uninstall',
+                'plugins'     => $plugins,
+            ]);
+
+            $input->setInteractive(false);
+
+            $returnCode = $application->doRun($input, $output);
+
+            if (Command::SUCCESS !== $returnCode) {
+                $output->writeln(sprintf(
+                    "<error>Plugin uninstall failed for: %s</error>",
+                    implode(', ', $plugins),
+                ));
+            }
+        });
+    }
+};
