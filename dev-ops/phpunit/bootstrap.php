@@ -14,8 +14,12 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 
+if (!function_exists('array_last')) {
+    function array_last(array $array) { return $array ? current(array_slice($array, -1)) : null; }
+}
+
 $forceInstall        = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL'] ?? '0');
-$forceInstallPlugins = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL_PLUGINS'] ?? '1');
+$forceInstallPlugins = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL_PLUGINS'] ?? '0');
 
 $bootstrapper = new class(dirname(__DIR__, 2), $forceInstall, $forceInstallPlugins) extends TestBootstrapper {
     public function __construct(
@@ -37,10 +41,8 @@ $bootstrapper = new class(dirname(__DIR__, 2), $forceInstall, $forceInstallPlugi
             'composer.json does not contain `extra.shopware-plugin-class`. Path: ' . $pathToComposerJson,
         );
 
-        // $pluginName = array_last(explode('\\', (string) $baseClass));
-        $baseClassParts = explode('\\', (string) $baseClass);
-        $pluginName     = $baseClassParts[array_key_last($baseClassParts)];
-        $plugins        = [ $pluginName ];
+        $pluginName = array_last(explode('\\', (string) $baseClass));
+        $plugins    = [ $pluginName ];
 
         $this->addCallingPlugin($pluginRoot . '/composer.json');
         $this->addActivePlugins(...$plugins);
