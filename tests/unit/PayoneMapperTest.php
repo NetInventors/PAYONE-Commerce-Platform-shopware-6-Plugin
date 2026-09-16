@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests;
+namespace NetInventors\PayoneCommercePlatform\Tests\unit;
 
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutInputDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;

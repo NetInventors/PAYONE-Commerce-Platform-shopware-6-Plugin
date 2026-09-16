@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests;
+namespace NetInventors\PayoneCommercePlatform\Tests\structural;
 
 use NetInventors\Shopware6PluginInstaller\Database\EntityDefinitionDestructorInterface;
 use PHPUnit\Framework\TestCase;

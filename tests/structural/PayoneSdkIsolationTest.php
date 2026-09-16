@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests;
+namespace NetInventors\PayoneCommercePlatform\Tests\structural;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;

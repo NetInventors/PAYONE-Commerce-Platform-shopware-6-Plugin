@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests;
+namespace NetInventors\PayoneCommercePlatform\Tests\unit;
 
 use Doctrine\DBAL\Exception as DBALException;
 use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
