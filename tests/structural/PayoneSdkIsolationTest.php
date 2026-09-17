@@ -11,7 +11,7 @@ final class PayoneSdkIsolationTest extends TestCase
 {
     public function testSdkIsOnlyReferencedInsideTheIntegrationBoundary(): void
     {
-        $sourceDirectory = \realpath(__DIR__ . '/../src');
+        $sourceDirectory = \realpath(__DIR__ . '/../../src');
         self::assertIsString($sourceDirectory);
 
         $finder = (new Finder())

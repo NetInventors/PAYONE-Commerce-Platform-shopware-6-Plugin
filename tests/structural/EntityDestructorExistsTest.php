@@ -56,7 +56,7 @@ class EntityDestructorExistsTest extends TestCase
         $finder = new Finder();
 
         $finder
-            ->in(\realpath(__DIR__ . '/../src/'))
+            ->in(\realpath(__DIR__ . '/../../src/'))
             ->exclude('Resources')
         ;
 

@@ -11,7 +11,7 @@ class UsedClassesAvailableTest extends TestCase
 {
     public function testClassesAreInstantiable(): void
     {
-        $namespace = \str_replace('\Tests', '', __NAMESPACE__);
+        $namespace = \explode('\\Tests', __NAMESPACE__, 2)[0];
 
         foreach ($this->getPluginClasses() as $class) {
             $classRelativePath = \str_replace(
@@ -42,7 +42,7 @@ class UsedClassesAvailableTest extends TestCase
         $finder = new Finder();
 
         $finder
-            ->in(\realpath(__DIR__ . '/../src/'))
+            ->in(\realpath(__DIR__ . '/../../src/'))
             ->exclude('Resources')
         ;
 
