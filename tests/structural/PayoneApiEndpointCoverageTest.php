@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\structural;
+namespace NetInventors\PayoneCommercePlatform\Tests\Structural;
 
 use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\AuthenticationGatewayInterface;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CheckoutGatewayInterface;
