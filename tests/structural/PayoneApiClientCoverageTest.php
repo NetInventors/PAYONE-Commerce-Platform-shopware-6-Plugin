@@ -7,12 +7,16 @@ namespace NetInventors\PayoneCommercePlatform\Tests\Structural;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\SdkApiClientFactory;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Sdk\ApiClient\BaseApiClient;
+use PayoneCommercePlatform\Sdk\ApiClient\PayByLinkApiClient;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
 final class PayoneApiClientCoverageTest extends TestCase
 {
+    // Pay by Link has no gateway in this plugin.
+    private const EXCLUDED_API_CLIENTS = [ PayByLinkApiClient::class ];
+
     public function testEverySdkApiClientIsCoveredByTheGatewayFactories(): void
     {
         $sdkFactory = new ReflectionClass(SdkApiClientFactory::class);
@@ -44,6 +48,10 @@ final class PayoneApiClientCoverageTest extends TestCase
             $reflection = new ReflectionClass($className);
 
             if ($reflection->isAbstract() || BaseApiClient::class === $className) {
+                continue;
+            }
+
+            if (\in_array($className, self::EXCLUDED_API_CLIENTS, true)) {
                 continue;
             }
 
