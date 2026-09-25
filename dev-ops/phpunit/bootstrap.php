@@ -20,12 +20,22 @@ if (!function_exists('array_last')) {
 
 $forceInstall        = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL'] ?? '0');
 $forceInstallPlugins = '1' === ($_SERVER['PHPUNIT_FORCE_INSTALL_PLUGINS'] ?? '0');
+$requiredPlugins     = array_filter(
+    array_map('trim', explode(',', $_SERVER['PHP_UNIT_REQUIRED_PLUGINS'] ?? '')),
+    static fn(string $plugin): bool => '' !== $plugin,
+);
 
-$bootstrapper = new class(dirname(__DIR__, 2), $forceInstall, $forceInstallPlugins) extends TestBootstrapper {
+$bootstrapper = new class(
+    dirname(__DIR__, 2),
+    $forceInstall,
+    $forceInstallPlugins,
+    $requiredPlugins
+) extends TestBootstrapper {
     public function __construct(
         string $pluginRoot,
         bool $forceInstall,
         bool $forceInstallPlugins,
+        array $requiredPlugins,
     ) {
         $pathToComposerJson = $pluginRoot . '/composer.json';
         $json               = json_decode(file_get_contents($pathToComposerJson), true, 512, \JSON_THROW_ON_ERROR);
@@ -42,7 +52,7 @@ $bootstrapper = new class(dirname(__DIR__, 2), $forceInstall, $forceInstallPlugi
         );
 
         $pluginName = array_last(explode('\\', (string) $baseClass));
-        $plugins    = [ $pluginName ];
+        $plugins    = [ ...$requiredPlugins, $pluginName ];
 
         $this->addCallingPlugin($pluginRoot . '/composer.json');
         $this->addActivePlugins(...$plugins);
