@@ -13,8 +13,8 @@ final readonly class CreatePaymentIntentRequest
     /** @param list<LineItemDto> $lineItems */
     public function __construct(
         public string $merchantId,
+        public PaymentReferenceDto $reference,
         public MoneyDto|null $amount = null,
-        public PaymentReferenceDto|null $reference = null,
         public array $lineItems = [],
         public bool|null $requiresApproval = null,
         public int|null $paymentProductId = null,

@@ -8,7 +8,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent\Create
 use PayoneCommercePlatform\Sdk\Models\CartItemData;
 use PayoneCommercePlatform\Sdk\Models\CreatePaymentIntentRequest as SdkCreatePaymentIntentRequest;
 use PayoneCommercePlatform\Sdk\Models\PaymentMethodSpecificInputForIntent;
-use PayoneCommercePlatform\Sdk\Models\PaymentReferences;
+use PayoneCommercePlatform\Sdk\Models\PaymentReferencesForPaymentIntent;
 use PayoneCommercePlatform\Sdk\Models\RedirectionData;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentMethodSpecificInputForIntent;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentProduct840SpecificInputData;
@@ -52,9 +52,7 @@ final readonly class PaymentIntentSdkMapper
 
         return new SdkCreatePaymentIntentRequest(
             amountOfMoney: $this->commonMapper->mapMoney($request->amount),
-            references: null === $request->reference
-                ? null
-                : new PaymentReferences($request->reference->merchantReference),
+            references: new PaymentReferencesForPaymentIntent($request->reference->merchantReference),
             shoppingCart: [] === $lineItems ? null : new ShoppingCartData($lineItems),
             paymentMethodSpecificInput: null === $redirectInput
                 ? null
