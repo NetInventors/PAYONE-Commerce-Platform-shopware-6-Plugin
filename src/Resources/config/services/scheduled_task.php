@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+use NetInventors\PayoneCommercePlatform\ScheduledTask\CleanLogTask;
+use NetInventors\PayoneCommercePlatform\ScheduledTask\CleanLogTaskHandler;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+
+return static function (ContainerConfigurator $container): void {
+    $services = $container->services();
+
+    $services->set(CleanLogTask::class)
+        ->tag('shopware.scheduled.task');
+
+    $services->set(CleanLogTaskHandler::class)
+        ->args([
+            service('scheduled_task.repository'),
+            service('payone_commerce_platform_log.repository'),
+            service('payone_commerce_platform.plugin_config'),
+            service('monolog.logger.payone_commerce_platform'),
+        ]);
+};

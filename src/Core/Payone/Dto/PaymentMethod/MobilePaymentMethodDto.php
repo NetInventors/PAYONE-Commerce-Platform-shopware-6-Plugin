@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod;
+
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDeviceDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
+
+final readonly class MobilePaymentMethodDto implements PaymentMethodDto
+{
+    public function __construct(
+        private int $paymentProductId,
+        public AuthorizationMode $authorizationMode,
+        public string|null $encryptedPaymentData = null,
+        public string|null $publicKeyHash = null,
+        public string|null $ephemeralKey = null,
+        public CustomerDeviceDto|null $customerDevice = null,
+    ) {
+    }
+
+    #[\Override]
+    public function paymentProductId(): int
+    {
+        return $this->paymentProductId;
+    }
+}
