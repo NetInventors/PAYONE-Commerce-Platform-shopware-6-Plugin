@@ -46,31 +46,27 @@ final class PayoneCommercePlatformLogDefinition extends EntityDefinition
     {
         return new FieldCollection(
             [
-                (new IdField('id', 'id'))->addFlags(
-                    new PrimaryKey(),
-                    new Required(),
-                ),
-
-                (new StringField('message', 'message'))->addFlags(
-                    new SearchRanking(SearchRanking::HIGH_SEARCH_RANKING),
-                ),
-
+                (new IdField('id', 'id'))->addFlags(new PrimaryKey(), new Required()),
+                (new StringField('message', 'message'))->addFlags(new SearchRanking(SearchRanking::HIGH_SEARCH_RANKING)),
                 new IntField('level', 'level'),
-
                 new StringField('channel', 'channel'),
-
-                new StringField('environment', 'environment', 16),
-
-                (new JsonField('context', 'context'))->addFlags(
-                    new SearchRanking(SearchRanking::MIDDLE_SEARCH_RANKING),
+                new StringField(
+                    'environment',
+                    'environment',
+                    16,
                 ),
-
-                (new JsonField('extra', 'extra'))->addFlags(
-                    new SearchRanking(SearchRanking::LOW_SEARCH_RANKING),
+                new StringField(
+                    'type',
+                    'type',
+                    32,
                 ),
-
-                new StringField('process_id', 'processId', 32),
-
+                (new JsonField('context', 'context'))->addFlags(new SearchRanking(SearchRanking::MIDDLE_SEARCH_RANKING)),
+                (new JsonField('extra', 'extra'))->addFlags(new SearchRanking(SearchRanking::LOW_SEARCH_RANKING)),
+                new StringField(
+                    'process_id',
+                    'processId',
+                    32,
+                ),
                 new FkField(
                     'payment_method_id',
                     'paymentMethodId',
@@ -83,7 +79,6 @@ final class PayoneCommercePlatformLogDefinition extends EntityDefinition
                     'id',
                     false,
                 ),
-
                 new FkField(
                     'order_id',
                     'orderId',

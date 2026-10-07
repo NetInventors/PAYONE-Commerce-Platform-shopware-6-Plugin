@@ -8,6 +8,8 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto
 
 interface PayoneGatewayFactoryInterface
 {
+    public function forCredentials(ApiCredentialsDto $credentials): self;
+
     public function commerceCase(string|null $salesChannelId = null): CommerceCaseGatewayInterface;
 
     public function checkout(string|null $salesChannelId = null): CheckoutGatewayInterface;

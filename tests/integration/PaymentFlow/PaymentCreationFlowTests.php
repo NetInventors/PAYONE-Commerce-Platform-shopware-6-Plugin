@@ -1,0 +1,274 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
+
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
+use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use NetInventors\PayoneCommercePlatform\Migration\Migration1791244800PaymentIntegration;
+use Psr\Log\NullLogger;
+use Shopware\Core\Checkout\Order\OrderEntity;
+use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
+use Shopware\Core\Defaults;
+use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\Uuid\Uuid;
+use Shopware\Core\System\Currency\CurrencyEntity;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
+
+trait PaymentCreationFlowTests
+{
+    public function testMigrationsCanRunTwiceAndGlobalProfilesAreUnique(): void
+    {
+        (new Migration1791244800PaymentIntegration())->update($this->db);
+        $values = [
+            'id'                => Uuid::randomBytes(),
+            'payment_method_id' => Uuid::fromHexToBytes(self::METHOD),
+            'technical_name'    => 'pcp_paypal_v2',
+            'created_at'        => TransactionStore::now(),
+        ];
+        $this->db->insert('payone_commerce_platform_payment_profile', $values);
+        $values['id'] = Uuid::randomBytes();
+        $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+        $this->db->insert('payone_commerce_platform_payment_profile', $values);
+    }
+    public function testCreationIsDurableAndRepeatedPayDoesNotCreateAnotherPayment(): void
+    {
+        $this->cases->expects(self::once())->method('create')->willReturnCallback(
+            function ($request): CommerceCaseResultDto {
+                self::assertSame('creating', $this->store->get(self::TX)['state']);
+                self::assertSame('sw-' . self::TX, $request->merchantReference);
+                self::assertSame(1198, $request->checkout->amount->amount);
+                self::assertLessThanOrEqual(20, strlen($request->customer->merchantCustomerId));
+
+                return $this->caseResult();
+            },
+        );
+        $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout());
+        self::assertSame('https://payments.example/continue', $this->pay());
+        self::assertSame('https://payments.example/continue', $this->pay());
+        self::assertSame('checkout-test', $this->store->get(self::TX)['checkout_id']);
+        self::assertSame('in_progress', $this->coreState());
+    }
+    public function testTimeoutIsRecoveredByReferenceWithoutRepeatingPost(): void
+    {
+        $this->cases->expects(self::once())->method('create')->willThrowException($this->timeout());
+        $this->assertThrows(fn () => $this->pay(), PayoneCommunicationException::class);
+        self::assertSame('unknown', $this->store->get(self::TX)['state']);
+        $this->cases->expects(self::once())->method('search')->willReturnCallback(
+            function ($request): CommerceCaseCollectionDto {
+                self::assertSame('sw-' . self::TX, $request->merchantReference);
+
+                return new CommerceCaseCollectionDto([$this->caseResult()]);
+            },
+        );
+        $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout('CAPTURED', 1198));
+        self::assertNull($this->pay());
+        self::assertSame('paid', $this->coreState());
+    }
+    public function testUnresolvedTimeoutNeverReplaysCreate(): void
+    {
+        $this->cases->expects(self::once())->method('create')->willThrowException($this->timeout());
+        $this->assertThrows(fn () => $this->pay(), PayoneCommunicationException::class);
+        $this->cases->expects(self::once())->method('search')->willReturn(new CommerceCaseCollectionDto([]));
+        $this->assertThrows(fn () => $this->pay(), \RuntimeException::class);
+        self::assertSame('unknown', $this->store->get(self::TX)['state']);
+    }
+    public function testLockRejectsConcurrentWorkAndIsReleasedAfterAnException(): void
+    {
+        $this->mapped();
+        $this->store->locked(
+            self::TX,
+            function (): void {
+                $this->assertThrows(
+                    fn () => $this->store->locked(self::TX, static fn () => null),
+                    \RuntimeException::class,
+                    409,
+                );
+            },
+        );
+        $this->assertThrows(
+            fn () => $this->store->locked(self::TX, static fn () => throw new \RuntimeException('test')),
+            \RuntimeException::class,
+        );
+        self::assertSame('released', $this->store->locked(self::TX, static fn () => 'released'));
+    }
+    public function testSecondAttemptForSameOrderCannotEnterCreating(): void
+    {
+        $this->mapped();
+        $second = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+        $this->db->insert(
+            'order_transaction',
+            [
+                'id'         => Uuid::fromHexToBytes($second),
+                'version_id' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'state_id'   => $this->stateIds['open'],
+            ],
+        );
+        $this->store->ensure($second, $this->recordData());
+        $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+        $this->store->update($second, ['state' => 'creating']);
+    }
+    public function testExistingAmountCannotBeOverwritten(): void
+    {
+        $this->mapped();
+        $data           = $this->recordData();
+        $data['amount'] = 1;
+        $this->assertThrows(fn () => $this->store->ensure(self::TX, $data), \RuntimeException::class);
+        self::assertSame(1198, (int) $this->store->get(self::TX)['amount']);
+    }
+    public function testManualInvoiceCanBeChangedToAnElectronicPayment(): void
+    {
+        $this->store->ensure(self::TX, $this->recordData('pcp_invoice'));
+        $this->store->update(self::TX, ['state' => 'invoice']);
+        $second = Uuid::randomHex();
+        $this->db->insert(
+            'order_transaction',
+            [
+                'id'         => Uuid::fromHexToBytes($second),
+                'version_id' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'state_id'   => $this->stateIds['open'],
+            ],
+        );
+        $this->transaction->setId($second);
+        $this->cases->expects(self::once())->method('create')->willReturnCallback(
+            function ($request) use ($second): CommerceCaseResultDto {
+                self::assertSame('sw-' . $second, $request->merchantReference);
+
+                return $this->caseResult();
+            },
+        );
+        self::assertSame(
+            'https://payments.example/continue',
+            $this->payments->pay(
+                $second,
+                'https://shop.example/return',
+                [
+                    'csrf' => $this->guard->token(
+                        $this->request,
+                        self::CHANNEL,
+                        self::METHOD,
+                    ),
+                ],
+                $this->request,
+                Context::createDefaultContext(),
+            ),
+        );
+        self::assertSame('invoice', $this->store->get(self::TX)['state']);
+        self::assertSame('pending', $this->store->get($second)['state']);
+    }
+    public function testChangingAnUnconfirmedPaymentToInvoiceDoesNotBypassTheOrderGuard(): void
+    {
+        $this->mapped();
+        $second = Uuid::randomHex();
+        $this->profile->setTechnicalName('pcp_invoice');
+        $this->db->insert(
+            'order_transaction',
+            [
+                'id'         => Uuid::fromHexToBytes($second),
+                'version_id' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'state_id'   => $this->stateIds['open'],
+            ],
+        );
+        $this->transaction->setId($second);
+        $this->cases->expects(self::never())->method('create');
+        $this->assertThrows(
+            fn () => $this->payments->pay(
+                $second,
+                'https://shop.example/return',
+                [
+                    'csrf' => $this->guard->token(
+                        $this->request,
+                        self::CHANNEL,
+                        self::METHOD,
+                    ),
+                ],
+                $this->request,
+                Context::createDefaultContext(),
+            ),
+            \RuntimeException::class,
+            409,
+        );
+        self::assertSame('pending', $this->store->get(self::TX)['state']);
+    }
+    public function testChangingPaymentUsesTheOriginalOrderCurrencyAndBillingCountry(): void
+    {
+        $context = $this->createMock(SalesChannelContext::class);
+        $method  = new PaymentMethodEntity();
+        $method->setId(self::METHOD);
+        $method->setTechnicalName('pcp_paypal_v2');
+        $currency = new CurrencyEntity();
+        $currency->setIsoCode('USD');
+        $context->method('getPaymentMethod')->willReturn($method);
+        $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
+        $context->method('getContext')->willReturn(Context::createDefaultContext());
+        $context->method('getCurrency')->willReturn($currency);
+        $context->method('getLanguageInfo')->willReturn(new \Shopware\Core\System\SalesChannel\Context\LanguageInfo('English', 'en-GB'));
+        $router = $this->createMock(\Symfony\Component\Routing\RouterInterface::class);
+        $router->method('generate')->willReturn('/pcp/test');
+        $options = new \NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions(
+            $this->settings,
+            $this->guard,
+            $router,
+            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+        );
+        $subscriber = new \NetInventors\PayoneCommercePlatform\Subscriber\CheckoutSubscriber($options, new NullLogger());
+        $criteria   = new Criteria();
+        $subscriber->orderCriteria(
+            new \Shopware\Storefront\Event\RouteRequest\OrderRouteRequestEvent(
+                $this->request,
+                $this->request,
+                $context,
+                $criteria,
+            ),
+        );
+        self::assertArrayHasKey('currency', $criteria->getAssociations());
+        $order = $this->transaction->getOrder();
+        $order->getBillingAddress()->getCountry()->setIso('AT');
+        $page = new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPage();
+        $page->setOrder($order);
+        $subscriber->edit(
+            new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent(
+                $page,
+                $context,
+                $this->request,
+            ),
+        );
+        self::assertSame('EUR', $page->getExtension('pcp')->get('currency'));
+        self::assertSame('AT', $page->getExtension('pcp')->get('countryCode'));
+        self::assertSame(1198, $page->getExtension('pcp')->get('amount'));
+        $unloadedOrder = new OrderEntity();
+        $unloadedOrder->setId(self::ORDER);
+        $unloadedOrder->setAmountTotal(11.98);
+        $page->setOrder($unloadedOrder);
+        $subscriber->edit(
+            new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent(
+                $page,
+                $context,
+                $this->request,
+            ),
+        );
+        self::assertTrue($page->getExtension('pcp')->get('unavailable'));
+    }
+    public function testForeignCheckoutAmountIsRejectedBeforeStateChanges(): void
+    {
+        $this->mapped();
+        $this->assertThrows(
+            fn () => $this->payments->saveCheckout(
+                $this->store->get(self::TX),
+                $this->checkout(
+                    'CAPTURED',
+                    1,
+                    amount: 1,
+                ),
+                Context::createDefaultContext(),
+            ),
+            \RuntimeException::class,
+        );
+        self::assertSame('pending', $this->store->get(self::TX)['state']);
+        self::assertSame('open', $this->coreState());
+    }
+}

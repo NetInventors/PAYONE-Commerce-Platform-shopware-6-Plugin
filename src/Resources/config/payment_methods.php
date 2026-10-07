@@ -12,5 +12,6 @@ return [
     Provider\Payone\PaymentMethod\PayoneDebitPaymentMethod::class,
     Provider\Payone\PaymentMethod\PayoneSecuredDirectDebitPaymentMethod::class,
     Provider\Payone\PaymentMethod\PayoneSecuredInvoicePaymentMethod::class,
+    Provider\Payone\PaymentMethod\PayoneInvoicePaymentMethod::class,
     Provider\Wero\PaymentMethod\WeroPaymentMethod::class,
 ];

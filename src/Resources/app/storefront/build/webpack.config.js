@@ -4,7 +4,7 @@ module.exports = () => {
     return {
         resolve: {
             alias: {
-                '@pcp-server-nodejs-sdk': resolve(__dirname, '..', 'node_modules', 'pcp-server-nodejs-sdk')
+                '@pcp-client-javascript-sdk': resolve(__dirname, '..', 'node_modules', 'pcp-client-javascript-sdk')
             }
         }
     };

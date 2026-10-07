@@ -72,6 +72,12 @@ final class PaymentProfileEntity extends Entity
 
     protected array|null $extraConfig = null;
 
+    #[\Override]
+    public function getApiAlias(): string
+    {
+        return PaymentProfileDefinition::ENTITY_NAME;
+    }
+
     /**
      * @psalm-mutation-free
      */

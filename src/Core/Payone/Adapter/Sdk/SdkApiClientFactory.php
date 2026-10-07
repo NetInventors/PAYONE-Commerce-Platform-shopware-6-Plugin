@@ -58,7 +58,6 @@ final class SdkApiClientFactory
         if ('' === $credentials->apiKey || '' === $credentials->apiSecret) {
             throw new PayoneConfigurationException('PAYONE API key and secret must not be empty.');
         }
-
         $hosts   = CommunicatorConfiguration::getPredefinedHosts();
         $hostKey = Environment::Test === $credentials->environment ? 'preprod' : 'prod';
 
@@ -67,6 +66,13 @@ final class SdkApiClientFactory
             apiSecret: $credentials->apiSecret,
             host: $hosts[$hostKey]['url'],
             integrator: 'NetInventors PayoneCommercePlatform',
+            httpClient: new \GuzzleHttp\Client(
+                [
+                    'connect_timeout' => 5.0,
+                    'timeout'         => 20.0,
+                    'allow_redirects' => false,
+                ],
+            ),
         );
     }
 }

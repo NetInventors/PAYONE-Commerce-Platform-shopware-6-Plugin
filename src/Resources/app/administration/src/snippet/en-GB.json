@@ -407,5 +407,46 @@
             "payone_commerce_platform_log": "Logs",
             "payone_commerce_platform_payment_profile": "PAYONE profiles"
         }
+    },
+    "pcpAdmin": {
+        "title": "PAYONE payment",
+        "loadFailed": "Could not load payment data.",
+        "noPayments": "No PCP payment exists for this order.",
+        "case": "Commerce Case",
+        "checkout": "Checkout",
+        "profile": "Open payment profile",
+        "refresh": "Reconcile status",
+        "capture": "Capture / deliver",
+        "refund": "Refund / return",
+        "cancel": "Cancel",
+        "pause": "Pause payment",
+        "manualInvoice": "This open invoice is managed manually in Shopware. PCP does not execute a payment for it.",
+        "executionFlow": "This checkout uses Payment Execution. Refunds use amounts; PCP item statuses are not changed.",
+        "review": "Review the selected items and confirm the operation.",
+        "pauseWarning": "Pause defers the next dunning step for an announced return. PAYONE disables Order Management for this checkout afterwards. Further refunds use Payment Execution with amounts.",
+        "acceptExecutionFlow": "I confirm switching to Payment Execution.",
+        "refundMinorUnits": "Refund in minor units (e.g. 1999 for 19.99)",
+        "emptySelection": "Without a quantity selection, all remaining eligible items are processed.",
+        "discountFullOnly": "PAYONE only allows full captures, cancellations and returns for carts containing discount items. Partial operations are unavailable for these carts.",
+        "finalCapture": "Final delivery; cancel remaining undelivered quantities",
+        "reason": "Reason",
+        "execute": "Execute operation",
+        "operationAccepted": "PAYONE accepted the operation. Its status is being reconciled.",
+        "operationUnresolved": "The outcome is unresolved. Reconcile first. An ambiguous operation is not retried automatically.",
+        "automatic": "Automatic",
+        "logType": "Log type",
+        "logTypes": {
+            "none": "All types",
+            "api_request": "API Request",
+            "webhook": "Webhook",
+            "status_sync": "Status sync",
+            "aftersales": "Aftersales",
+            "configuration": "Configuration",
+            "general": "General"
+        },
+        "paylaPartnerId": "PAYLA partner ID",
+        "paylaMerchantId": "PAYLA merchant ID",
+        "bnplTermsUrl": "BNPL terms URL (HTTPS)",
+        "bnplPrivacyUrl": "BNPL privacy URL (HTTPS)"
     }
 }

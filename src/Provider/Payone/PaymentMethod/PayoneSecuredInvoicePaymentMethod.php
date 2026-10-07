@@ -28,6 +28,12 @@ final class PayoneSecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
                 ],
             ],
             600,
+            [
+                'paylaPartnerId'  => '',
+                'paylaMerchantId' => '',
+                'bnplTermsUrl'    => '',
+                'bnplPrivacyUrl'  => '',
+            ],
         );
     }
 

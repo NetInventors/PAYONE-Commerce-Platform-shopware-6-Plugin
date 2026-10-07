@@ -34,14 +34,16 @@ final class PaymentProfileResolver
         private readonly PluginConfigFactory $pluginConfigFactory,
         private readonly PcpPaymentMethodRegistry $paymentMethodRegistry,
     ) {
-        $this->extraConfigSerializer = new Serializer([
-            new ApplePayExtraConfigDenormalizer(),
-            new CardExtraConfigDenormalizer(),
-            new DebitExtraConfigDenormalizer(),
-            new GooglePayExtraConfigDenormalizer(),
-            new PayPalV2ExtraConfigDenormalizer(),
-            new WeroExtraConfigDenormalizer(),
-        ]);
+        $this->extraConfigSerializer = new Serializer(
+            [
+                new ApplePayExtraConfigDenormalizer(),
+                new CardExtraConfigDenormalizer(),
+                new DebitExtraConfigDenormalizer(),
+                new GooglePayExtraConfigDenormalizer(),
+                new PayPalV2ExtraConfigDenormalizer(),
+                new WeroExtraConfigDenormalizer(),
+            ],
+        );
     }
 
     /**
@@ -54,14 +56,22 @@ final class PaymentProfileResolver
         Context $context,
     ): PaymentProfileEntity|null {
         if (null !== $salesChannelId) {
-            $specificProfile = $this->findProfile($paymentMethodId, $salesChannelId, $context);
+            $specificProfile = $this->findProfile(
+                $paymentMethodId,
+                $salesChannelId,
+                $context,
+            );
 
             if (null !== $specificProfile) {
                 return $specificProfile;
             }
         }
 
-        return $this->findProfile($paymentMethodId, null, $context);
+        return $this->findProfile(
+            $paymentMethodId,
+            null,
+            $context,
+        );
     }
 
     /**
@@ -74,12 +84,15 @@ final class PaymentProfileResolver
         string|null $salesChannelId,
         Context $context,
     ): PaymentProfileConfigStruct|null {
-        $profile = $this->resolveProfile($paymentMethodId, $salesChannelId, $context);
+        $profile = $this->resolveProfile(
+            $paymentMethodId,
+            $salesChannelId,
+            $context,
+        );
 
         if (null === $profile) {
             return null;
         }
-
         $pluginConfig = $this->pluginConfigFactory->create($salesChannelId);
 
         return new PaymentProfileConfigStruct(
@@ -113,14 +126,12 @@ final class PaymentProfileResolver
 
     private function hydrateExtraConfig(PaymentProfileEntity $profile): PcpExtraConfigInterface|null
     {
-        $paymentMethod = $this->paymentMethodRegistry->getByTechnicalName($profile->getTechnicalName());
-
+        $paymentMethod    = $this->paymentMethodRegistry->getByTechnicalName($profile->getTechnicalName());
         $extraConfigClass = $paymentMethod?->getExtraConfigClass();
 
         if (null === $extraConfigClass) {
             return null;
         }
-
         /** @var PcpExtraConfigInterface $extraConfig */
         $extraConfig = $this->extraConfigSerializer->denormalize($profile->getExtraConfig() ?? [], $extraConfigClass);
 
@@ -133,13 +144,11 @@ final class PaymentProfileResolver
         Context $context,
     ): PaymentProfileEntity|null {
         $criteria = new Criteria();
-
         $criteria->addFilter(new EqualsFilter('paymentMethodId', $paymentMethodId));
         $criteria->addFilter(new EqualsFilter('salesChannelId', $salesChannelId));
         $criteria->setLimit(1);
-
         /** @var PaymentProfileEntity|null $profile */
-        $profile = $this->paymentProfileRepository->search($criteria, $context)->first();
+        $profile = $this->paymentProfileRepository->search($criteria, $context)->getEntities()->first();
 
         return $profile;
     }

@@ -1,0 +1,13 @@
+{% block sw_order_detail_content_tabs %}
+    {% parent %}
+
+    <sw-tabs-item
+        :route="{
+            name: 'sw.order.detail.pcp',
+            params: { id: $route.params.id },
+        }"
+        :title="$t('pcpAdmin.title')"
+    >
+        {{ $t('pcpAdmin.title') }}
+    </sw-tabs-item>
+{% endblock %}

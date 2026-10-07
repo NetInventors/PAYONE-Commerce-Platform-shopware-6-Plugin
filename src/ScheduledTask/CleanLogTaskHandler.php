@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\ScheduledTask;
 
+use NetInventors\PayoneCommercePlatform\Core\Content\Log\PayoneCommercePlatformLogCollection;
 use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
@@ -20,6 +21,7 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
 {
     /**
      * @param EntityRepository<ScheduledTaskCollection> $scheduledTaskRepository
+     * @param EntityRepository<PayoneCommercePlatformLogCollection> $logRepository
      */
     public function __construct(
         EntityRepository $scheduledTaskRepository,
@@ -38,7 +40,6 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
 
             return;
         }
-
         $days = $this->pluginConfig->getKeepLogsDays();
 
         if (null === $days) {
@@ -46,58 +47,42 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
 
             return;
         }
-
         $thresholdDate = new \DateTimeImmutable(sprintf('-%d days', $days));
         $context       = Context::createCLIContext();
-
+        /** @var Criteria<string> $criteria */
         $criteria = new Criteria();
         $criteria->addFilter(
-            new RangeFilter('createdAt', ['lt' => $thresholdDate->format(Defaults::STORAGE_DATE_TIME_FORMAT)]),
+            new RangeFilter(
+                'createdAt',
+                ['lt' => $thresholdDate->format(Defaults::STORAGE_DATE_TIME_FORMAT)],
+            ),
         );
+        $criteria->setLimit(1000);
+        $criteria->setTotalCountMode(Criteria::TOTAL_COUNT_MODE_NONE);
+        $deadline = hrtime(true) + 15000000000;
+        $deleted  = 0;
 
         try {
-            $searchResult = $this->logRepository->searchIds($criteria, $context);
-        } catch (\Throwable $e) {
-            $this->exceptionLogger->error('PayoneCommercePlatform: failed to search log entries for cleanup', [
-                'error' => $e->getMessage(),
-                'days'  => $days,
-            ]);
+            do {
+                $ids = $this->logRepository->searchIds($criteria, $context)->getIds();
+
+                if (!$ids) {
+                    break;
+                }
+                $this->logRepository->delete(
+                    array_map(static fn (string $id): array => ['id' => $id], $ids),
+                    $context,
+                );
+                $deleted += count($ids);
+            } while (1000 === count($ids) && hrtime(true) < $deadline);
+        } catch (\Throwable $error) {
+            $this->exceptionLogger->error(
+                'PAYONE log cleanup failed.',
+                ['exception_class' => $error::class, 'deleted' => $deleted],
+            );
 
             return;
         }
-
-        if (0 >= $searchResult->getTotal()) {
-            $this->exceptionLogger->info('PayoneCommercePlatform: log cleanup found no entries older than threshold', [
-                'days' => $days,
-            ]);
-
-            return;
-        }
-
-        /** @var list<string> $ids */
-        $ids = $searchResult->getIds();
-
-        $deletePayload = [];
-
-        foreach ($ids as $id) {
-            $deletePayload[] = ['id' => $id];
-        }
-
-        try {
-            $this->logRepository->delete($deletePayload, $context);
-        } catch (\Throwable $e) {
-            $this->exceptionLogger->error('PayoneCommercePlatform: failed to delete log entries during cleanup', [
-                'error' => $e->getMessage(),
-                'count' => $searchResult->getTotal(),
-                'days'  => $days,
-            ]);
-
-            return;
-        }
-
-        $this->exceptionLogger->info('PayoneCommercePlatform: log cleanup completed', [
-            'deleted' => $searchResult->getTotal(),
-            'days'    => $days,
-        ]);
+        $this->exceptionLogger->info('PAYONE log cleanup completed.', ['deleted' => $deleted, 'days' => $days]);
     }
 }

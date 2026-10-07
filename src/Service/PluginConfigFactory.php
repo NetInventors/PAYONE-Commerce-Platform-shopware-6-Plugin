@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Serializer\Exception\ExceptionInterface;
 use Symfony\Component\Serializer\Serializer;
 
-final class PluginConfigFactory
+final class PluginConfigFactory implements \Symfony\Contracts\Service\ResetInterface
 {
     public const CONFIG_DOMAIN = 'PayoneCommercePlatform.config';
 
@@ -31,7 +31,7 @@ final class PluginConfigFactory
         private readonly SystemConfigService $systemConfig,
         private readonly RequestStack $requestStack,
     ) {
-        $this->serializer = new Serializer([ new PluginConfigDenormalizer() ]);
+        $this->serializer = new Serializer([new PluginConfigDenormalizer()]);
     }
 
     /**
@@ -59,6 +59,13 @@ final class PluginConfigFactory
         }
     }
 
+    #[\Override]
+    public function reset(): void
+    {
+        $this->configs         = [];
+        $this->withoutDatabase = null;
+    }
+
     /**
      * @throws ExceptionInterface
      */
@@ -70,13 +77,11 @@ final class PluginConfigFactory
         if (isset($this->configs[$cacheKey])) {
             return $this->configs[$cacheKey];
         }
-
         /** @var PluginConfigStructInterface $denormalizedObject */
         $denormalizedObject = $this->serializer->denormalize(
             (array) $this->systemConfig->get(self::CONFIG_DOMAIN, $salesChannelId),
             PluginConfigStruct::class,
         );
-
         $this->configs[$cacheKey] = $denormalizedObject;
 
         return $denormalizedObject;

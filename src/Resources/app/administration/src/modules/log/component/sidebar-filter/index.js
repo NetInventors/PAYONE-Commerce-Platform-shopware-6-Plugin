@@ -14,6 +14,7 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             filter: {
                 level: 'none',
                 environment: 'none',
+                type: 'none',
                 paymentMethods: [],
                 orders: [],
             },
@@ -56,6 +57,10 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             return options;
         },
 
+        typeOptions() {
+            return ['none', 'api_request', 'webhook', 'status_sync', 'aftersales', 'configuration', 'general'].map(value => ({ value, label: this.$t('pcpAdmin.logTypes.' + value) }));
+        },
+
         environmentOptions() {
             return [
                 {
@@ -79,6 +84,7 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             this.filter = {
                 level: 'none',
                 environment: 'none',
+                type: 'none',
                 paymentMethods: [],
                 orders: [],
             };
@@ -96,6 +102,8 @@ Component.register('payone-commerce-platform-log-sidebar-filter', {
             if (this.filter.environment !== 'none') {
                 filters.push(Criteria.equals('environment', this.filter.environment));
             }
+
+            if (this.filter.type !== 'none') filters.push(Criteria.equals('type', this.filter.type));
 
             if (this.filter.paymentMethods.length > 0) {
                 filters.push(Criteria.equalsAny('paymentMethodId', this.filter.paymentMethods));

@@ -81,9 +81,7 @@ final readonly class PaymentMethodSdkMapper
                 redirectPaymentMethodSpecificInput: new RedirectPaymentMethodSpecificInput(
                     requiresApproval: AuthorizationMode::PreAuthorization === $paymentMethod->authorizationMode,
                     paymentProductId: $paymentMethod->paymentProductId(),
-                    paymentProduct900SpecificInput: new RedirectPaymentProduct900SpecificInput(
-                        SdkCaptureTrigger::from($paymentMethod->captureTrigger->value),
-                    ),
+                    paymentProduct900SpecificInput: new RedirectPaymentProduct900SpecificInput(SdkCaptureTrigger::from($paymentMethod->captureTrigger->value)),
                     redirectionData: new RedirectionData($paymentMethod->returnUrl),
                 ),
                 customerDevice: $this->commonMapper->mapCustomerDevice($paymentMethod->customerDevice),
@@ -96,6 +94,21 @@ final readonly class PaymentMethodSdkMapper
                     encryptedPaymentData: $paymentMethod->encryptedPaymentData,
                     publicKeyHash: $paymentMethod->publicKeyHash,
                     ephemeralKey: $paymentMethod->ephemeralKey,
+                    threeDSecure: null === $paymentMethod->returnUrl ? null : new \PayoneCommercePlatform\Sdk\Models\MobilePaymentThreeDSecure(redirectionData: new RedirectionData($paymentMethod->returnUrl)),
+                    paymentProduct302SpecificInput: null === $paymentMethod->applePayToken ? null : new \PayoneCommercePlatform\Sdk\Models\PaymentProduct302SpecificInput(
+                        integrationType: $paymentMethod->applePayToken->integrationType,
+                        domainName: $paymentMethod->applePayToken->domainName,
+                        displayName: $paymentMethod->applePayToken->displayName,
+                        network: null === $paymentMethod->applePayToken->network ? null : \PayoneCommercePlatform\Sdk\Models\MobilePaymentNetwork::from($paymentMethod->applePayToken->network),
+                        token: new \PayoneCommercePlatform\Sdk\Models\ApplePaymentDataTokenInformation(
+                            $paymentMethod->applePayToken->version,
+                            $paymentMethod->applePayToken->signature,
+                            new \PayoneCommercePlatform\Sdk\Models\ApplePaymentDataTokenHeaderInformation(
+                                $paymentMethod->applePayToken->transactionId,
+                                $paymentMethod->applePayToken->applicationData,
+                            ),
+                        ),
+                    ),
                 ),
                 customerDevice: $this->commonMapper->mapCustomerDevice($paymentMethod->customerDevice),
                 paymentChannel: PaymentChannel::ECOMMERCE,
@@ -112,17 +125,12 @@ final readonly class PaymentMethodSdkMapper
                 financingPaymentMethodSpecificInput: new FinancingPaymentMethodSpecificInput(
                     paymentProductId: $paymentMethod->paymentProductId(),
                     requiresApproval: $paymentMethod->requiresApproval,
-                    paymentProduct3392SpecificInput: null === $paymentMethod->bankAccount
-                        ? null
-                        : new PaymentProduct3392SpecificInput($this->mapBankAccount($paymentMethod->bankAccount)),
+                    paymentProduct3392SpecificInput: null === $paymentMethod->bankAccount ? null : new PaymentProduct3392SpecificInput($this->mapBankAccount($paymentMethod->bankAccount)),
                 ),
                 customerDevice: $this->commonMapper->mapCustomerDevice($paymentMethod->customerDevice),
                 paymentChannel: PaymentChannel::ECOMMERCE,
             ),
-            default                                                   => throw new PayoneMappingException(\sprintf(
-                'Unsupported payment method DTO "%s".',
-                $paymentMethod::class,
-            )),
+            default                                                   => throw new PayoneMappingException(\sprintf('Unsupported payment method DTO "%s".', $paymentMethod::class)),
         };
     }
 
@@ -141,10 +149,7 @@ final readonly class PaymentMethodSdkMapper
                     $this->mapBankAccount($paymentMethod->bankAccount),
                 ),
             ),
-            default                                            => throw new PayoneMappingException(\sprintf(
-                'Unsupported checkout completion DTO "%s".',
-                $paymentMethod::class,
-            )),
+            default                                            => throw new PayoneMappingException(\sprintf('Unsupported checkout completion DTO "%s".', $paymentMethod::class)),
         };
     }
 
@@ -155,18 +160,20 @@ final readonly class PaymentMethodSdkMapper
 
     private function mapBankAccount(BankAccountDto $account): BankAccountInformation
     {
-        return new BankAccountInformation($account->iban, $account->bic, $account->accountHolder);
+        return new BankAccountInformation(
+            $account->iban,
+            $account->bic,
+            $account->accountHolder,
+        );
     }
 
-    private function mapSepaDetails(
-        SepaDirectDebitPaymentMethodDto $paymentMethod,
-    ): SepaDirectDebitPaymentProduct771SpecificInput|null {
+    private function mapSepaDetails(SepaDirectDebitPaymentMethodDto $paymentMethod): SepaDirectDebitPaymentProduct771SpecificInput|null
+    {
         $mandate = null;
-        if (null !== $paymentMethod->bankAccount
-            && null !== $paymentMethod->uniqueMandateReference
+
+        if (null !== $paymentMethod->bankAccount && null !== $paymentMethod->uniqueMandateReference
             && null !== $paymentMethod->dateOfSignature
-            && null !== $paymentMethod->creditorId
-        ) {
+            && null !== $paymentMethod->creditorId) {
             $mandate = new ProcessingMandateInformation(
                 $this->mapBankAccount($paymentMethod->bankAccount),
                 MandateRecurrenceType::from($paymentMethod->recurrenceType->value),
@@ -180,9 +187,6 @@ final readonly class PaymentMethodSdkMapper
             return null;
         }
 
-        return new SepaDirectDebitPaymentProduct771SpecificInput(
-            $paymentMethod->existingUniqueMandateReference,
-            $mandate,
-        );
+        return new SepaDirectDebitPaymentProduct771SpecificInput($paymentMethod->existingUniqueMandateReference, $mandate);
     }
 }

@@ -42,6 +42,35 @@ final readonly class PayoneGatewayFactory implements PayoneGatewayFactoryInterfa
     }
 
     #[\Override]
+    public function forCredentials(ApiCredentialsDto $credentials): PayoneGatewayFactoryInterface
+    {
+        return new self(
+            $this->clientFactory,
+            new class($credentials) implements ApiCredentialsProviderInterface {
+                public function __construct(
+                    private readonly ApiCredentialsDto $credentials,
+                ) {
+                }
+
+                #[\Override]
+                public function get(string|null $salesChannelId = null): ApiCredentialsDto
+                {
+                    return $this->credentials;
+                }
+            },
+            $this->commerceCaseMapper,
+            $this->checkoutMapper,
+            $this->orderManagementMapper,
+            $this->paymentExecutionMapper,
+            $this->paymentInformationMapper,
+            $this->paymentIntentMapper,
+            $this->queryMapper,
+            $this->responseMapper,
+            $this->errorMapper,
+        );
+    }
+
+    #[\Override]
     public function commerceCase(string|null $salesChannelId = null): CommerceCaseGatewayInterface
     {
         $credentials = $this->credentialsProvider->get($salesChannelId);

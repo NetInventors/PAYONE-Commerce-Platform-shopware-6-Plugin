@@ -28,6 +28,12 @@ final class PayoneSecuredDirectDebitPaymentMethod extends AbstractPcpPaymentMeth
                 ],
             ],
             500,
+            [
+                'paylaPartnerId'  => '',
+                'paylaMerchantId' => '',
+                'bnplTermsUrl'    => '',
+                'bnplPrivacyUrl'  => '',
+            ],
         );
     }
 

@@ -407,5 +407,46 @@
             "payone_commerce_platform_log": "Logs",
             "payone_commerce_platform_payment_profile": "PAYONE Profile"
         }
+    },
+    "pcpAdmin": {
+        "title": "PAYONE Zahlung",
+        "loadFailed": "Die Zahlungsdaten konnten nicht geladen werden.",
+        "noPayments": "Keine PCP-Zahlung zu dieser Bestellung vorhanden.",
+        "case": "Commerce Case",
+        "checkout": "Checkout",
+        "profile": "Zahlungsprofil öffnen",
+        "refresh": "Status abgleichen",
+        "capture": "Einziehen / liefern",
+        "refund": "Erstatten / retournieren",
+        "cancel": "Stornieren",
+        "pause": "Zahlung pausieren",
+        "manualInvoice": "Diese offene Rechnung wird manuell in Shopware verwaltet. PCP führt dafür keine Zahlung aus.",
+        "executionFlow": "Dieser Checkout verwendet Payment Execution. Erstattungen erfolgen nach Betrag; PCP-Positionsstatus werden dabei nicht verändert.",
+        "review": "Bitte prüfe die ausgewählten Positionen und bestätige die Aktion.",
+        "pauseWarning": "Die Pause stoppt den nächsten Mahnschritt für eine angekündigte Retoure. PAYONE sperrt danach Order Management für diesen Checkout. Weitere Erstattungen laufen über Payment Execution nach Betrag.",
+        "acceptExecutionFlow": "Ich bestätige den Wechsel zu Payment Execution.",
+        "refundMinorUnits": "Erstattung in Cent (z. B. 1999 für 19,99)",
+        "emptySelection": "Ohne Mengenauswahl werden alle noch zulässigen Positionen verarbeitet.",
+        "discountFullOnly": "PAYONE erlaubt bei Warenkörben mit Rabattpositionen nur vollständige Captures, Stornos und Retouren. Teilaktionen stehen hier nicht zur Verfügung.",
+        "finalCapture": "Abschließende Lieferung; nicht gelieferte Restmengen stornieren",
+        "reason": "Grund",
+        "execute": "Aktion ausführen",
+        "operationAccepted": "PAYONE hat die Aktion angenommen. Der Status wird abgeglichen.",
+        "operationUnresolved": "Der Status ist noch unklar. Bitte zuerst abgleichen. Eine unklare Aktion wird nicht automatisch wiederholt.",
+        "automatic": "Automatisch",
+        "logType": "Log-Typ",
+        "logTypes": {
+            "none": "Alle Typen",
+            "api_request": "API Request",
+            "webhook": "Webhook",
+            "status_sync": "Statusabgleich",
+            "aftersales": "Aftersales",
+            "configuration": "Konfiguration",
+            "general": "Allgemein"
+        },
+        "paylaPartnerId": "PAYLA Partner-ID",
+        "paylaMerchantId": "PAYLA Händler-ID",
+        "bnplTermsUrl": "URL der BNPL-Zahlungsbedingungen (HTTPS)",
+        "bnplPrivacyUrl": "URL der BNPL-Datenschutzhinweise (HTTPS)"
     }
 }

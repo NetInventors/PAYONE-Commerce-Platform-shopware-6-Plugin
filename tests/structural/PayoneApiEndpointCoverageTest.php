@@ -25,21 +25,18 @@ use ReflectionMethod;
 final class PayoneApiEndpointCoverageTest extends TestCase
 {
     /**
-     * @dataProvider apiClientProvider
-     *
      * @param class-string $apiClient
      * @param class-string $gatewayInterface
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('apiClientProvider')]
     public function testEverySdkEndpointHasAGatewayMethod(string $apiClient, string $gatewayInterface): void
     {
         $apiClientReflection = new ReflectionClass($apiClient);
         $gatewayReflection   = new ReflectionClass($gatewayInterface);
-
-        $sdkEndpoints = \array_filter(
+        $sdkEndpoints        = \array_filter(
             $apiClientReflection->getMethods(ReflectionMethod::IS_PUBLIC),
             static fn (ReflectionMethod $method): bool => $method->getDeclaringClass()->getName() === $apiClient,
         );
-
         self::assertCount(
             \count($sdkEndpoints),
             $gatewayReflection->getMethods(),
@@ -57,7 +54,10 @@ final class PayoneApiEndpointCoverageTest extends TestCase
         yield 'authentication' => [AuthenticationApiClient::class, AuthenticationGatewayInterface::class];
         yield 'checkout' => [CheckoutApiClient::class, CheckoutGatewayInterface::class];
         yield 'commerce case' => [CommerceCaseApiClient::class, CommerceCaseGatewayInterface::class];
-        yield 'order management' => [OrderManagementCheckoutActionsApiClient::class, OrderManagementGatewayInterface::class];
+        yield 'order management' => [
+            OrderManagementCheckoutActionsApiClient::class,
+            OrderManagementGatewayInterface::class,
+        ];
         yield 'payment execution' => [PaymentExecutionApiClient::class, PaymentExecutionGatewayInterface::class];
         yield 'payment information' => [PaymentInformationApiClient::class, PaymentInformationGatewayInterface::class];
         yield 'payment intent' => [PaymentIntentApiClient::class, PaymentIntentGatewayInterface::class];

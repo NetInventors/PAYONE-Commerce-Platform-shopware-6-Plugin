@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
+
+use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\CancellationResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\RefundResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\CancellationReason;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CancelOrderRequest;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\DeliverOrderRequest;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
+
+/**
+ * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
+ */
+final readonly class AftersalesOperationFactory
+{
+    public function __construct(
+        private AftersalesItemSelector $items,
+    ) {
+    }
+
+    /**
+     * @param TransactionRecord $record
+     * @param array<string, positive-int> $selection
+     */
+    public function create(
+        array $record,
+        CheckoutResultDto $checkout,
+        PayoneGatewayFactoryInterface $gateway,
+        string $action,
+        array $selection,
+        bool $final,
+        string $reason,
+        int|null $refundAmount,
+        bool $acceptExecutionFlow,
+    ): PreparedAftersalesOperation {
+        $caseId     = $record['commerce_case_id'] ?? throw new \InvalidArgumentException('Missing PAYONE commerce case.');
+        $checkoutId = $record['checkout_id'] ?? throw new \InvalidArgumentException('Missing PAYONE checkout.');
+
+        if ('pause' === $action) {
+            return $this->pause($record, $checkout, $gateway, $caseId, $checkoutId, $acceptExecutionFlow);
+        }
+
+        if ('execution' === $record['payment_flow']) {
+            return $this->executionRefund(
+                $record,
+                $checkout,
+                $gateway,
+                $caseId,
+                $checkoutId,
+                $action,
+                $selection,
+                $reason,
+                $refundAmount,
+            );
+        }
+
+        return $this->orderManagement(
+            $record,
+            $checkout,
+            $gateway,
+            $caseId,
+            $checkoutId,
+            $action,
+            $selection,
+            $final,
+            $reason,
+        );
+    }
+
+    /** @param TransactionRecord $record */
+    private function pause(
+        array $record,
+        CheckoutResultDto $checkout,
+        PayoneGatewayFactoryInterface $gateway,
+        string $caseId,
+        string $checkoutId,
+        bool $acceptExecutionFlow,
+    ): PreparedAftersalesOperation {
+        if (!$acceptExecutionFlow
+            || !in_array($record['technical_name'], ['pcp_secured_invoice', 'pcp_secured_direct_debit'], true)
+            || null === $record['payment_execution_id']
+            || !in_array('PAYMENT_EXECUTION', $checkout->allowedPaymentActions, true)) {
+            throw new \InvalidArgumentException('Pause requires confirmation of the Payment Execution flow.');
+        }
+
+        if ('paid' !== $record['state'] || 'PAUSED' === ($record['snapshot']['status'] ?? '')) {
+            throw new \InvalidArgumentException('Only captured, unpaused BNPL payments can be paused.');
+        }
+
+        foreach ($checkout->lineItems as $item) {
+            foreach ($item->statuses as $status) {
+                if ('ORDERED' === $status['status'] && ($status['quantity'] ?? 0) > 0) {
+                    throw new \InvalidArgumentException('Deliver all items before switching to Payment Execution.');
+                }
+            }
+        }
+
+        $request = new PausePaymentRequest(
+            $record['merchant_id'],
+            $caseId,
+            $checkoutId,
+            $record['payment_execution_id'],
+        );
+
+        return new PreparedAftersalesOperation(
+            $request,
+            static fn (): PausePaymentResultDto => $gateway->paymentExecution()->pause($request),
+            [],
+            true,
+        );
+    }
+
+    /**
+     * @param TransactionRecord $record
+     * @param array<string, positive-int> $selection
+     */
+    private function executionRefund(
+        array $record,
+        CheckoutResultDto $checkout,
+        PayoneGatewayFactoryInterface $gateway,
+        string $caseId,
+        string $checkoutId,
+        string $action,
+        array $selection,
+        string $reason,
+        int|null $refundAmount,
+    ): PreparedAftersalesOperation {
+        if ('refund' !== $action || [] !== $selection || null === $record['payment_execution_id']
+            || !in_array('PAYMENT_EXECUTION', $checkout->allowedPaymentActions, true)) {
+            throw new \InvalidArgumentException('This checkout requires amount-based Payment Execution refunds.');
+        }
+
+        $remaining = $record['snapshot']['amounts']['collected'] ?? 0;
+        $refundAmount ??= $remaining;
+
+        if ($refundAmount <= 0 || $refundAmount > $remaining) {
+            throw new \InvalidArgumentException('Refund exceeds the remaining captured amount.');
+        }
+
+        $request = new RefundPaymentExecutionRequest(
+            $record['merchant_id'],
+            $caseId,
+            $checkoutId,
+            $record['payment_execution_id'],
+            new MoneyDto($refundAmount, $record['currency']),
+            returnReason: $reason ?: 'Customer return',
+        );
+
+        return new PreparedAftersalesOperation(
+            $request,
+            static fn (): PaymentOperationResultDto => $gateway->paymentExecution()->refund($request),
+            ['refundAmount' => $refundAmount],
+        );
+    }
+
+    /**
+     * @param TransactionRecord $record
+     * @param array<string, positive-int> $selection
+     */
+    private function orderManagement(
+        array $record,
+        CheckoutResultDto $checkout,
+        PayoneGatewayFactoryInterface $gateway,
+        string $caseId,
+        string $checkoutId,
+        string $action,
+        array $selection,
+        bool $final,
+        string $reason,
+    ): PreparedAftersalesOperation {
+        if (!in_array('ORDER_MANAGEMENT', $checkout->allowedPaymentActions, true)) {
+            throw new \InvalidArgumentException('Order Management is not allowed for this checkout.');
+        }
+
+        $items = $this->items->select($checkout->lineItems, $action, $selection);
+
+        if ([] === $items) {
+            throw new \InvalidArgumentException('No eligible items are selected.');
+        }
+
+        $quantities = [];
+
+        foreach ($items as $item) {
+            $quantities[$item->payoneItemId] = $item->quantity;
+        }
+
+        $all         = count($items) === count($checkout->lineItems);
+        $hasDiscount = false;
+
+        foreach ($checkout->lineItems as $line) {
+            $quantity    = null === $line->payoneItemId ? 0 : $quantities[$line->payoneItemId] ?? 0;
+            $all         = $all && $quantity === $line->quantity;
+            $hasDiscount = $hasDiscount || ProductType::Discount === $line->type;
+        }
+
+        if ($hasDiscount && !$all) {
+            throw new \InvalidArgumentException('PAYONE only allows full cart aftersales when a discount is present.');
+        }
+
+        $type         = $all ? OperationType::Full : OperationType::Partial;
+        $requestItems = $all ? [] : $items;
+        $isFinal      = $all || $final;
+        $cancelReason = CancellationReason::tryFrom($reason) ?? CancellationReason::ConsumerRequest;
+        $request      = match ($action) {
+            'capture' => new DeliverOrderRequest(
+                $record['merchant_id'],
+                $caseId,
+                $checkoutId,
+                $type,
+                $isFinal,
+                $requestItems,
+                $isFinal ? CancellationReason::OrderShippedInFull : null,
+            ),
+            'refund'  => new ReturnOrderRequest(
+                $record['merchant_id'],
+                $caseId,
+                $checkoutId,
+                $type,
+                $requestItems,
+                $reason ?: 'Customer return',
+            ),
+            'cancel'  => new CancelOrderRequest(
+                $record['merchant_id'],
+                $caseId,
+                $checkoutId,
+                $type,
+                $requestItems,
+                $cancelReason,
+            ),
+            default   => throw new \InvalidArgumentException('Invalid Order Management action.'),
+        };
+        $call = match (true) {
+            $request instanceof DeliverOrderRequest => static fn (): DeliveryResultDto => $gateway->orderManagement()->deliver($request),
+            $request instanceof ReturnOrderRequest  => static fn (): RefundResultDto => $gateway->orderManagement()->return($request),
+            $request instanceof CancelOrderRequest  => static fn (): CancellationResultDto => $gateway->orderManagement()->cancel($request),
+            default                                 => throw new \LogicException('Unsupported Order Management request.'),
+        };
+        $plan = ['items' => []];
+
+        foreach ($items as $item) {
+            foreach ($checkout->lineItems as $line) {
+                if ($line->payoneItemId === $item->payoneItemId) {
+                    $localId = $line->localId
+                        ?? throw new \UnexpectedValueException('Missing Shopware line item binding.');
+                    $plan['items'][$localId] = $item->quantity;
+                }
+            }
+        }
+
+        return new PreparedAftersalesOperation($request, $call, $plan);
+    }
+}

@@ -1,0 +1,306 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+
+use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
+use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
+use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
+use Shopware\Core\Framework\Context;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
+ * @psalm-import-type Snapshot from \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot
+ */
+final readonly class PaymentOrchestrator
+{
+    public function __construct(
+        private TransactionStore $store,
+        private OrderSnapshotBuilder $orders,
+        private PaymentSettings $settings,
+        private PaymentMethodBuilder $methods,
+        private PaymentGatewayProvider $gateways,
+        private CheckoutSynchronizer $checkouts,
+        private ApiAudit $audit,
+        private TransactionStateSynchronizer $states,
+        private StorefrontGuard $guard,
+    ) {
+    }
+
+    /**
+     * @param array<string, string> $input
+     */
+    public function pay(
+        string $id,
+        string $returnUrl,
+        array $input,
+        Request $request,
+        Context $context,
+    ): string|null {
+        $transaction = $this->orders->load($id, $context);
+        $order       = $transaction->getOrder() ?? throw new \RuntimeException('Missing order.');
+        $this->guard->verify(
+            $request,
+            $order->getSalesChannelId(),
+            $transaction->getPaymentMethodId(),
+            $input['csrf'] ?? null,
+        );
+        unset($input['csrf']);
+        $profile = $this->settings->profile(
+            $transaction->getPaymentMethodId(),
+            $order->getSalesChannelId(),
+            $context,
+        );
+        $environment = $this->store->get($id)['environment']
+            ?? $this->settings->environment($order->getSalesChannelId())->value;
+
+        if (Environment::Live->value === $environment && !str_starts_with($returnUrl, 'https://')) {
+            throw new \InvalidArgumentException('Live payment return URL requires HTTPS.');
+        }
+        $this->store->ensure(
+            $id,
+            [
+                'order_id'          => $order->getId(),
+                'sales_channel_id'  => $order->getSalesChannelId(),
+                'payment_method_id' => $transaction->getPaymentMethodId(),
+                'merchant_id'       => $profile->getMerchantId(),
+                'environment'       => $environment,
+                'technical_name'    => $profile->getTechnicalName(),
+                'amount'            => MinorUnits::fromFloat($transaction->getAmount()->getTotalPrice()),
+                'currency'          => $order->getCurrency()?->getIsoCode() ?? throw new \RuntimeException('Missing currency.'),
+            ],
+        );
+
+        return $this->store->locked(
+            $id,
+            /** @param TransactionRecord $record */
+            function (array $record) use ($transaction, $profile, $input, $request, $returnUrl, $context): ?string {
+                $gateway = $this->gateways->forTransaction($record, $context);
+
+                if ('new' !== $record['state']) {
+                    $this->checkouts->refresh($record, $gateway, $context);
+
+                    return $this->store->require($record['order_transaction_id'])['redirect_url'];
+                }
+                $this->store->assertCanStart($record);
+                $extra = $this->settings->extra(
+                    $record['payment_method_id'],
+                    $record['sales_channel_id'],
+                    $context,
+                );
+                $method = $this->methods->build(
+                    $profile,
+                    $extra,
+                    $input,
+                    $request,
+                    $returnUrl,
+                    substr(
+                        $transaction->getId(),
+                        0,
+                        35,
+                    ),
+                );
+                $create = $this->orders->build(
+                    $transaction,
+                    $record['merchant_id'],
+                    $method,
+                    $input,
+                );
+                // Persist before sending. A crash/timeout is recovered by merchant reference, never by replaying POST.
+                $requestedCheckout = $create->checkout ?? throw new \LogicException('Missing checkout input.');
+                $requestedItems    = array_map(
+                    static fn (LineItemDto $item): array => [
+                        'id'            => $item->localId,
+                        'productNumber' => $item->productNumber,
+                        'label'         => $item->label,
+                        'unitPrice'     => $item->unitPrice,
+                        'quantity'      => $item->quantity,
+                        'type'          => $item->type->value,
+                    ],
+                    $requestedCheckout->lineItems,
+                );
+                $this->store->update(
+                    $record['order_transaction_id'],
+                    [
+                        'state'        => 'creating',
+                        'snapshot'     => ['requestedItems' => $requestedItems],
+                        'next_sync_at' => TransactionStore::now(),
+                    ],
+                );
+
+                try {
+                    $result = $this->audit->call(
+                        'commerce_case.create',
+                        $create,
+                        $gateway->commerceCase()->create(...),
+                        $this->logContext($record),
+                    );
+                    $checkout = $result->checkouts[0] ?? null;
+
+                    if (null === $result->commerceCaseId || '' === $result->commerceCaseId || null === $checkout
+                        || null === $checkout->checkoutId
+                        || '' === $checkout->checkoutId) {
+                        throw new \RuntimeException('PAYONE creation returned no checkout identifier.');
+                    }
+                    $this->store->update(
+                        $record['order_transaction_id'],
+                        [
+                            'commerce_case_id' => $result->commerceCaseId,
+                            'checkout_id'      => $checkout->checkoutId,
+                            'state'            => null === $method ? 'invoice' : 'pending',
+                        ],
+                    );
+                    $this->checkouts->save(
+                        $this->store->require($record['order_transaction_id']),
+                        $checkout,
+                        $context,
+                    );
+
+                    return $checkout->paymentResult?->merchantAction?->redirectUrl;
+                } catch (\Throwable $error) {
+                    $saved = $this->store->require($record['order_transaction_id']);
+
+                    if (null !== $saved['checkout_id']) {
+                        $this->store->update($record['order_transaction_id'], ['next_sync_at' => TransactionStore::now()]);
+
+                        throw $error;
+                    }
+                    $definitive = $error instanceof PayoneApiException && $error->getStatusCode() >= 400
+                        && $error->getStatusCode() < 500
+                        && !in_array(
+                            $error->getStatusCode(),
+                            [
+                            408,
+                            409,
+                            429,
+                        ],
+                            true,
+                        );
+                    $this->store->update(
+                        $record['order_transaction_id'],
+                        [
+                            'state'        => $definitive ? 'rejected' : 'unknown',
+                            'next_sync_at' => $definitive ? null : TransactionStore::now(),
+                        ],
+                    );
+
+                    if (!$definitive) {
+                        $this->states->apply(
+                            $record,
+                            [],
+                            $context,
+                        );
+                    }
+
+                    throw $error;
+                }
+            },
+        );
+    }
+
+    public function isPendingOrSettled(string $id): bool
+    {
+        return in_array(
+            $this->store->get($id)['state'] ?? '',
+            [
+                'creating',
+                'unknown',
+                'pending',
+                'authorized',
+                'paid',
+                'paid_partially',
+                'refunded',
+                'refunded_partially',
+                'chargeback',
+                'invoice',
+            ],
+            true,
+        );
+    }
+
+    /**
+     * @return TransactionRecord
+     */
+    public function finalize(string $id, Context $context): array
+    {
+        // Allow the independently handled webhook a bounded 500 ms to arrive.
+        $deadline = hrtime(true) + 500000000;
+
+        do {
+            $record = $this->store->get($id) ?? throw new \RuntimeException('Unknown PAYONE transaction.');
+
+            if ('invoice' === $record['state']
+                || null !== $record['last_webhook_at'] && empty($record['snapshot']['needsRefresh'])
+                && !in_array(
+                    $record['state'],
+                    [
+                    'new',
+                    'creating',
+                    'pending',
+                    'unknown',
+                ],
+                    true,
+                )) {
+                return $record;
+            }
+            usleep(50000);
+        } while (hrtime(true) < $deadline);
+
+        return $this->refresh($id, $context);
+    }
+
+    /**
+     * @return TransactionRecord
+     */
+    public function refresh(string $id, Context $context): array
+    {
+        return $this->store->locked(
+            $id,
+            /** @param TransactionRecord $record */
+            function (array $record) use ($context): array {
+                $this->checkouts->refresh(
+                    $record,
+                    $this->gateways->forTransaction($record, $context),
+                    $context,
+                );
+
+                return $this->store->require($record['order_transaction_id']);
+            },
+        );
+    }
+
+    /**
+     * @param TransactionRecord $record
+     */
+    public function gateway(array $record, Context $context): PayoneGatewayFactoryInterface
+    {
+        return $this->gateways->forTransaction($record, $context);
+    }
+
+    /**
+     * @param TransactionRecord $record
+     */
+    public function saveCheckout(
+        array $record,
+        CheckoutResultDto $checkout,
+        Context $context,
+    ): void {
+        $this->checkouts->save($record, $checkout, $context);
+    }
+
+    /**
+     * @param TransactionRecord $record
+     * @return array<string, string>
+     */
+    public function logContext(array $record): array
+    {
+        return $this->gateways->logContext($record);
+    }
+}

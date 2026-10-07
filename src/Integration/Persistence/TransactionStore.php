@@ -1,0 +1,310 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Integration\Persistence;
+
+use Doctrine\DBAL\Connection;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
+use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
+use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use Shopware\Core\Defaults;
+use Shopware\Core\Framework\Uuid\Uuid;
+
+/**
+ * @psalm-import-type Snapshot from CheckoutSnapshot
+ * @psalm-type OriginalPayment = array{order_id: string, sales_channel_id: string, payment_method_id: string, merchant_id: string, environment: string, technical_name: string, amount: int, currency: string}
+ * @psalm-type TransactionRecord = array{
+ *     order_transaction_id: string, order_transaction_version_id: string, order_id: string,
+ *     sales_channel_id: string, payment_method_id: string, merchant_id: string, merchant_reference: string,
+ *     environment: string, technical_name: string, amount: int, currency: string, state: string,
+ *     commerce_case_id: string|null, checkout_id: string|null, payment_execution_id: string|null,
+ *     payment_id: string|null, snapshot: Snapshot, redirect_url: string|null, last_webhook_at: string|null,
+ *     next_sync_at: string|null, sync_attempts: int, payment_flow: string, created_at: string, updated_at: string
+ * }
+ * @psalm-type TransactionUpdate = array{
+ *     commerce_case_id?: string|null, checkout_id?: string|null, payment_execution_id?: string|null,
+ *     payment_id?: string|null, state?: string, snapshot?: Snapshot, redirect_url?: string|null,
+ *     last_webhook_at?: string|null, next_sync_at?: string|null, sync_attempts?: int, payment_flow?: string
+ * }
+ */
+final readonly class TransactionStore
+{
+    public function __construct(
+        private Connection $connection,
+        private JsonSerializer $json,
+        private OperationStore $operations,
+    ) {
+    }
+
+    /**
+     * @param OriginalPayment $data
+     * @return TransactionRecord
+     */
+    public function ensure(string $transactionId, array $data): array
+    {
+        $now = self::now();
+        $this->connection->executeStatement(
+            'INSERT IGNORE INTO payone_commerce_platform_transaction
+            (order_transaction_id, order_transaction_version_id, order_id, sales_channel_id, payment_method_id,
+             merchant_id, merchant_reference, environment, technical_name, amount, currency, created_at, updated_at)
+             VALUES (:transaction, :version, :order, :channel, :method, :merchant, :reference, :environment, :technical, :amount, :currency, :now, :now)',
+            [
+                'transaction' => Uuid::fromHexToBytes($transactionId),
+                'version'     => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'order'       => Uuid::fromHexToBytes($data['order_id']),
+                'channel'     => Uuid::fromHexToBytes($data['sales_channel_id']),
+                'method'      => Uuid::fromHexToBytes($data['payment_method_id']),
+                'merchant'    => $data['merchant_id'],
+                'reference'   => 'sw-' . $transactionId,
+                'environment' => $data['environment'],
+                'technical'   => $data['technical_name'],
+                'amount'      => $data['amount'],
+                'currency'    => $data['currency'],
+                'now'         => $now,
+            ],
+        );
+        $record = $this->get($transactionId)
+            ?? throw new \RuntimeException('Payment transaction could not be persisted.');
+
+        foreach ([
+            'order_id',
+            'sales_channel_id',
+            'payment_method_id',
+            'merchant_id',
+            'environment',
+            'technical_name',
+            'currency',
+            'amount',
+        ] as $field) {
+            if ((string) $record[$field] !== (string) $data[$field]) {
+                throw new \RuntimeException('The original PAYONE payment must not be changed.');
+            }
+        }
+
+        return $record;
+    }
+
+    /** @return TransactionRecord|null */
+    public function get(string $id): array|null
+    {
+        $row = $this->connection->fetchAssociative(
+            'SELECT * FROM payone_commerce_platform_transaction WHERE order_transaction_id = :id',
+            ['id' => Uuid::fromHexToBytes($id)],
+        );
+
+        return false === $row ? null : $this->decode($row);
+    }
+
+    /** @return TransactionRecord|null */
+    public function findRemote(
+        string $merchant,
+        string $environment,
+        string|null $checkout,
+        string|null $case,
+        string|null $payment,
+        string|null $gatewayPayment = null,
+        string|null $reference = null,
+    ): array|null {
+        foreach ([
+            'checkout_id'          => $checkout,
+            'payment_execution_id' => $payment,
+            'payment_id'           => $gatewayPayment,
+            'commerce_case_id'     => $case,
+        ] as $column => $value) {
+            if (null === $value || '' === $value) {
+                continue;
+            }
+            $row = $this->connection->fetchAssociative(
+                "SELECT * FROM payone_commerce_platform_transaction WHERE merchant_id = :merchant AND environment = :environment AND {$column} = :value LIMIT 1",
+                [
+                    'merchant'    => $merchant,
+                    'environment' => $environment,
+                    'value'       => $value,
+                ],
+            );
+
+            if (false !== $row) {
+                return $this->decode($row);
+            }
+        }
+
+        if (null !== $reference && '' !== $reference
+            && (preg_match('/^[a-f0-9]{20}$/', $reference) || preg_match('/^sw-[a-f0-9]{32}$/', $reference))) {
+            $pattern = str_starts_with($reference, 'sw-') ? $reference : 'sw-' . $reference . '%';
+            $rows    = $this->connection->fetchAllAssociative(
+                'SELECT * FROM payone_commerce_platform_transaction WHERE merchant_reference LIKE :reference AND merchant_id = :merchant AND environment = :environment LIMIT 2',
+                [
+                    'reference'   => $pattern,
+                    'merchant'    => $merchant,
+                    'environment' => $environment,
+                ],
+            );
+
+            if (1 === count($rows)) {
+                return $this->decode($rows[0]);
+            }
+        }
+
+        return null;
+    }
+
+    public function hasUnmappedCreation(string $merchant, string $environment): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            "SELECT 1 FROM payone_commerce_platform_transaction WHERE merchant_id = :merchant AND environment = :environment AND checkout_id IS NULL AND state IN ('creating', 'unknown') LIMIT 1",
+            ['merchant' => $merchant, 'environment' => $environment],
+        );
+    }
+
+    /** @return list<TransactionRecord> */
+    public function forOrder(string $orderId): array
+    {
+        return array_map(
+            $this->decode(...),
+            $this->connection->fetchAllAssociative(
+                'SELECT * FROM payone_commerce_platform_transaction WHERE order_id = :id ORDER BY created_at DESC',
+                ['id' => Uuid::fromHexToBytes($orderId)],
+            ),
+        );
+    }
+
+    public function hasPendingOperation(string $transactionId): bool
+    {
+        return $this->operations->hasPending($transactionId);
+    }
+
+    /** @param TransactionRecord $record */
+    public function assertCanStart(array $record): void
+    {
+        if (false !== $this->connection->fetchOne(
+            'SELECT 1 FROM payone_commerce_platform_transaction WHERE active_order_id = :order AND order_transaction_id <> :transaction LIMIT 1',
+            [
+                'order'       => Uuid::fromHexToBytes($record['order_id']),
+                'transaction' => Uuid::fromHexToBytes($record['order_transaction_id']),
+            ],
+        )) {
+            throw new \RuntimeException(
+                'The earlier PAYONE payment must be resolved before changing payment method.',
+                409,
+            );
+        }
+    }
+
+    /** @param TransactionUpdate $values */
+    public function update(string $id, array $values): void
+    {
+        $allowed = [
+            'commerce_case_id',
+            'checkout_id',
+            'payment_execution_id',
+            'payment_id',
+            'state',
+            'snapshot',
+            'redirect_url',
+            'last_webhook_at',
+            'next_sync_at',
+            'sync_attempts',
+            'payment_flow',
+        ];
+
+        if (array_diff(array_keys($values), $allowed)) {
+            throw new \InvalidArgumentException('Invalid transaction field.');
+        }
+
+        if (isset($values['snapshot'])) {
+            $values['snapshot'] = $this->json->encode($values['snapshot']);
+        }
+        $values['updated_at'] = self::now();
+        $this->connection->update(
+            'payone_commerce_platform_transaction',
+            $values,
+            ['order_transaction_id' => Uuid::fromHexToBytes($id)],
+        );
+    }
+
+    /**
+     * @template TResult
+     * @param callable(TransactionRecord): TResult $callback
+     * @return TResult
+     */
+    public function locked(string $id, callable $callback): mixed
+    {
+        $owner   = bin2hex(random_bytes(16));
+        $claimed = $this->connection->executeStatement(
+            'UPDATE payone_commerce_platform_transaction SET lock_owner = :owner, locked_until = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 120 SECOND) WHERE order_transaction_id = :id AND (lock_owner IS NULL OR locked_until < UTC_TIMESTAMP(3))',
+            ['owner' => $owner, 'id' => Uuid::fromHexToBytes($id)],
+        );
+
+        if (1 !== $claimed) {
+            throw new \RuntimeException('PAYONE transaction is being processed.', 409);
+        }
+
+        try {
+            return $callback($this->require($id));
+        } finally {
+            $this->connection->executeStatement(
+                'UPDATE payone_commerce_platform_transaction SET lock_owner = NULL, locked_until = NULL WHERE order_transaction_id = :id AND lock_owner = :owner',
+                ['id' => Uuid::fromHexToBytes($id), 'owner' => $owner],
+            );
+        }
+    }
+
+    /** @return list<TransactionRecord> */
+    public function due(int $limit = 50): array
+    {
+        return array_map(
+            $this->decode(...),
+            $this->connection->fetchAllAssociative(
+                'SELECT * FROM payone_commerce_platform_transaction WHERE next_sync_at <= UTC_TIMESTAMP(3) AND (locked_until IS NULL OR locked_until < UTC_TIMESTAMP(3)) ORDER BY next_sync_at LIMIT ' . max(1, min(100, $limit)),
+            ),
+        );
+    }
+
+    public static function now(): string
+    {
+        return (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(Defaults::STORAGE_DATE_TIME_FORMAT);
+    }
+
+    /** @return TransactionRecord */
+    public function require(string $id): array
+    {
+        return $this->get($id) ?? throw new \RuntimeException('Unknown PAYONE transaction.');
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return TransactionRecord
+     */
+    private function decode(array $row): array
+    {
+        $snapshot = ArrayData::nullableString($row, 'snapshot');
+
+        return [
+            'order_transaction_id'         => Uuid::fromBytesToHex(ArrayData::string($row, 'order_transaction_id')),
+            'order_transaction_version_id' => Uuid::fromBytesToHex(ArrayData::string($row, 'order_transaction_version_id')),
+            'order_id'                     => Uuid::fromBytesToHex(ArrayData::string($row, 'order_id')),
+            'sales_channel_id'             => Uuid::fromBytesToHex(ArrayData::string($row, 'sales_channel_id')),
+            'payment_method_id'            => Uuid::fromBytesToHex(ArrayData::string($row, 'payment_method_id')),
+            'merchant_id'                  => ArrayData::string($row, 'merchant_id'),
+            'merchant_reference'           => ArrayData::string($row, 'merchant_reference'),
+            'environment'                  => ArrayData::string($row, 'environment'),
+            'technical_name'               => ArrayData::string($row, 'technical_name'),
+            'amount'                       => ArrayData::databaseInteger($row, 'amount'),
+            'currency'                     => ArrayData::string($row, 'currency'),
+            'state'                        => ArrayData::string($row, 'state'),
+            'commerce_case_id'             => ArrayData::nullableString($row, 'commerce_case_id'),
+            'checkout_id'                  => ArrayData::nullableString($row, 'checkout_id'),
+            'payment_execution_id'         => ArrayData::nullableString($row, 'payment_execution_id'),
+            'payment_id'                   => ArrayData::nullableString($row, 'payment_id'),
+            'snapshot'                     => null === $snapshot || '' === $snapshot ? [] : CheckoutSnapshot::fromArray($this->json->decodeArray($snapshot, 64)),
+            'redirect_url'                 => ArrayData::nullableString($row, 'redirect_url'),
+            'last_webhook_at'              => ArrayData::nullableString($row, 'last_webhook_at'),
+            'next_sync_at'                 => ArrayData::nullableString($row, 'next_sync_at'),
+            'sync_attempts'                => ArrayData::databaseInteger($row, 'sync_attempts'),
+            'payment_flow'                 => ArrayData::string($row, 'payment_flow'),
+            'created_at'                   => ArrayData::string($row, 'created_at'),
+            'updated_at'                   => ArrayData::string($row, 'updated_at'),
+        ];
+    }
+}

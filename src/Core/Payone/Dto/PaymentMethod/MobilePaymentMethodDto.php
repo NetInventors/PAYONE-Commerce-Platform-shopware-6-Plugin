@@ -16,6 +16,8 @@ final readonly class MobilePaymentMethodDto implements PaymentMethodDto
         public string|null $publicKeyHash = null,
         public string|null $ephemeralKey = null,
         public CustomerDeviceDto|null $customerDevice = null,
+        public string|null $returnUrl = null,
+        public ApplePayTokenDto|null $applePayToken = null,
     ) {
     }
 

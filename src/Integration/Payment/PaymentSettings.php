@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
+use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
+use NetInventors\PayoneCommercePlatform\Struct\PaymentProfileConfigStruct;
+use Shopware\Core\Framework\Context;
+use Shopware\Core\System\SystemConfig\SystemConfigService;
+
+final readonly class PaymentSettings
+{
+    public function __construct(
+        private PaymentProfileResolver $profiles,
+        private PluginConfigFactory $config,
+        private SystemConfigService $systemConfig,
+    ) {
+    }
+
+    public function profile(
+        string $methodId,
+        string $channelId,
+        Context $context,
+        bool $requireActive = true,
+    ): PaymentProfileConfigStruct {
+        $profile = $this->profiles->resolveEffectiveConfig(
+            $methodId,
+            $channelId,
+            $context,
+        );
+
+        if (!$profile
+            || $requireActive && (!$profile->isActive() || !$this->config->create($channelId)->isActive())) {
+            throw new PayoneConfigurationException('PAYONE payment profile is not active.');
+        }
+
+        return $profile;
+    }
+
+    public function environment(string $channelId): Environment
+    {
+        $value = $this->config->create($channelId)->getEnvironment();
+
+        return Environment::tryFrom($value) ?? throw new PayoneConfigurationException('Invalid PAYONE environment in plugin configuration.');
+    }
+
+    public function credentials(PaymentProfileConfigStruct $profile, Environment $environment): ApiCredentialsDto
+    {
+        $key    = Environment::Test === $environment ? $profile->getTestApiKey() : $profile->getApiKey();
+        $secret = Environment::Test === $environment ? $profile->getTestApiSecret() : $profile->getApiSecret();
+
+        if ('' === trim($profile->getMerchantId()) || '' === trim($key) || '' === trim($secret)) {
+            throw new PayoneConfigurationException('PAYONE credentials are incomplete.');
+        }
+
+        return new ApiCredentialsDto(
+            $key,
+            $secret,
+            $environment,
+        );
+    }
+
+    /** @return array<array-key, mixed> */
+    public function extra(
+        string $methodId,
+        string $channelId,
+        Context $context,
+    ): array {
+        return $this->profiles->resolveProfile(
+            $methodId,
+            $channelId,
+            $context,
+        )?->getExtraConfig()
+            ?? [];
+    }
+
+    public function value(string $key, string $channelId): mixed
+    {
+        return $this->systemConfig->get(PluginConfigFactory::CONFIG_DOMAIN . '.' . $key, $channelId);
+    }
+}

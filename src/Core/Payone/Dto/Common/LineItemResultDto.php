@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common;
 
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType;
+
 final readonly class LineItemResultDto
 {
     /**
@@ -18,6 +20,7 @@ final readonly class LineItemResultDto
         public int $quantity,
         public int|null $taxAmount,
         public array $statuses,
+        public ProductType|null $type = null,
     ) {
     }
 }

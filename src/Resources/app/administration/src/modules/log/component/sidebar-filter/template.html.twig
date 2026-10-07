@@ -17,6 +17,7 @@
         {% endblock %}
 
         <div class="payone-commerce-platform-log-sidebar-filter">
+            <mt-select v-model="filter.type" :label="$t('pcpAdmin.logType')" :options="typeOptions" @update:model-value="onUpdateFilters" />
             {% block payone_commerce_platform_log_sidebar_filter_level %}
                 <mt-select
                     v-model="filter.level"

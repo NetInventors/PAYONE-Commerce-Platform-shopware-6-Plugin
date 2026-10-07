@@ -5,6 +5,7 @@ import './component/test-connection-button';
 import './component/apple-pay-extra-config';
 import './component/card-extra-config';
 import './component/debit-extra-config';
+import './component/bnpl-extra-config';
 import './component/google-pay-extra-config';
 import './component/paypal-v2-extra-config';
 import './component/wero-extra-config';

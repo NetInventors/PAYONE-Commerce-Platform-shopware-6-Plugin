@@ -23,6 +23,8 @@ final class PayoneCommercePlatformLogEntity extends Entity
 
     protected string|null $environment = null;
 
+    protected string $type = 'general';
+
     protected array|null $context = null;
 
     protected array|null $extra = null;
@@ -36,6 +38,16 @@ final class PayoneCommercePlatformLogEntity extends Entity
     protected OrderEntity|null $order = null;
 
     protected string $processId = '';
+
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    public function setType(string $type): void
+    {
+        $this->type = $type;
+    }
 
     /**
      * @psalm-mutation-free

@@ -1,0 +1,237 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Integration\Webhook;
+
+use Doctrine\DBAL\Connection;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\TransactionStateSynchronizer;
+use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
+use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookKeyResolver;
+use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookSignature;
+use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use Psr\Log\LoggerInterface;
+use Shopware\Core\Framework\Context;
+
+/**
+ * @psalm-import-type TransactionRecord from TransactionStore
+ * @psalm-import-type Candidate from WebhookKeyResolver
+ */
+final readonly class WebhookProcessor
+{
+    public function __construct(
+        private WebhookKeyResolver $keys,
+        private WebhookSignature $signature,
+        private TransactionStore $store,
+        private Connection $connection,
+        private TransactionStateSynchronizer $states,
+        private LoggerInterface $logger,
+        private SensitiveDataSanitizer $sanitizer,
+        private JsonSerializer $json,
+    ) {
+    }
+
+    public function process(
+        string $body,
+        string $keyId,
+        string $signature,
+    ): void {
+        if (strlen($body) > 1048576) {
+            throw new \InvalidArgumentException('Webhook too large.', 413);
+        }
+        $verified = [];
+
+        foreach ($this->keys->candidates($keyId) as $candidate) {
+            if ($this->signature->verify(
+                $body,
+                $signature,
+                $candidate['secret'],
+            )) {
+                $verified[] = $candidate;
+            }
+        }
+
+        if ([] === $verified) {
+            $this->logger->warning(
+                'PAYONE webhook signature rejected.',
+                ['type' => 'webhook', 'body_bytes' => strlen($body)],
+            );
+
+            throw new \InvalidArgumentException('Invalid signature.', 401);
+        }
+        $event    = WebhookPayload::fromArray($this->json->decodeArray($body, 32));
+        $matching = array_values(
+            array_filter(
+                $verified,
+                /** @param Candidate $key */
+                static fn (array $key): bool => $key['merchant'] === $event['merchantId'],
+            ),
+        );
+
+        if (count(array_unique(array_column($matching, 'environment'))) > 1) {
+            throw new \InvalidArgumentException('Webhook key must identify one environment.', 401);
+        }
+        $candidate = $matching[0] ?? null;
+
+        if (null === $candidate) {
+            throw new \InvalidArgumentException('Webhook merchant mismatch.', 401);
+        }
+
+        if (!preg_match(
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/',
+            $event['created'],
+        )) {
+            throw new \InvalidArgumentException('Invalid webhook timestamp.', 400);
+        }
+
+        try {
+            $created = new \DateTimeImmutable($event['created']);
+        } catch (\Exception) {
+            throw new \InvalidArgumentException('Invalid webhook timestamp.', 400);
+        }
+        $created     = $created->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.v');
+        $identifiers = [
+            $event['checkout']['id'] ?? null,
+            $event['commerceCase']['id'] ?? null,
+            $event['paymentExecution']['id'] ?? null,
+            $event['payment']['id'] ?? $event['paymentExecution']['paymentId'] ?? null,
+            $event['commerceCase']['merchantReference']
+                ?? $event['checkout']['merchantReference']
+                ?? $event['checkout']['references']['merchantReference']
+                ?? $event['payment']['paymentOutput']['references']['merchantReference']
+                ?? $event['paymentExecution']['merchantReference']
+                ?? $event['refund']['refundOutput']['references']['merchantReference'] ?? null,
+        ];
+        $record = $this->store->findRemote(
+            $event['merchantId'],
+            $candidate['environment'],
+            ...$identifiers,
+        );
+
+        if (null === $record) {
+            // A webhook can beat the create response. Retrying lets the committed remote identifiers catch up.
+            if ($this->store->hasUnmappedCreation($event['merchantId'], $candidate['environment'])) {
+                throw new \RuntimeException('Transaction mapping is not ready.', 503);
+            }
+            $this->logger->info(
+                'PAYONE webhook for an unrelated checkout ignored.',
+                [
+                    'type'        => 'webhook',
+                    'event_id'    => $event['id'],
+                    'environment' => $candidate['environment'],
+                ],
+            );
+
+            return;
+        }
+        $hash = hash('sha256', $body);
+        $this->store->locked(
+            $record['order_transaction_id'],
+            /** @param TransactionRecord $record */
+            function (array $record) use ($event, $candidate, $hash, $created): void {
+                $existing = $this->connection->fetchOne(
+                    'SELECT body_hash FROM payone_commerce_platform_webhook WHERE event_id = :id AND merchant_id = :merchant AND environment = :env',
+                    [
+                        'id'       => $event['id'],
+                        'merchant' => $event['merchantId'],
+                        'env'      => $candidate['environment'],
+                    ],
+                );
+
+                if (false !== $existing) {
+                    if (!is_string($existing)) {
+                        throw new \UnexpectedValueException('Invalid stored webhook hash.');
+                    }
+
+                    if (!hash_equals($existing, $hash)) {
+                        throw new \InvalidArgumentException('Webhook identifier reused with a different payload.', 409);
+                    }
+
+                    return;
+                }
+
+                if (isset($event['checkout']['id']) && null !== $record['checkout_id']
+                    && $event['checkout']['id'] !== $record['checkout_id']) {
+                    throw new \InvalidArgumentException('Webhook checkout mismatch.', 400);
+                }
+
+                if (isset($event['commerceCase']['id']) && null !== $record['commerce_case_id']
+                    && $event['commerceCase']['id'] !== $record['commerce_case_id']) {
+                    throw new \InvalidArgumentException('Webhook commerce case mismatch.', 400);
+                }
+
+                if (isset($event['payment']['id']) && null !== $record['payment_id']
+                    && $event['payment']['id'] !== $record['payment_id']) {
+                    throw new \InvalidArgumentException('Webhook payment mismatch.', 400);
+                }
+                $this->connection->transactional(
+                    function () use ($record, $event, $candidate, $hash, $created): void {
+                        $fresh = null === $record['last_webhook_at'] || $created >= $record['last_webhook_at'];
+
+                        if ($fresh) {
+                            $snapshot  = CheckoutSnapshot::fromWebhook($event, $record['snapshot']);
+                            $aggregate = isset($event['checkout']['statusOutput'])
+                                && ('PENDING_CAPTURE' !== ($record['snapshot']['status'] ?? '') || isset($event['payment']['status'])
+                                || [] !== ($event['paymentExecution']['events'] ?? []));
+                            $snapshot['needsRefresh'] = !$aggregate;
+                            $state                    = $record['state'];
+
+                            if ('pcp_invoice' === $record['technical_name']) {
+                                $state = 'invoice';
+                            } elseif ($aggregate) {
+                                $state = CheckoutSnapshot::state($snapshot, $record['amount']);
+                            }
+
+                            $this->store->update(
+                                $record['order_transaction_id'],
+                                [
+                                    'snapshot'         => $snapshot,
+                                    'last_webhook_at'  => $created,
+                                    'checkout_id'      => $record['checkout_id'] ?? $event['checkout']['id'] ?? null,
+                                    'commerce_case_id' => $record['commerce_case_id'] ?? $event['commerceCase']['id'] ?? null,
+                                    'payment_id'       => $record['payment_id'] ?? $event['payment']['id'] ?? $event['paymentExecution']['paymentId'] ?? null,
+                                    'state'            => $state,
+                                    'next_sync_at'     => TransactionStore::now(),
+                                ],
+                            );
+
+                            // A complete signed checkout summary is sufficient for the financial state.
+                            if ($aggregate) {
+                                $this->states->apply(
+                                    $record,
+                                    $snapshot,
+                                    Context::createCLIContext(),
+                                );
+                            }
+                            // Payment/refund resources can describe one partial operation. A GET obtains
+                            // the aggregate checkout before changing Shopware's financial state.
+                        }
+                        $this->connection->insert(
+                            'payone_commerce_platform_webhook',
+                            [
+                                'event_id'    => $event['id'],
+                                'merchant_id' => $event['merchantId'],
+                                'environment' => $candidate['environment'],
+                                'type'        => $event['type'],
+                                'body_hash'   => $hash,
+                                'created_at'  => TransactionStore::now(),
+                            ],
+                        );
+                    },
+                );
+                $this->logger->info(
+                    'PAYONE webhook processed.',
+                    [
+                        'type'              => 'webhook',
+                        'order_id'          => $record['order_id'],
+                        'payment_method_id' => $record['payment_method_id'],
+                        'environment'       => $candidate['environment'],
+                        'event'             => $this->sanitizer->sanitize($event),
+                    ],
+                );
+            },
+        );
+    }
+}

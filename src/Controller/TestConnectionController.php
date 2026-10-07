@@ -37,26 +37,32 @@ final class TestConnectionController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/test-connection',
         name: 'api.action.payone_commerce_platform.test_payment_method_connection',
-        methods: [ 'POST' ],
+        methods: ['POST'],
+        defaults: ['_acl' => ['system_config:update']],
     )]
     public function testConnection(Request $request, Context $context): JsonResponse
     {
         $paymentMethodId = $request->request->getString('paymentMethodId');
         $salesChannelId  = $request->request->getString('salesChannelId');
         $salesChannelId  = '' === $salesChannelId ? null : $salesChannelId;
-
-        $pluginConfig = $this->pluginConfigFactory->create($salesChannelId);
-
+        $pluginConfig    = $this->pluginConfigFactory->create($salesChannelId);
         // Explicit value wins; callers that don't send one (e.g. the list page) fall back to the
         // active environment. Normalized to a literal here, once, for safe comparisons below.
         $environment = $request->request->getString('environment');
         $environment = '' !== $environment ? $environment : $pluginConfig->getEnvironment();
-        $environment = 'test' === $environment ? 'test' : 'live';
 
-        $effectiveConfig = '' !== $paymentMethodId
-            ? $this->paymentProfileResolver->resolveEffectiveConfig($paymentMethodId, $salesChannelId, $context)
-            : null;
-
+        if (!in_array(
+            $environment,
+            ['test', 'live'],
+            true,
+        )) {
+            return new JsonResponse(['success' => false, 'message' => 'Invalid environment.'], 400);
+        }
+        $effectiveConfig = '' !== $paymentMethodId ? $this->paymentProfileResolver->resolveEffectiveConfig(
+            $paymentMethodId,
+            $salesChannelId,
+            $context,
+        ) : null;
         // Merchant ID is shared across environments. The caller must send the apiKey/secret
         // matching $environment — never Live while testing 'test', or vice versa.
         $merchantId = $this->firstNonEmpty(
@@ -90,9 +96,12 @@ final class TestConnectionController extends AbstractController
             );
             $technicalName = $effectiveConfig?->getTechnicalName() ?? 'live configuration';
         }
-
-        $result = $this->performTest($merchantId, $apiKey, $apiSecret, $environment);
-
+        $result = $this->performTest(
+            $merchantId,
+            $apiKey,
+            $apiSecret,
+            $environment,
+        );
         $this->logResult(
             '' !== $paymentMethodId ? $paymentMethodId : null,
             $technicalName,
@@ -108,16 +117,15 @@ final class TestConnectionController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/test-connection/all',
         name: 'api.action.payone_commerce_platform.test_all_payment_methods_connection',
-        methods: [ 'POST' ],
+        methods: ['POST'],
+        defaults: ['_acl' => ['system_config:update']],
     )]
     public function testAllConnections(Context $context): JsonResponse
     {
         $criteria = new Criteria();
         $criteria->addFilter(new EqualsFilter('active', true));
-
         /** @var PaymentProfileCollection $profiles */
         $profiles = $this->paymentProfileRepository->search($criteria, $context)->getEntities();
-
         // Dedupe the real API call per environment+credential combo, but still log once per profile.
         /** @var array<string, array<string, array<string, array<string, array{success: bool, message?: string}>>>> $testedCredentials */
         $testedCredentials = [];
@@ -134,18 +142,17 @@ final class TestConnectionController extends AbstractController
             if (null === $effectiveConfig) {
                 continue;
             }
-
             // environment is global-only (not on PaymentProfileConfigStruct), read per sales channel.
             $environment = $this->pluginConfigFactory->create($profile->getSalesChannelId())->getEnvironment();
             $merchantId  = $effectiveConfig->getMerchantId();
             $apiKey      = 'test' === $environment ? $effectiveConfig->getTestApiKey() : $effectiveConfig->getApiKey();
-            $apiSecret   = 'test' === $environment
-                ? $effectiveConfig->getTestApiSecret()
-                : $effectiveConfig->getApiSecret();
-
-            $result = $testedCredentials[$environment][$merchantId][$apiKey][$apiSecret]
-                ??= $this->performTest($merchantId, $apiKey, $apiSecret, $environment);
-
+            $apiSecret   = 'test' === $environment ? $effectiveConfig->getTestApiSecret() : $effectiveConfig->getApiSecret();
+            $result      = $testedCredentials[$environment][$merchantId][$apiKey][$apiSecret] ??= $this->performTest(
+                $merchantId,
+                $apiKey,
+                $apiSecret,
+                $environment,
+            );
             $this->logResult(
                 $profile->getPaymentMethodId(),
                 $effectiveConfig->getTechnicalName(),
@@ -154,7 +161,6 @@ final class TestConnectionController extends AbstractController
                 $environment,
                 $result,
             );
-
             $resultsByProfileId[$profile->getId()] = $result;
         }
 
@@ -184,11 +190,7 @@ final class TestConnectionController extends AbstractController
         if ('' === $merchantId || '' === $apiKey || '' === $apiSecret) {
             return [
                 'success' => false,
-                'message' => 'test' === $environment
-                    ? 'Merchant ID and the Test API key/secret must be configured (either on the profile or in'
-                        . ' the plugin\'s general configuration).'
-                    : 'Merchant ID and the Live API key/secret must be configured (either on the profile or in'
-                        . ' the plugin\'s general configuration).',
+                'message' => 'test' === $environment ? 'Merchant ID and the Test API key/secret must be configured (either on the profile or in the plugin\'s general configuration).' : 'Merchant ID and the Live API key/secret must be configured (either on the profile or in the plugin\'s general configuration).',
             ];
         }
 
@@ -198,14 +200,11 @@ final class TestConnectionController extends AbstractController
                 $apiSecret,
                 'test' === $environment ? Environment::Test : Environment::Live,
             );
-
-            $this->payoneGatewayFactory
-                ->authenticationByCredentials($credentials)
-                ->createToken(new GetAuthenticationTokensRequest($merchantId));
+            $this->payoneGatewayFactory->authenticationByCredentials($credentials)->createToken(new GetAuthenticationTokensRequest($merchantId));
 
             return ['success' => true];
         } catch (PayoneException $exception) {
-            $message = $exception->getMessage();
+            $message = 'PAYONE connection failed. Check the credentials and API configuration.';
         }
 
         return ['success' => false, 'message' => $message];
@@ -227,19 +226,20 @@ final class TestConnectionController extends AbstractController
             'sales_channel_id'  => $salesChannelId,
             'merchant_id'       => $merchantId,
             'environment'       => $environment,
+            'type'              => 'configuration',
         ];
 
         if ($result['success']) {
-            $this->payoneCommercePlatformLogger->info(
-                \sprintf('Test connection for "%s" succeeded.', $technicalName),
-                $context,
-            );
+            $this->payoneCommercePlatformLogger->info(\sprintf('Test connection for "%s" succeeded.', $technicalName), $context);
 
             return;
         }
-
         $this->payoneCommercePlatformLogger->error(
-            \sprintf('Test connection for "%s" failed: %s', $technicalName, $result['message'] ?? 'unknown error'),
+            \sprintf(
+                'Test connection for "%s" failed: %s',
+                $technicalName,
+                $result['message'] ?? 'unknown error',
+            ),
             $context,
         );
     }

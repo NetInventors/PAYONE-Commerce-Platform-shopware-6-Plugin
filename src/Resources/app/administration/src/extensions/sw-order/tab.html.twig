@@ -1,0 +1,191 @@
+<sw-card-view>
+    <sw-loader v-if="loading" />
+
+    <mt-card
+        v-if="!loading && !transactions.length"
+        :title="$t('pcpAdmin.title')"
+    >
+        {{ $t('pcpAdmin.noPayments') }}
+    </mt-card>
+
+    <mt-card
+        v-for="transaction in transactions"
+        :key="transaction.transactionId"
+        :title="transaction.method"
+    >
+        <p>
+            {{ money(transaction.amount, transaction.currency) }}
+            · {{ transaction.environment }}
+            · {{ transaction.state }}
+        </p>
+        <p>
+            {{ $t('pcpAdmin.case') }}: {{ transaction.commerceCaseId }}
+            <br>
+            {{ $t('pcpAdmin.checkout') }}: {{ transaction.checkoutId }}
+        </p>
+
+        <router-link
+            v-if="transaction.profileId"
+            :to="{
+                name: 'payone.payment_profile.detail.base',
+                params: { id: transaction.profileId },
+            }"
+        >
+            {{ $t('pcpAdmin.profile') }}
+        </router-link>
+
+        <mt-button
+            :disabled="loading"
+            @click="refresh(transaction)"
+        >
+            {{ $t('pcpAdmin.refresh') }}
+        </mt-button>
+
+        <template
+            v-if="transaction.method !== 'pcp_invoice'
+                && transaction.checkoutId
+                && acl.can('order.editor')"
+        >
+            <mt-button
+                v-if="transaction.flow === 'order'"
+                :disabled="loading || unresolved(transaction)"
+                @click="open(transaction, 'capture')"
+            >
+                {{ $t('pcpAdmin.capture') }}
+            </mt-button>
+            <mt-button
+                :disabled="loading || unresolved(transaction)"
+                @click="open(transaction, 'refund')"
+            >
+                {{ $t('pcpAdmin.refund') }}
+            </mt-button>
+            <mt-button
+                v-if="transaction.flow === 'order'"
+                :disabled="loading || unresolved(transaction)"
+                @click="open(transaction, 'cancel')"
+            >
+                {{ $t('pcpAdmin.cancel') }}
+            </mt-button>
+            <mt-button
+                v-if="['pcp_secured_invoice', 'pcp_secured_direct_debit'].includes(transaction.method)
+                    && transaction.state === 'paid'"
+                :disabled="loading || unresolved(transaction)"
+                @click="open(transaction, 'pause')"
+            >
+                {{ $t('pcpAdmin.pause') }}
+            </mt-button>
+        </template>
+
+        <p v-if="transaction.method === 'pcp_invoice'">
+            {{ $t('pcpAdmin.manualInvoice') }}
+        </p>
+        <p v-if="transaction.flow === 'execution'">
+            {{ $t('pcpAdmin.executionFlow') }}
+        </p>
+
+        <mt-banner
+            v-if="unresolved(transaction)"
+            variant="warning"
+        >
+            {{ $t('pcpAdmin.operationUnresolved') }}
+        </mt-banner>
+
+        <ul v-if="transaction.operations.length">
+            <li
+                v-for="operation in transaction.operations"
+                :key="operation.id"
+            >
+                {{ operation.operation }} · {{ operation.state }} · {{ operation.created_at }}
+            </li>
+        </ul>
+
+        <ul v-if="transaction.automaticOperations.length">
+            <li
+                v-for="operation in transaction.automaticOperations"
+                :key="operation.id"
+            >
+                {{ $t('pcpAdmin.automatic') }}: {{ operation.operation }} · {{ operation.state }}
+            </li>
+        </ul>
+    </mt-card>
+
+    <sw-modal
+        v-if="selected"
+        :title="$t('pcpAdmin.' + action)"
+        @modal-close="selected = null"
+    >
+        <p>{{ $t('pcpAdmin.review') }}</p>
+
+        <template v-if="action === 'pause'">
+            <mt-banner variant="warning">
+                {{ $t('pcpAdmin.pauseWarning') }}
+            </mt-banner>
+            <mt-checkbox
+                v-model:checked="executionFlowAccepted"
+                :label="$t('pcpAdmin.acceptExecutionFlow')"
+            />
+        </template>
+
+        <template v-else-if="selected.flow === 'execution'">
+            <mt-number-field
+                v-model="refundAmount"
+                :label="$t('pcpAdmin.refundMinorUnits')"
+                :min="1"
+                :step="1"
+            />
+        </template>
+
+        <template v-else>
+            <p>{{ $t('pcpAdmin.emptySelection') }}</p>
+            <mt-banner
+                v-if="hasDiscount(selected)"
+                variant="warning"
+            >
+                {{ $t('pcpAdmin.discountFullOnly') }}
+            </mt-banner>
+
+            <div
+                v-for="item in (hasDiscount(selected) ? [] : selected.snapshot.items)"
+                :key="item.id"
+            >
+                <mt-number-field
+                    v-if="eligible(item) > 0"
+                    :model-value="items[item.id] || 0"
+                    :label="item.label + ' (' + eligible(item) + ')'"
+                    :min="0"
+                    :max="eligible(item)"
+                    :step="1"
+                    @update:model-value="quantity(item, $event)"
+                />
+            </div>
+
+            <mt-checkbox
+                v-if="action === 'capture'"
+                v-model:checked="final"
+                :label="$t('pcpAdmin.finalCapture')"
+            />
+        </template>
+
+        <mt-text-field
+            v-model="reason"
+            :label="$t('pcpAdmin.reason')"
+            :max-length="255"
+        />
+
+        <template #modal-footer>
+            <mt-button
+                :disabled="loading"
+                @click="selected = null"
+            >
+                {{ $t('global.default.cancel') }}
+            </mt-button>
+            <mt-button
+                variant="primary"
+                :disabled="loading || (action === 'pause' && !executionFlowAccepted)"
+                @click="execute"
+            >
+                {{ $t('pcpAdmin.execute') }}
+            </mt-button>
+        </template>
+    </sw-modal>
+</sw-card-view>

@@ -34,6 +34,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\Payme
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\FundDistributionType;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType;
 use PayoneCommercePlatform\Sdk\Models\AmountOfMoney;
 use PayoneCommercePlatform\Sdk\Models\AuthenticationToken;
 use PayoneCommercePlatform\Sdk\Models\CancelPaymentResponse;
@@ -74,10 +75,16 @@ final readonly class SdkResponseMapper
         array $sourceLineItems = [],
     ): CommerceCaseResultDto {
         $checkouts = [];
+
         if ($response instanceof CreateCommerceCaseResponse) {
             $checkout = $response->getCheckout();
+
             if (null !== $checkout) {
-                $checkouts[] = $this->mapCheckout($checkout, $response->getCommerceCaseId(), $sourceLineItems);
+                $checkouts[] = $this->mapCheckout(
+                    $checkout,
+                    $response->getCommerceCaseId(),
+                    $sourceLineItems,
+                );
             }
         } else {
             foreach ($response->getCheckouts() ?? [] as $checkout) {
@@ -98,6 +105,7 @@ final readonly class SdkResponseMapper
     public function mapCommerceCaseCollection(array $responses): CommerceCaseCollectionDto
     {
         $items = [];
+
         foreach ($responses as $response) {
             $items[] = $this->mapCommerceCase($response);
         }
@@ -116,6 +124,7 @@ final readonly class SdkResponseMapper
 
         if ($response instanceof CreateCheckoutResponse) {
             $paymentExecution = $response->getPaymentExecution();
+
             if (null !== $paymentExecution) {
                 $paymentExecutions[] = $this->mapPaymentExecution($paymentExecution);
             }
@@ -125,9 +134,9 @@ final readonly class SdkResponseMapper
                 $paymentExecutions[] = $this->mapPaymentExecution($paymentExecution);
             }
         }
-
         $statusOutput   = $response->getStatusOutput();
         $allowedActions = [];
+
         foreach ($response->getAllowedPaymentActions() ?? [] as $action) {
             $allowedActions[] = $action->value;
         }
@@ -156,9 +165,11 @@ final readonly class SdkResponseMapper
     public function mapCheckoutCollection(CheckoutsResponse $response): CheckoutCollectionDto
     {
         $items = [];
+
         foreach ($response->getCheckouts() ?? [] as $checkout) {
             $items[] = $this->mapCheckout($checkout);
         }
+
         return new CheckoutCollectionDto($response->getNumberOfCheckouts() ?? \count($items), $items);
     }
 
@@ -173,6 +184,7 @@ final readonly class SdkResponseMapper
     public function mapDelivery(DeliverResponse $response): DeliveryResultDto
     {
         $capture = $response->getCapturePaymentResponse();
+
         return new DeliveryResultDto(
             $capture?->getId(),
             $this->mapMoney($capture?->getCaptureOutput()?->getAmountOfMoney()),
@@ -185,6 +197,7 @@ final readonly class SdkResponseMapper
     public function mapCancellation(CancelResponse $response): CancellationResultDto
     {
         $payment = $response->getCancelPaymentResponse()?->getPayment();
+
         return new CancellationResultDto(
             $payment?->getId(),
             $payment?->getStatus()?->value,
@@ -196,6 +209,7 @@ final readonly class SdkResponseMapper
     public function mapRefund(ReturnResponse $response): RefundResultDto
     {
         $refund = $response->getReturnPaymentResponse();
+
         return new RefundResultDto(
             $refund?->getId(),
             $this->mapMoney($refund?->getRefundOutput()?->getAmountOfMoney()),
@@ -310,9 +324,8 @@ final readonly class SdkResponseMapper
         );
     }
 
-    public function mapPaymentInformationRefund(
-        PaymentInformationRefundResponse $response,
-    ): PaymentInformationRefundResultDto {
+    public function mapPaymentInformationRefund(PaymentInformationRefundResponse $response): PaymentInformationRefundResultDto
+    {
         $payment = $response->getPayment();
         $output  = $payment?->getPayoutOutput();
 
@@ -383,6 +396,7 @@ final readonly class SdkResponseMapper
 
         foreach ($execution->getFundSplits() ?? [] as $fundSplit) {
             $mappedFundSplit = $this->mapFundSplit($fundSplit);
+
             if (null !== $mappedFundSplit) {
                 $fundSplits[] = $mappedFundSplit;
             }
@@ -427,6 +441,7 @@ final readonly class SdkResponseMapper
         if (null === $status) {
             return null;
         }
+
         return new PaymentStatusDetailsDto(
             $status->getStatusCategory()?->value,
             $status->getIsCancellable(),
@@ -440,6 +455,7 @@ final readonly class SdkResponseMapper
         if (null === $action) {
             return null;
         }
+
         return new MerchantActionDto($action->getActionType()?->value, $action->getRedirectData()?->getRedirectURL());
     }
 
@@ -455,12 +471,15 @@ final readonly class SdkResponseMapper
     private function mapLineItems(ShoppingCartResult|null $cart, array $sourceLineItems = []): array
     {
         $result = [];
+
         foreach (array_values($cart?->getItems() ?? []) as $index => $item) {
             $details = $item->getOrderLineDetails();
+
             if (null === $details) {
                 continue;
             }
             $statuses = [];
+
             foreach ($details->getStatus() ?? [] as $status) {
                 $statuses[] = [
                     'status'   => $status->getCartItemStatus()?->value,
@@ -477,8 +496,10 @@ final readonly class SdkResponseMapper
                 $details->getQuantity(),
                 $details->getTaxAmount(),
                 $statuses,
+                ProductType::tryFrom($details->getProductType()?->value ?? '') ?? $sourceLineItem?->type,
             );
         }
+
         return $result;
     }
 
@@ -487,15 +508,13 @@ final readonly class SdkResponseMapper
         if (null === $fundSplit) {
             return null;
         }
-
         $distributions = [];
+
         foreach ($fundSplit->getFundDistributions() ?? [] as $distribution) {
             $distributions[] = new FundDistributionDto(
                 accountId: $distribution->getAccountId(),
                 amount: $distribution->getAmount(),
-                type: FundDistributionType::from(
-                    $distribution->getType()->value,
-                ),
+                type: FundDistributionType::from($distribution->getType()->value),
                 id: $distribution->getId(),
                 description: $distribution->getDescription(),
                 merchantReference: $distribution->getMerchantReference(),
@@ -517,6 +536,7 @@ final readonly class SdkResponseMapper
     private function mapPaymentEvents(array|null $events): array
     {
         $result = [];
+
         foreach ($events ?? [] as $event) {
             $result[] = new PaymentEventDto(
                 paymentEventId: $event->getPaymentEventId(),
@@ -537,12 +557,13 @@ final readonly class SdkResponseMapper
     private function mapShoppingCartData(ShoppingCartData|null $cart): array
     {
         $result = [];
+
         foreach ($cart?->getItems() ?? [] as $item) {
             $details = $item->getOrderLineDetails();
+
             if (null === $details) {
                 continue;
             }
-
             $result[] = new LineItemResultDto(
                 localId: null,
                 payoneItemId: null,
@@ -552,6 +573,7 @@ final readonly class SdkResponseMapper
                 quantity: $details->getQuantity(),
                 taxAmount: $details->getTaxAmount(),
                 statuses: [],
+                type: ProductType::tryFrom($details->getProductType()?->value ?? ''),
             );
         }
 
@@ -565,6 +587,7 @@ final readonly class SdkResponseMapper
         }
         $name    = $customer->getPersonalInformation()?->getName();
         $address = $customer->getBillingAddress();
+
         return new CustomerDto(
             merchantCustomerId: $customer->getMerchantCustomerId(),
             billingAddress: null === $address ? null : new AddressDto(
@@ -598,6 +621,7 @@ final readonly class SdkResponseMapper
         if (null === $date || '' === $date) {
             return null;
         }
+
         try {
             return new \DateTimeImmutable($date);
         } catch (\Exception) {

@@ -1,0 +1,231 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+
+use Doctrine\DBAL\Connection;
+use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
+use Psr\Log\LoggerInterface;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionDefinition;
+use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\Uuid\Uuid;
+use Shopware\Core\System\StateMachine\StateMachineRegistry;
+use Shopware\Core\System\StateMachine\Transition;
+
+/**
+ * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
+ * @psalm-import-type Snapshot from \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot
+ */
+final readonly class TransactionStateSynchronizer
+{
+    public function __construct(
+        private Connection $connection,
+        private StateMachineRegistry $states,
+        private PaymentSettings $settings,
+        private LoggerInterface $logger,
+    ) {
+    }
+
+    /**
+     * @param TransactionRecord $record
+     * @param Snapshot $snapshot
+     */
+    public function apply(
+        array $record,
+        array $snapshot,
+        Context $context,
+    ): void {
+        if ('pcp_invoice' === $record['technical_name']) {
+            return;
+        }
+        $desired = CheckoutSnapshot::state($snapshot, $record['amount']);
+        /** @var mixed $currentState */
+        $currentState = $this->connection->fetchOne(
+            'SELECT s.technical_name FROM order_transaction t INNER JOIN state_machine_state s ON s.id = t.state_id WHERE t.id = :id AND t.version_id = :version',
+            [
+                'id'      => Uuid::fromHexToBytes($record['order_transaction_id']),
+                'version' => Uuid::fromHexToBytes($record['order_transaction_version_id']),
+            ],
+        );
+        $current = false === $currentState ? '' : ArrayData::string(['state' => $currentState], 'state');
+        $target  = [
+            'authorized'         => 'authorized',
+            'paid'               => 'paid',
+            'paid_partially'     => 'paid_partially',
+            'refunded'           => 'refunded',
+            'refunded_partially' => 'refunded_partially',
+            'cancelled'          => 'cancelled',
+            'failed'             => 'failed',
+            'chargeback'         => 'chargeback',
+            'pending'            => 'in_progress',
+        ][$desired];
+
+        if ($target === $current) {
+            return;
+        }
+
+        // A stale/partial notification must never reopen a settled transaction.
+        if ('pending' === $desired
+            && in_array(
+                $current,
+                [
+                'paid',
+                'paid_partially',
+                'refunded',
+                'refunded_partially',
+                'chargeback',
+                'cancelled',
+                'failed',
+            ],
+                true,
+            )) {
+            return;
+        }
+
+        if ('authorized' === $desired
+            && in_array(
+                $current,
+                [
+                'paid',
+                'refunded',
+                'refunded_partially',
+                'chargeback',
+            ],
+                true,
+            )) {
+            return;
+        }
+        $profile = $this->settings->profile(
+            $record['payment_method_id'],
+            $record['sales_channel_id'],
+            $context,
+            false,
+        );
+        $action = match ($desired) {
+            'paid'               => $profile->getStatusPaid(),
+            'paid_partially'     => $profile->getStatusPartialCapture(),
+            'refunded'           => $profile->getStatusRefund(),
+            'refunded_partially' => $profile->getStatusPartialRefund(),
+            'cancelled'          => $profile->getStatusCancelation(),
+            'failed'             => $profile->getStatusFailed(),
+            'authorized'         => 'authorize',
+            'chargeback'         => 'chargeback',
+            default              => 'process',
+        };
+
+        if (in_array(
+            $action,
+            [
+                '',
+                'none',
+                'do_nothing',
+            ],
+            true,
+        )) {
+            return;
+        }
+
+        if (false !== $this->connection->fetchOne(
+            "SELECT 1 FROM state_machine_transition tr JOIN state_machine_state t ON t.id = tr.to_state_id JOIN state_machine sm ON sm.id = tr.state_machine_id WHERE sm.technical_name = 'order_transaction.state' AND tr.action_name = :action AND t.technical_name = :state LIMIT 1",
+            ['action' => $action, 'state' => $current],
+        )) {
+            return;
+        }
+
+        try {
+            // Walk only documented transitions. This also handles delayed refunds arriving before "paid".
+            $path = $this->path(
+                $record,
+                $current,
+                $action,
+            );
+
+            foreach ($path as $step) {
+                $this->states->transition(
+                    new Transition(
+                        OrderTransactionDefinition::ENTITY_NAME,
+                        $record['order_transaction_id'],
+                        $step,
+                        'stateId',
+                    ),
+                    $context,
+                );
+            }
+            $this->logger->info(
+                'PAYONE transaction state synchronized.',
+                [
+                    'type'              => 'status_sync',
+                    'order_id'          => $record['order_id'],
+                    'payment_method_id' => $record['payment_method_id'],
+                    'environment'       => $record['environment'],
+                    'from'              => $current,
+                    'action'            => $action,
+                ],
+            );
+        } catch (\Throwable $error) {
+            $this->logger->error(
+                'PAYONE transaction state transition failed.',
+                [
+                    'type'            => 'status_sync',
+                    'order_id'        => $record['order_id'],
+                    'exception_class' => $error::class,
+                    'action'          => $action,
+                ],
+            );
+
+            throw $error;
+        }
+    }
+
+    /**
+     * @param TransactionRecord $record
+     * @return list<string>
+     */
+    private function path(
+        array $record,
+        string $current,
+        string $action,
+    ): array {
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT f.technical_name AS from_state, t.technical_name AS to_state, tr.action_name FROM state_machine_transition tr JOIN state_machine_state f ON f.id = tr.from_state_id JOIN state_machine_state t ON t.id = tr.to_state_id JOIN state_machine sm ON sm.id = tr.state_machine_id WHERE sm.technical_name = 'order_transaction.state'",
+        );
+        /** @var list<array{0: string, 1: list<string>}> $queue */
+        $queue   = [[$current, []]];
+        $visited = [];
+
+        while ($queue) {
+            [$state, $path] = array_shift($queue);
+
+            if (isset($visited[$state]) || count($path) > 4) {
+                continue;
+            }
+            $visited[$state] = true;
+
+            foreach ($rows as $row) {
+                if (ArrayData::string($row, 'from_state') !== $state) {
+                    continue;
+                }
+                $step = ArrayData::string($row, 'action_name');
+
+                if ($step === $action) {
+                    return [...$path, $action];
+                }
+
+                if (in_array(
+                    $step,
+                    [
+                        'reopen',
+                        'process',
+                        'paid',
+                    ],
+                    true,
+                )) {
+                    $queue[] = [ArrayData::string($row, 'to_state'), [...$path, $step]];
+                }
+            }
+        }
+
+        throw new \RuntimeException('No valid payment state transition is available.');
+    }
+}
