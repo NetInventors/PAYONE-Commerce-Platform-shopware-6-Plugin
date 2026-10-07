@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Subscriber;
 
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
 use NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Order\OrderEntity;
@@ -68,14 +69,36 @@ final readonly class CheckoutSubscriber implements EventSubscriberInterface
             if (null !== $options) {
                 $event->getPage()->addExtension('pcp', new ArrayStruct($options, 'pcp_checkout'));
             }
-        } catch (\Throwable $error) {
+        } catch (PayoneConfigurationException $error) {
             $this->logger->warning(
-                'PAYONE checkout configuration is unavailable.',
+                'PAYONE checkout payment method is not fully configured.',
                 [
                     'type'              => 'configuration',
                     'sales_channel_id'  => $event->getSalesChannelContext()->getSalesChannelId(),
                     'payment_method_id' => $event->getSalesChannelContext()->getPaymentMethod()->getId(),
                     'exception_class'   => $error::class,
+                    'exception_message' => $error->getMessage(),
+                ],
+            );
+            $event->getPage()->addExtension(
+                'pcp',
+                new ArrayStruct(
+                    [
+                        'unavailable'        => true,
+                        'unavailableSnippet' => 'payone-commerce-platform.paymentConfigurationUnavailable',
+                    ],
+                    'pcp_checkout',
+                ),
+            );
+        } catch (\Throwable $error) {
+            $this->logger->warning(
+                'PAYONE checkout payment method is unavailable.',
+                [
+                    'type'              => 'configuration',
+                    'sales_channel_id'  => $event->getSalesChannelContext()->getSalesChannelId(),
+                    'payment_method_id' => $event->getSalesChannelContext()->getPaymentMethod()->getId(),
+                    'exception_class'   => $error::class,
+                    'exception_message' => $error->getMessage(),
                 ],
             );
             $event->getPage()->addExtension('pcp', new ArrayStruct(['unavailable' => true], 'pcp_checkout'));

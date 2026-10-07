@@ -1,5 +1,18 @@
 {
-    "payone-commerce-platform":{
-        "unuhiPlaceholder": "this is done to satisfy unuhi, please remove when implementing actual snippets"
+    "payone-commerce-platform": {
+        "paymentUnavailable": "This payment method is temporarily unavailable. Please select another payment method.",
+        "paymentConfigurationUnavailable": "This payment method has not been fully configured yet. Please select another payment method.",
+        "javascriptRequired": "Please enable JavaScript to use this payment method.",
+        "iban": "IBAN",
+        "accountHolder": "Account holder",
+        "mandate": "I authorize the payee to collect this payment by SEPA direct debit and instruct my bank to honor the debit. I may request a refund within eight weeks of the debit. My bank’s terms apply.",
+        "creditorId": "Creditor ID",
+        "dateOfBirth": "Date of birth",
+        "bnplConsent": "I accept the payment terms and the credit assessment for this payment method.",
+        "bnplTerms": "Payment terms",
+        "bnplPrivacy": "Privacy information",
+        "paymentPending": "Your payment is being checked. Please do not initiate another payment. Its status will update automatically.",
+        "paymentConfirmed": "Your payment has been confirmed.",
+        "paymentFailed": "Your payment has not been confirmed. Please check its status in your account."
     }
 }

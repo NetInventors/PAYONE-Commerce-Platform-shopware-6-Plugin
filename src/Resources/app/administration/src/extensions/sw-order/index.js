@@ -167,7 +167,6 @@ Shopware.Module.register('pcp-order-integration', {
     routeMiddleware(next, route) {
         if (route.name !== 'sw.order.detail') {
             next(route);
-
             return;
         }
 

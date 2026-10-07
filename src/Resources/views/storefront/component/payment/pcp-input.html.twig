@@ -1,32 +1,144 @@
 {% set pcp = page.extensions.pcp %}
+
 {% if pcp %}
-    <div class="mt-3" data-pcp-payment data-pcp-form="{{ pcpForm|default('confirmOrderForm') }}"
-         data-pcp-payment-options="{{ pcp.serialized|escape('html_attr') }}">
-        <div class="alert alert-danger" role="alert" data-pcp-error {% if not pcp.unavailable %}hidden{% endif %}>{{ 'pcp.paymentUnavailable'|trans|sw_sanitize }}</div>
-        <noscript><div class="alert alert-warning">{{ 'pcp.javascriptRequired'|trans|sw_sanitize }}</div></noscript>
-        <input type="hidden" name="pcpPayment[csrf]" value="{{ pcp.csrf }}" form="{{ pcpForm|default('confirmOrderForm') }}">
-        {% if pcp.method == 'pcp_card' %}<div id="pcp-card"></div>{% endif %}
-        {% if pcp.method in ['pcp_debit', 'pcp_secured_direct_debit'] %}
-            <label for="pcp-iban" class="form-label">{{ 'pcp.iban'|trans|sw_sanitize }}</label>
-            <input id="pcp-iban" class="form-control mb-2" name="pcpPayment[iban]" type="text" required maxlength="34" autocomplete="off" form="{{ pcpForm|default('confirmOrderForm') }}">
-            <label for="pcp-holder" class="form-label">{{ 'pcp.accountHolder'|trans|sw_sanitize }}</label>
-            <input id="pcp-holder" class="form-control mb-2" name="pcpPayment[accountHolder]" type="text" required maxlength="50" autocomplete="off" form="{{ pcpForm|default('confirmOrderForm') }}">
-            <div class="form-check mb-2">
-                <input id="pcp-mandate" class="form-check-input" name="pcpPayment[mandateAccepted]" type="checkbox" required value="1" form="{{ pcpForm|default('confirmOrderForm') }}">
-                <label for="pcp-mandate" class="form-check-label">{{ 'pcp.mandate'|trans|sw_sanitize }}</label>
+    {% set formId = pcpForm|default('confirmOrderForm') %}
+    {% set unavailableSnippet = pcp.unavailableSnippet|default('payone-commerce-platform.paymentUnavailable') %}
+    {% set isDebitPayment = pcp.method in ['pcp_debit', 'pcp_secured_direct_debit'] %}
+    {% set isBnplPayment = pcp.method in ['pcp_secured_invoice', 'pcp_secured_direct_debit'] %}
+
+    <div
+        class="mt-3"
+        data-pcp-payment
+        data-pcp-form="{{ formId }}"
+        data-pcp-payment-options="{{ pcp.serialized|escape('html_attr') }}"
+    >
+        <div
+            class="alert alert-danger"
+            role="alert"
+            data-pcp-error
+            {% if not pcp.unavailable %}hidden{% endif %}
+        >
+            {{ unavailableSnippet|trans|sw_sanitize }}
+        </div>
+
+        <noscript>
+            <div class="alert alert-warning">
+                {{ 'payone-commerce-platform.javascriptRequired'|trans|sw_sanitize }}
             </div>
-            {% if pcp.extra.creditorId %}<small>{{ 'pcp.creditorId'|trans|sw_sanitize }}: {{ pcp.extra.creditorId }}</small>{% endif %}
+        </noscript>
+
+        <input
+            type="hidden"
+            name="pcpPayment[csrf]"
+            value="{{ pcp.csrf }}"
+            form="{{ formId }}"
+        >
+
+        {% if pcp.method == 'pcp_card' %}
+            <div id="pcp-card"></div>
         {% endif %}
-        {% if pcp.method in ['pcp_secured_invoice', 'pcp_secured_direct_debit'] %}
-            <div id="pcp-fingerprint"></div>
-            <label for="pcp-birth" class="form-label">{{ 'pcp.dateOfBirth'|trans|sw_sanitize }}</label>
-            <input id="pcp-birth" class="form-control mb-2" name="pcpPayment[dateOfBirth]" type="date" required autocomplete="off" form="{{ pcpForm|default('confirmOrderForm') }}">
-            <div class="form-check">
-                <input id="pcp-bnpl-consent" class="form-check-input" name="pcpPayment[bnplConsent]" type="checkbox" required value="1" form="{{ pcpForm|default('confirmOrderForm') }}">
-                <label for="pcp-bnpl-consent" class="form-check-label">{{ 'pcp.bnplConsent'|trans|sw_sanitize }}</label>
+
+        {% if isDebitPayment %}
+            <label for="pcp-iban" class="form-label">
+                {{ 'payone-commerce-platform.iban'|trans|sw_sanitize }}
+            </label>
+            <input
+                id="pcp-iban"
+                class="form-control mb-2"
+                name="pcpPayment[iban]"
+                type="text"
+                required
+                maxlength="34"
+                autocomplete="off"
+                form="{{ formId }}"
+            >
+
+            <label for="pcp-holder" class="form-label">
+                {{ 'payone-commerce-platform.accountHolder'|trans|sw_sanitize }}
+            </label>
+            <input
+                id="pcp-holder"
+                class="form-control mb-2"
+                name="pcpPayment[accountHolder]"
+                type="text"
+                required
+                maxlength="50"
+                autocomplete="off"
+                form="{{ formId }}"
+            >
+
+            <div class="form-check mb-2">
+                <input
+                    id="pcp-mandate"
+                    class="form-check-input"
+                    name="pcpPayment[mandateAccepted]"
+                    type="checkbox"
+                    required
+                    value="1"
+                    form="{{ formId }}"
+                >
+                <label for="pcp-mandate" class="form-check-label">
+                    {{ 'payone-commerce-platform.mandate'|trans|sw_sanitize }}
+                </label>
             </div>
-            {% if pcp.extra.bnplTermsUrl %}<a href="{{ pcp.extra.bnplTermsUrl }}" target="_blank" rel="noopener noreferrer">{{ 'pcp.bnplTerms'|trans|sw_sanitize }}</a>{% endif %}
-            {% if pcp.extra.bnplPrivacyUrl %}<a href="{{ pcp.extra.bnplPrivacyUrl }}" target="_blank" rel="noopener noreferrer">{{ 'pcp.bnplPrivacy'|trans|sw_sanitize }}</a>{% endif %}
+
+            {% if pcp.extra.creditorId %}
+                <small>
+                    {{ 'payone-commerce-platform.creditorId'|trans|sw_sanitize }}: {{ pcp.extra.creditorId }}
+                </small>
+            {% endif %}
+        {% endif %}
+
+        {% if isBnplPayment %}
+            <div id="pcp-fingerprint"></div>
+
+            <label for="pcp-birth" class="form-label">
+                {{ 'payone-commerce-platform.dateOfBirth'|trans|sw_sanitize }}
+            </label>
+            <input
+                id="pcp-birth"
+                class="form-control mb-2"
+                name="pcpPayment[dateOfBirth]"
+                type="date"
+                required
+                autocomplete="off"
+                form="{{ formId }}"
+            >
+
+            <div class="form-check">
+                <input
+                    id="pcp-bnpl-consent"
+                    class="form-check-input"
+                    name="pcpPayment[bnplConsent]"
+                    type="checkbox"
+                    required
+                    value="1"
+                    form="{{ formId }}"
+                >
+                <label for="pcp-bnpl-consent" class="form-check-label">
+                    {{ 'payone-commerce-platform.bnplConsent'|trans|sw_sanitize }}
+                </label>
+            </div>
+
+            {% if pcp.extra.bnplTermsUrl %}
+                <a
+                    href="{{ pcp.extra.bnplTermsUrl }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {{ 'payone-commerce-platform.bnplTerms'|trans|sw_sanitize }}
+                </a>
+            {% endif %}
+
+            {% if pcp.extra.bnplPrivacyUrl %}
+                <a
+                    href="{{ pcp.extra.bnplPrivacyUrl }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {{ 'payone-commerce-platform.bnplPrivacy'|trans|sw_sanitize }}
+                </a>
+            {% endif %}
         {% endif %}
     </div>
 {% endif %}
