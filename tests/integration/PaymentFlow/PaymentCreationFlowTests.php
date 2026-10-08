@@ -108,6 +108,25 @@ trait PaymentCreationFlowTests
         self::assertSame('pending', $record['state']);
     }
 
+    public function testRetryKeepsTheOldAttemptWhenPayoneReportsItSucceededAfterAll(): void
+    {
+        // Restarting overwrites the old attempt's PAYONE ids. If that attempt succeeded after all, its webhooks
+        // could no longer be matched and the customer would pay twice, so PAYONE is asked before restarting.
+        $this->cases->expects(self::once())->method('create')->willReturn(
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$this->checkout('REJECTED', redirect: false)], null),
+        );
+        $this->pay();
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+        $this->checkouts->method('get')->willReturn($this->checkout('PENDING_CAPTURE', redirect: false));
+
+        $this->pay();
+
+        $record = $this->store->get(self::TX);
+        self::assertSame('authorized', $record['state']);
+        self::assertSame('sw-' . self::TX, $record['merchant_reference']);
+        self::assertSame('case-test', $record['commerce_case_id']);
+    }
+
     public function testTimeoutIsRecoveredByReferenceWithoutRepeatingPost(): void
     {
         $this->cases->expects(self::once())->method('create')->willThrowException($this->timeout());

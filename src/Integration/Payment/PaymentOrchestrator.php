@@ -90,7 +90,14 @@ final readonly class PaymentOrchestrator
 
                 // pay() for a failed attempt means Shopware reopened the transaction for a retry.
                 if (in_array($record['state'], ['failed', 'rejected', 'cancelled'], true)) {
-                    $record = $this->store->restart($record['order_transaction_id']);
+                    // A restart drops the old attempt's PAYONE ids. Confirm with PAYONE first that it really failed,
+                    // otherwise a late success could no longer be matched and the customer would pay twice.
+                    $this->checkouts->refresh($record, $gateway, $context);
+                    $record = $this->store->require($record['order_transaction_id']);
+
+                    if (in_array($record['state'], ['failed', 'rejected', 'cancelled'], true)) {
+                        $record = $this->store->restart($record['order_transaction_id']);
+                    }
                 }
 
                 if ('new' !== $record['state']) {
