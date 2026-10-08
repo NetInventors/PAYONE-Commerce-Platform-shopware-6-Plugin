@@ -614,6 +614,7 @@ final class PaymentFlowTest extends TestCase
         array $actions = ['ORDER_MANAGEMENT', 'PAYMENT_EXECUTION'],
         int $amount = 1198,
         array $itemStatuses = [],
+        bool $redirect = true,
     ): CheckoutResultDto {
         return new CheckoutResultDto(
             'case-test',
@@ -657,7 +658,7 @@ final class PaymentFlowTest extends TestCase
                 'payment-test',
                 $status,
                 null,
-                $collected > 0 ? null : new MerchantActionDto('REDIRECT', 'https://payments.example/continue'),
+                $collected > 0 || !$redirect ? null : new MerchantActionDto('REDIRECT', 'https://payments.example/continue'),
                 null,
             ),
             null,

@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
 use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -38,6 +39,38 @@ trait FinalizationFlowTests
         self::assertSame('failed', $this->store->get(self::TX)['state']);
         self::assertSame('open', $this->coreState());
         // A rejection (e.g. the customer cancelled at PayPal) is an expected outcome, not a plugin error.
+        self::assertTrue($log->hasWarningThatContains('PAYONE payment was rejected.'));
+        self::assertFalse($log->hasErrorRecords());
+    }
+
+    public function testRejectionWithoutRedirectInterruptsPaymentInsteadOfReportingSuccess(): void
+    {
+        // Methods without redirect (e.g. SEPA direct debit) are finalized inside pay(). A rejection there
+        // must reach Shopware, otherwise the customer sees the order confirmation for an unpaid order.
+        $rejected = $this->checkout('REJECTED', redirect: false);
+        $this->cases->method('create')->willReturn(
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$rejected], null),
+        );
+        $this->checkouts->method('get')->willReturn($rejected);
+        $this->request->request->set(
+            'pcpPayment',
+            ['csrf' => $this->guard->token($this->request, self::CHANNEL, self::METHOD)],
+        );
+        $log = new TestHandler();
+
+        try {
+            $this->handler(new Logger('pcp', [$log]))->pay(
+                $this->request,
+                new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
+                Context::createDefaultContext(),
+                null,
+            );
+            self::fail('A rejected payment must interrupt pay().');
+        } catch (PaymentException $exception) {
+            self::assertSame(PaymentException::PAYMENT_ASYNC_PROCESS_INTERRUPTED, $exception->getErrorCode());
+        }
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+        self::assertSame('open', $this->coreState());
         self::assertTrue($log->hasWarningThatContains('PAYONE payment was rejected.'));
         self::assertFalse($log->hasErrorRecords());
     }

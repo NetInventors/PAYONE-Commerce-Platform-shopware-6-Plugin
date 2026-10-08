@@ -104,9 +104,8 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             if (null !== $redirect && '' !== $redirect) {
                 return new RedirectResponse($redirect);
             }
-            $this->payments->finalize($transaction->getOrderTransactionId(), $context);
-
-            return null;
+            // No redirect (e.g. SEPA direct debit): the payment is already decided and finalized here.
+            $record = $this->payments->finalize($transaction->getOrderTransactionId(), $context);
         } catch (\Throwable $error) {
             $pending = $this->payments->isPendingOrSettled($transaction->getOrderTransactionId());
             $this->logFailure(
@@ -126,6 +125,13 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
                 $error,
             );
         }
+        $this->assertNotRejected(
+            $record,
+            $transaction->getOrderTransactionId(),
+            'The payment could not be completed. Please check its status before trying again.',
+        );
+
+        return null;
     }
 
     #[\Override]
@@ -156,8 +162,22 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             );
         }
 
-        // An expected outcome (e.g. the customer cancelled at the provider), not a plugin error.
-        if (in_array(
+        $this->assertNotRejected(
+            $record,
+            $transaction->getOrderTransactionId(),
+            'The payment has not been confirmed. Please check its status.',
+        );
+    }
+
+    /**
+     * Throwing lets Shopware set the transaction to failed and offer another payment method.
+     * A rejection (e.g. the customer cancelled at the provider) is an expected outcome, not a plugin error.
+     *
+     * @param array{state: string} $record
+     */
+    private function assertNotRejected(array $record, string $transactionId, string $message): void
+    {
+        if (!in_array(
             $record['state'],
             [
                 'failed',
@@ -166,16 +186,14 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             ],
             true,
         )) {
-            $this->logger->warning(
-                'PAYONE payment was rejected.',
-                ['order_transaction_id' => $transaction->getOrderTransactionId(), 'state' => $record['state']],
-            );
-
-            throw PaymentException::asyncProcessInterrupted(
-                $transaction->getOrderTransactionId(),
-                'The payment has not been confirmed. Please check its status.',
-            );
+            return;
         }
+        $this->logger->warning(
+            'PAYONE payment was rejected.',
+            ['order_transaction_id' => $transactionId, 'state' => $record['state']],
+        );
+
+        throw PaymentException::asyncProcessInterrupted($transactionId, $message);
     }
 
     /**
