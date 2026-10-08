@@ -57,9 +57,9 @@ final class OrderPaymentController extends AbstractController
                 $record['sales_channel_id'],
                 $context,
             )?->getId();
-            $data['operations']          = $this->operations->forTransaction($record['order_transaction_id']);
+            $data['operations'] = $this->operations->forTransaction($record['order_transaction_id']);
             $data['automaticOperations'] = $this->queue->forTransaction($record['order_transaction_id']);
-            $transactions[]              = $data;
+            $transactions[] = $data;
         }
 
         return $this->json(

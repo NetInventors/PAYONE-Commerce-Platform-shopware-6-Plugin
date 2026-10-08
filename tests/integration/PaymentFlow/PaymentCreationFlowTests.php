@@ -8,7 +8,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCas
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
 use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Migration\Migration1791244800PaymentIntegration;
+use NetInventors\PayoneCommercePlatform\Migration\Migration1785159649InitialRelease;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
@@ -23,7 +23,7 @@ trait PaymentCreationFlowTests
 {
     public function testMigrationsCanRunTwiceAndGlobalProfilesAreUnique(): void
     {
-        (new Migration1791244800PaymentIntegration())->update($this->db);
+        (new Migration1785159649InitialRelease())->update($this->db);
         $values = [
             'id'                => Uuid::randomBytes(),
             'payment_method_id' => Uuid::fromHexToBytes(self::METHOD),

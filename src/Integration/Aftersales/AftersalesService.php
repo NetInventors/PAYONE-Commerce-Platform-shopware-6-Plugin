@@ -124,7 +124,7 @@ final readonly class AftersalesService
                     $checkout,
                     $context,
                 );
-                $record   = $this->store->require($record['order_transaction_id']);
+                $record = $this->store->require($record['order_transaction_id']);
                 $prepared = $this->operationFactory->create(
                     $record,
                     $checkout,

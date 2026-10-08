@@ -23,7 +23,13 @@
                 "girocard": "girocard",
                 "discover": "Discover",
                 "jcb": "JCB"
-            }
+            },
+            "labelMerchantCertificatePath": "Merchant certificate (private file path)",
+            "helpMerchantCertificatePath": "Absolute path to the Apple Pay merchant identity certificate. The file must be outside the public directory and readable by the shop.",
+            "labelMerchantPrivateKeyPath": "Private key (private file path)",
+            "helpMerchantPrivateKeyPath": "Absolute path to the private key for the Apple Pay merchant identity certificate. The file must be outside the public directory and readable by the shop.",
+            "labelMerchantPrivateKeyPassphrase": "Private key passphrase",
+            "helpMerchantPrivateKeyPassphrase": "Passphrase for the private key. Leave empty if the key is not protected by a passphrase."
         },
         "card-extra-config": {
             "generalCardTitle": "General",

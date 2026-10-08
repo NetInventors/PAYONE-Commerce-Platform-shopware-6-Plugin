@@ -319,8 +319,8 @@
         </component>
     </card>
     <card>
-        <title>Payment integration</title>
-        <title lang="de-DE">Zahlungsintegration</title>
+        <title>Aftersales &amp; Click &amp; Collect</title>
+        <title lang="de-DE">Aftersales &amp; Click &amp; Collect</title>
 
         <input-field type="bool">
             <name>automaticAftersales</name>
@@ -335,23 +335,5 @@
             <label>Click &amp; Collect shipping methods</label>
             <label lang="de-DE">Versandarten für Click &amp; Collect</label>
         </component>
-
-        <input-field type="text">
-            <name>applePayMerchantCertificate</name>
-            <label>Apple Pay merchant identity certificate (private file path)</label>
-            <label lang="de-DE">Apple Pay Merchant-Zertifikat (privater Dateipfad)</label>
-        </input-field>
-
-        <input-field type="text">
-            <name>applePayMerchantPrivateKey</name>
-            <label>Apple Pay merchant identity private key (private file path)</label>
-            <label lang="de-DE">Apple Pay privater Schlüssel (privater Dateipfad)</label>
-        </input-field>
-
-        <input-field type="password">
-            <name>applePayMerchantPrivateKeyPassphrase</name>
-            <label>Apple Pay private key passphrase</label>
-            <label lang="de-DE">Passphrase für den privaten Apple Pay Schlüssel</label>
-        </input-field>
     </card>
 </config>

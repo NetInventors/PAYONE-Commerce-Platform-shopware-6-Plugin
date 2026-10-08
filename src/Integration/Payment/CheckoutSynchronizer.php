@@ -125,7 +125,7 @@ final readonly class CheckoutSynchronizer
             throw new \RuntimeException('PAYONE creation is unresolved; no payment is retried automatically.');
         }
 
-        $case     = $result->items[0];
+        $case = $result->items[0];
         $checkout = $case->checkouts[0];
         $this->transactions->update(
             $record['order_transaction_id'],
@@ -158,7 +158,7 @@ final readonly class CheckoutSynchronizer
             return null;
         }
 
-        $utc     = new \DateTimeZone('UTC');
+        $utc = new \DateTimeZone('UTC');
         $pending = in_array($state, ['pending', 'authorized', 'unknown'], true)
             || $this->operations->hasPending($record['order_transaction_id']);
 

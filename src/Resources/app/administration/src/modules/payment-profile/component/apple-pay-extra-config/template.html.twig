@@ -45,6 +45,34 @@
             </sw-container>
         {% endblock %}
 
+        {% block payone_commerce_platform_apple_pay_extra_config_certificate_paths %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_merchant_certificate_path %}
+                    <mt-text-field
+                        v-model="extraConfig.merchantCertificatePath"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelMerchantCertificatePath')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpMerchantCertificatePath')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_apple_pay_extra_config_merchant_private_key_path %}
+                    <mt-text-field
+                        v-model="extraConfig.merchantPrivateKeyPath"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelMerchantPrivateKeyPath')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpMerchantPrivateKeyPath')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_private_key_passphrase %}
+            <mt-password-field
+                v-model="extraConfig.merchantPrivateKeyPassphrase"
+                :label="$t('payone-commerce-platform.apple-pay-extra-config.labelMerchantPrivateKeyPassphrase')"
+                :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpMerchantPrivateKeyPassphrase')"
+            ></mt-password-field>
+        {% endblock %}
+
         {% block payone_commerce_platform_apple_pay_extra_config_supported_networks_row %}
             <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
                 {% block payone_commerce_platform_apple_pay_extra_config_supported_networks %}

@@ -31,15 +31,12 @@ final readonly class AppleMerchantValidator
             $context->getSalesChannelId(),
             $context->getContext(),
         );
-        $cert = $this->privateFile(
-            (string) $this->settings->value('applePayMerchantCertificate', $context->getSalesChannelId()),
-        );
-        $key = $this->privateFile(
-            (string) $this->settings->value('applePayMerchantPrivateKey', $context->getSalesChannelId()),
-        );
+        $cert        = $this->privateFile(ArrayData::string($extra, 'merchantCertificatePath'));
+        $key         = $this->privateFile(ArrayData::string($extra, 'merchantPrivateKeyPath'));
         $domain      = ArrayData::string($extra, 'domainName');
         $merchant    = ArrayData::string($extra, 'merchantIdentifier');
         $displayName = ArrayData::string($extra, 'displayName');
+        $passphrase  = ArrayData::string($extra, 'merchantPrivateKeyPassphrase');
 
         if (!preg_match('/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i', $domain) || '' === $merchant
             || '' === $displayName) {
@@ -51,7 +48,7 @@ final readonly class AppleMerchantValidator
             [
                 'local_cert'    => $cert,
                 'local_pk'      => $key,
-                'passphrase'    => (string) $this->settings->value('applePayMerchantPrivateKeyPassphrase', $context->getSalesChannelId()),
+                'passphrase'    => $passphrase,
                 'timeout'       => 5.0,
                 'max_duration'  => 15.0,
                 'max_redirects' => 0,

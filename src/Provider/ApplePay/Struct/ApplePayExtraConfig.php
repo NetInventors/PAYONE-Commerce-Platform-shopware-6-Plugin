@@ -17,6 +17,9 @@ final readonly class ApplePayExtraConfig implements PcpExtraConfigInterface
         public string $integrationType,
         public string $domainName,
         public array $supportedNetworks,
+        public string $merchantCertificatePath,
+        public string $merchantPrivateKeyPath,
+        public string $merchantPrivateKeyPassphrase,
     ) {
     }
 }

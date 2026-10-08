@@ -47,7 +47,6 @@ use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookKeyResolver;
 use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookSignature;
 use NetInventors\PayoneCommercePlatform\Integration\Webhook\WebhookProcessor;
 use NetInventors\PayoneCommercePlatform\Migration\Migration1785159649InitialRelease;
-use NetInventors\PayoneCommercePlatform\Migration\Migration1791244800PaymentIntegration;
 use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
 use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
@@ -370,7 +369,6 @@ final class PaymentFlowTest extends TestCase
             'CREATE TABLE order_delivery_position (id BINARY(16), version_id BINARY(16), order_delivery_id BINARY(16), order_line_item_id BINARY(16), quantity INT, PRIMARY KEY(id, version_id)) ENGINE=InnoDB',
         );
         (new Migration1785159649InitialRelease())->update($this->db);
-        (new Migration1791244800PaymentIntegration())->update($this->db);
         $this->stateIds = [];
         $machine        = Uuid::randomBytes();
         $this->db->insert(

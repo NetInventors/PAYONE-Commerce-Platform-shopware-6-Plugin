@@ -17,7 +17,7 @@ final readonly class AftersalesItemSelector
     public function select(array $remoteItems, string $action, array $selection): array
     {
         $items = [];
-        $seen  = [];
+        $seen = [];
 
         foreach ($remoteItems as $item) {
             if (null === $item->localId || '' === $item->localId
@@ -26,7 +26,7 @@ final readonly class AftersalesItemSelector
             }
 
             $available = $this->availableQuantity($item, $action);
-            $quantity  = [] === $selection ? $available : $selection[$item->localId] ?? 0;
+            $quantity = [] === $selection ? $available : $selection[$item->localId] ?? 0;
 
             if ($quantity > $available) {
                 throw new \InvalidArgumentException('Selected quantity exceeds the eligible quantity.');
@@ -34,7 +34,7 @@ final readonly class AftersalesItemSelector
 
             if ($quantity > 0) {
                 $items[] = new QuantityItemDto($item->payoneItemId, $quantity);
-                $seen[]  = $item->localId;
+                $seen[] = $item->localId;
             }
         }
 
@@ -48,7 +48,7 @@ final readonly class AftersalesItemSelector
     private function availableQuantity(LineItemResultDto $item, string $action): int
     {
         $eligibleState = 'refund' === $action ? 'DELIVERED' : 'ORDERED';
-        $available     = 0;
+        $available = 0;
 
         foreach ($item->statuses as $status) {
             if ($eligibleState === $status['status']) {

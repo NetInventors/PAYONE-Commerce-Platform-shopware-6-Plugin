@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PayPalPaymentMethodDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
 
 final readonly class PayPalPaymentMethodHandler extends AbstractPaymentMethodHandler

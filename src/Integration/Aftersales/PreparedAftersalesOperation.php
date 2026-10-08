@@ -7,8 +7,8 @@ namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
 final readonly class PreparedAftersalesOperation
 {
     /**
-     * @param \Closure(): object $call
      * @param array<string, mixed> $plan
+     * @param \Closure(): object $call
      */
     public function __construct(
         public object $request,
