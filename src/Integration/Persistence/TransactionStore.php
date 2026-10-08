@@ -226,17 +226,40 @@ final readonly class TransactionStore
     /**
      * Stores Shopware's return URL behind a random token, because PAYONE limits return URLs to 200 characters
      * and Shopware's finalize URL carries a signed JWT.
+     *
+     * Also opens the window in which the customer can still return through Shopware's payment flow,
+     * see {@see self::awaitsCustomerReturn()}.
      */
-    public function issueReturnToken(string $id, string $returnUrl): string
+    public function issueReturnToken(string $id, string $returnUrl, int $windowSeconds): string
     {
         $token = bin2hex(random_bytes(16));
-        $this->connection->update(
-            'payone_commerce_platform_transaction',
-            ['return_url' => $returnUrl, 'return_token' => $token, 'updated_at' => self::now()],
-            ['order_transaction_id' => Uuid::fromHexToBytes($id)],
+        $this->connection->executeStatement(
+            'UPDATE payone_commerce_platform_transaction
+             SET return_url = :url, return_token = :token,
+                 return_pending_until = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL :window SECOND), updated_at = :now
+             WHERE order_transaction_id = :id',
+            [
+                'url'    => $returnUrl,
+                'token'  => $token,
+                'window' => max(0, $windowSeconds),
+                'now'    => self::now(),
+                'id'     => Uuid::fromHexToBytes($id),
+            ],
         );
 
         return $token;
+    }
+
+    /**
+     * True while Shopware can still pay()/finalize() this transaction. Shopware then sets the failed/cancelled
+     * state itself, so the plugin must not do so first.
+     */
+    public function awaitsCustomerReturn(string $id): bool
+    {
+        return false !== $this->connection->fetchOne(
+            'SELECT 1 FROM payone_commerce_platform_transaction WHERE order_transaction_id = :id AND return_pending_until > UTC_TIMESTAMP(3)',
+            ['id' => Uuid::fromHexToBytes($id)],
+        );
     }
 
     public function returnUrl(string $token): string|null

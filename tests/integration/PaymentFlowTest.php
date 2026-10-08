@@ -282,6 +282,7 @@ final class PaymentFlowTest extends TestCase
             $registry,
             $this->settings,
             $logger,
+            $this->store,
         );
         $this->cases      = $this->createMock(CommerceCaseGatewayInterface::class);
         $this->checkouts  = $this->createMock(CheckoutGatewayInterface::class);

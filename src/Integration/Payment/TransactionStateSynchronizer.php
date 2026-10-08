@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
 
 use Doctrine\DBAL\Connection;
+use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionDefinition;
@@ -24,6 +25,7 @@ final readonly class TransactionStateSynchronizer
         private StateMachineRegistry $states,
         private PaymentSettings $settings,
         private LoggerInterface $logger,
+        private TransactionStore $transactions,
     ) {
     }
 
@@ -40,6 +42,24 @@ final readonly class TransactionStateSynchronizer
             return;
         }
         $desired = CheckoutSnapshot::state($snapshot, $record['amount']);
+
+        // While the customer can still return, Shopware's pay()/finalize() transitions the transaction to
+        // failed/cancelled itself when the handler throws. Doing it here first makes Shopware's transition illegal.
+        if (in_array($desired, ['failed', 'cancelled'], true)
+            && $this->transactions->awaitsCustomerReturn($record['order_transaction_id'])) {
+            $this->logger->info(
+                'PAYONE transaction state left to Shopware while the customer return is pending.',
+                [
+                    'type'              => 'status_sync',
+                    'order_id'          => $record['order_id'],
+                    'payment_method_id' => $record['payment_method_id'],
+                    'environment'       => $record['environment'],
+                    'state'             => $desired,
+                ],
+            );
+
+            return;
+        }
         /** @var mixed $currentState */
         $currentState = $this->connection->fetchOne(
             'SELECT s.technical_name FROM order_transaction t INNER JOIN state_machine_state s ON s.id = t.state_id WHERE t.id = :id AND t.version_id = :version',

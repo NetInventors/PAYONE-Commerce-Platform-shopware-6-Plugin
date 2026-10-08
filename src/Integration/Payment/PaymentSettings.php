@@ -79,6 +79,17 @@ final readonly class PaymentSettings
             ?? [];
     }
 
+    /**
+     * Lifetime of Shopware's payment token, i.e. how long a customer can return to finalize the payment.
+     * Mirrors Shopware's PaymentProcessor: the setting is in minutes, unset means 1800 seconds.
+     */
+    public function returnWindow(string $channelId): int
+    {
+        $minutes = $this->systemConfig->get('core.cart.paymentFinalizeTransactionTime', $channelId);
+
+        return is_numeric($minutes) ? (int) $minutes * 60 : 1800;
+    }
+
     public function value(string $key, string $channelId): mixed
     {
         return $this->systemConfig->get(PluginConfigFactory::CONFIG_DOMAIN . '.' . $key, $channelId);

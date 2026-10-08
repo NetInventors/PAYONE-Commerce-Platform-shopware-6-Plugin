@@ -106,7 +106,11 @@ final readonly class PaymentOrchestrator
                     $request,
                     $this->router->generate(
                         'frontend.pcp.return',
-                        ['token' => $this->store->issueReturnToken($record['order_transaction_id'], $returnUrl)],
+                        ['token' => $this->store->issueReturnToken(
+                            $record['order_transaction_id'],
+                            $returnUrl,
+                            $this->settings->returnWindow($record['sales_channel_id']),
+                        )],
                         UrlGeneratorInterface::ABSOLUTE_URL,
                     ),
                     substr(

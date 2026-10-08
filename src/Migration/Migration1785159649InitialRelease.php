@@ -159,6 +159,7 @@ final class Migration1785159649InitialRelease extends MigrationStep
                 `redirect_url` TEXT NULL,
                 `return_url` TEXT NULL,
                 `return_token` CHAR(32) NULL,
+                `return_pending_until` DATETIME(3) NULL,
                 `last_webhook_at` DATETIME(3) NULL,
                 `next_sync_at` DATETIME(3) NULL,
                 `sync_attempts` INT NOT NULL DEFAULT 0,

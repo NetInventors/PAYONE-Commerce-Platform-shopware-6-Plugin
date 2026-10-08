@@ -4,13 +4,69 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
+use Shopware\Core\Checkout\Payment\PaymentException;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Uuid\Uuid;
 
 trait FinalizationFlowTests
 {
+    public function testRejectionDuringCustomerReturnLeavesTheStateTransitionToShopware(): void
+    {
+        // Shopware transitions the transaction itself ("fail"/"cancel") when finalize() throws.
+        // If the plugin had already cancelled it, Shopware's transition would be illegal and the customer gets a 500.
+        $this->mapped();
+        $this->store->issueReturnToken(self::TX, 'https://shop.example/return', 1800);
+        $this->checkouts->method('get')->willReturn($this->checkout('REJECTED'));
+        $log = new TestHandler();
+
+        try {
+            $this->handler(new Logger('pcp', [$log]))->finalize(
+                $this->request,
+                new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
+                Context::createDefaultContext(),
+            );
+            self::fail('A rejected payment must interrupt finalization.');
+        } catch (PaymentException $exception) {
+            self::assertSame(PaymentException::PAYMENT_ASYNC_PROCESS_INTERRUPTED, $exception->getErrorCode());
+        }
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+        self::assertSame('open', $this->coreState());
+        // A rejection (e.g. the customer cancelled at PayPal) is an expected outcome, not a plugin error.
+        self::assertTrue($log->hasWarningThatContains('PAYONE payment was rejected.'));
+        self::assertFalse($log->hasErrorRecords());
+    }
+
+    public function testRejectionAfterTheReturnWindowIsAppliedBySync(): void
+    {
+        // Abandoned redirects: the customer never comes back, so the plugin has to resolve the state itself.
+        $this->mapped();
+        $this->store->issueReturnToken(self::TX, 'https://shop.example/return', 0);
+        $this->checkouts->method('get')->willReturn($this->checkout('REJECTED'));
+
+        $this->payments->refresh(self::TX, Context::createDefaultContext());
+
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+        self::assertNotSame('open', $this->coreState());
+    }
+
+    private function handler(LoggerInterface $logger = new NullLogger()): PayPalV2PaymentHandler
+    {
+        return new PayPalV2PaymentHandler(
+            $this->payments,
+            $this->settings,
+            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            $this->guard,
+            $this->requests,
+            $logger,
+        );
+    }
+
     public function testFinalizeTimeoutKeepsUnconfirmedTransactionPending(): void
     {
         $this->mapped();

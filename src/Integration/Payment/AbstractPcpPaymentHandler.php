@@ -136,18 +136,6 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
     ): void {
         try {
             $record = $this->payments->finalize($transaction->getOrderTransactionId(), $context);
-
-            if (in_array(
-                $record['state'],
-                [
-                    'failed',
-                    'cancelled',
-                    'rejected',
-                ],
-                true,
-            )) {
-                throw new \RuntimeException('Payment rejected.');
-            }
         } catch (\Throwable $error) {
             $pending = $this->payments->isPendingOrSettled($transaction->getOrderTransactionId());
             $this->logFailure(
@@ -165,6 +153,27 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
                 $transaction->getOrderTransactionId(),
                 'The payment has not been confirmed. Please check its status.',
                 $error,
+            );
+        }
+
+        // An expected outcome (e.g. the customer cancelled at the provider), not a plugin error.
+        if (in_array(
+            $record['state'],
+            [
+                'failed',
+                'cancelled',
+                'rejected',
+            ],
+            true,
+        )) {
+            $this->logger->warning(
+                'PAYONE payment was rejected.',
+                ['order_transaction_id' => $transaction->getOrderTransactionId(), 'state' => $record['state']],
+            );
+
+            throw PaymentException::asyncProcessInterrupted(
+                $transaction->getOrderTransactionId(),
+                'The payment has not been confirmed. Please check its status.',
             );
         }
     }
