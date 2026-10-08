@@ -64,20 +64,30 @@ final readonly class PaymentMethodInstaller implements InstallerInterface
     public function upsertPaymentMethods(InstallContext $context): void
     {
         $payloads = [];
+        $ids      = [];
+
+        foreach ($this->paymentMethodRegistry as $paymentMethod) {
+            $ids[] = $paymentMethod::getId();
+        }
+        $existing = [] === $ids ? [] : $this->paymentMethodRepository->searchIds(new Criteria($ids), $context->getContext())->getIds();
 
         foreach ($this->paymentMethodRegistry as $paymentMethod) {
             $translations = $paymentMethod->getTranslations();
-
-            $payloads[] = [
+            $payload      = [
                 'id'                => $paymentMethod::getId(),
                 'technicalName'     => $paymentMethod::getTechnicalName(),
                 'handlerIdentifier' => $paymentMethod->getPaymentHandlerClassName(),
                 'name'              => $translations[$this->fallbackIsoCode]['name'],
                 'description'       => $translations[$this->fallbackIsoCode]['description'],
                 'position'          => $paymentMethod->getPosition(),
-                'afterOrderEnabled' => $paymentMethod->isAfterOrderEnabled(),
                 'translations'      => $translations,
             ];
+
+            // Only a default for new payment methods; afterwards it is the merchant's setting in the administration.
+            if (!in_array($paymentMethod::getId(), $existing, true)) {
+                $payload['afterOrderEnabled'] = $paymentMethod->isAfterOrderEnabled();
+            }
+            $payloads[] = $payload;
         }
 
         if ([] !== $payloads) {

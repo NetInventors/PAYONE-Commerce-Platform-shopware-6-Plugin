@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
 
 use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
+use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentMethod\CardPaymentMethod;
+use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod\PayoneInvoicePaymentMethod;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWrittenContainerEvent;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\IdSearchResult;
+use Shopware\Core\Framework\Migration\MigrationCollection;
 use Shopware\Core\Framework\Plugin;
 use Shopware\Core\Framework\Plugin\Context\InstallContext;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -21,25 +27,9 @@ final class PaymentMethodInstallerTest extends TestCase
      */
     public function testAfterOrderPaymentIsEnabledForMethodsUsableOnExistingOrders(): void
     {
-        $payloads   = [];
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->method('upsert')->willReturnCallback(
-            function (array $data) use (&$payloads) {
-                $payloads = $data;
-
-                return $this->createStub(\Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWrittenContainerEvent::class);
-            },
-        );
-        $container = $this->createStub(ContainerInterface::class);
-        $container->method('get')->willReturn($repository);
-        $installer = new PaymentMethodInstaller($container, dirname(__DIR__, 2) . '/src', 'en-GB');
-
-        $installer->upsertPaymentMethods(
-            new InstallContext($this->createStub(Plugin::class), Context::createDefaultContext(), '6.7.0.0', '7.0.0', $this->createStub(\Shopware\Core\Framework\Migration\MigrationCollection::class)),
-        );
-
-        $afterOrder = array_column($payloads, 'afterOrderEnabled', 'technicalName');
+        $afterOrder = array_column($this->upsertedPayloads([]), 'afterOrderEnabled', 'technicalName');
         ksort($afterOrder);
+
         self::assertSame(
             [
                 'pcp_apple_pay'            => true,
@@ -54,5 +44,60 @@ final class PaymentMethodInstallerTest extends TestCase
             ],
             $afterOrder,
         );
+    }
+
+    /**
+     * The flag is a merchant setting in the administration. Updates and reinstalls must not overwrite it.
+     */
+    public function testExistingPaymentMethodsKeepTheirAfterOrderSetting(): void
+    {
+        $payloads = array_column(
+            $this->upsertedPayloads([CardPaymentMethod::UUID, PayoneInvoicePaymentMethod::UUID]),
+            null,
+            'technicalName',
+        );
+
+        self::assertArrayNotHasKey('afterOrderEnabled', $payloads['pcp_card']);
+        self::assertArrayNotHasKey('afterOrderEnabled', $payloads['pcp_invoice']);
+        self::assertTrue($payloads['pcp_paypal_v2']['afterOrderEnabled']);
+    }
+
+    /**
+     * @param list<string> $existingIds
+     * @return list<array<string, mixed>>
+     */
+    private function upsertedPayloads(array $existingIds): array
+    {
+        $payloads   = [];
+        $repository = $this->createMock(EntityRepository::class);
+        $repository->method('searchIds')->willReturnCallback(
+            static fn (Criteria $criteria, Context $context): IdSearchResult => new IdSearchResult(
+                count($existingIds),
+                array_map(static fn (string $id): array => ['primaryKey' => $id, 'data' => []], $existingIds),
+                $criteria,
+                $context,
+            ),
+        );
+        $repository->method('upsert')->willReturnCallback(
+            function (array $data) use (&$payloads): EntityWrittenContainerEvent {
+                $payloads = $data;
+
+                return $this->createStub(EntityWrittenContainerEvent::class);
+            },
+        );
+        $container = $this->createStub(ContainerInterface::class);
+        $container->method('get')->willReturn($repository);
+
+        (new PaymentMethodInstaller($container, dirname(__DIR__, 2) . '/src', 'en-GB'))->upsertPaymentMethods(
+            new InstallContext(
+                $this->createStub(Plugin::class),
+                Context::createDefaultContext(),
+                '6.7.0.0',
+                '7.0.0',
+                $this->createStub(MigrationCollection::class),
+            ),
+        );
+
+        return $payloads;
     }
 }
