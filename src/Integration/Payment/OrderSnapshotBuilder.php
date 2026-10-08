@@ -84,33 +84,21 @@ final readonly class OrderSnapshotBuilder
             firstName: $billing->getFirstName(),
             surname: $billing->getLastName(),
             companyName: $billing->getCompany(),
-            locale: str_replace(
-                '-',
-                '_',
-                $order->getLanguage()?->getLocale()?->getCode() ?? 'en-GB',
-            ),
+            // PAYONE expects the two-letter ISO 639-1 language code, not a full locale.
+            locale: strtolower(substr($order->getLanguage()?->getLocale()?->getCode() ?? 'en-GB', 0, 2)),
             dateOfBirth: isset($input['dateOfBirth']) ? str_replace(
                 '-',
                 '',
                 $input['dateOfBirth'],
             ) : null,
         );
-        $items   = [];
-        $sum     = 0;
-        $parents = [];
+        $items = [];
+        $sum   = 0;
 
         foreach ($order->getLineItems() ?? [] as $item) {
-            $parentId = $item->getParentId();
-
-            if (null !== $parentId) {
-                $parents[$parentId] = true;
-            }
-        }
-
-        foreach ($order->getLineItems() ?? [] as $item) {
-            // Container prices are calculated from their children. Export leaves to avoid charging both.
-            if (isset($parents[$item->getId()]) || ($item->getChildren()?->count() ?? 0) > 0 || !$item->getPrice()
-                || $item->getQuantity() <= 0) {
+            // The order total is the sum of the root line items. Nested items are either already part of their
+            // parent's price (containers) or priced at zero (e.g. Pickware product sets), so export roots only.
+            if (null !== $item->getParentId() || !$item->getPrice() || $item->getQuantity() <= 0) {
                 continue;
             }
             $price = $item->getPrice() ?? throw new \RuntimeException('Missing line item price.');

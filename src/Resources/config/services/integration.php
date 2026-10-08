@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use NetInventors\PayoneCommercePlatform\Controller\OrderPaymentController;
+use NetInventors\PayoneCommercePlatform\Controller\PaymentReturnController;
 use NetInventors\PayoneCommercePlatform\Controller\StorefrontPaymentController;
 use NetInventors\PayoneCommercePlatform\Controller\WebhookController;
 use NetInventors\PayoneCommercePlatform\Integration\Aftersales;
@@ -81,6 +82,7 @@ return static function (ContainerConfigurator $container): void {
 
     foreach ([
         OrderPaymentController::class,
+        PaymentReturnController::class,
         StorefrontPaymentController::class,
         WebhookController::class,
     ] as $controller) {

@@ -83,7 +83,7 @@ final class Migration1785159649InitialRelease extends MigrationStep
                 `sales_channel_id` BINARY(16) NULL,
                 `scope_id` BINARY(16) GENERATED ALWAYS AS (
                     COALESCE(`sales_channel_id`, UNHEX('00000000000000000000000000000000'))
-                ) STORED,
+                ) VIRTUAL,
                 `technical_name` VARCHAR(255) NOT NULL,
                 `active` TINYINT(1) NOT NULL DEFAULT 1,
                 `authorization_method` VARCHAR(32) NOT NULL DEFAULT 'inherit',
@@ -157,6 +157,8 @@ final class Migration1785159649InitialRelease extends MigrationStep
                 `payment_flow` VARCHAR(16) NOT NULL DEFAULT 'order',
                 `snapshot` JSON NULL,
                 `redirect_url` TEXT NULL,
+                `return_url` TEXT NULL,
+                `return_token` CHAR(32) NULL,
                 `last_webhook_at` DATETIME(3) NULL,
                 `next_sync_at` DATETIME(3) NULL,
                 `sync_attempts` INT NOT NULL DEFAULT 0,
@@ -168,6 +170,7 @@ final class Migration1785159649InitialRelease extends MigrationStep
                 UNIQUE KEY `uniq.pcp.reference` (`merchant_reference`),
                 UNIQUE KEY `uniq.pcp.order.payment` (`active_order_id`),
                 UNIQUE KEY `uniq.pcp.checkout` (`merchant_id`, `environment`, `checkout_id`),
+                UNIQUE KEY `uniq.pcp.return_token` (`return_token`),
                 KEY `idx.pcp.transaction.version` (`order_transaction_id`, `order_transaction_version_id`),
                 KEY `idx.pcp.case` (`merchant_id`, `environment`, `commerce_case_id`),
                 KEY `idx.pcp.payment` (`merchant_id`, `environment`, `payment_id`),

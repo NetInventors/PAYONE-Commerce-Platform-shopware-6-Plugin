@@ -41,8 +41,12 @@ final class DatabaseHandler extends AbstractProcessingHandler
     {
         try {
             $this->persist($record);
-        } catch (\Throwable) {
-            // A failure to log must never break the code path that triggered the log call.
+        } catch (\Throwable $error) {
+            try {
+                $this->persistEmergency($record, $error);
+            } catch (\Throwable) {
+                // A failure to log must never break the code path that triggered the log call.
+            }
         }
     }
 
@@ -134,11 +138,8 @@ final class DatabaseHandler extends AbstractProcessingHandler
         try {
             $this->connection->insert('payone_commerce_platform_log', $envelope);
         } catch (\Throwable) {
-            // The first attempt can fail for reasons unrelated to context/extra, e.g. an FK
-            // violation on payment_method_id/order_id logged before the referenced row is
-            // committed. The retry therefore strips every nullable/constrained column instead
-            // of repeating the same values, keeping only the columns with no FK or JSON check.
-            // A failure here propagates to write()'s catch-all — there is no third attempt.
+            // FK targets can temporarily be unavailable while the surrounding transaction is
+            // still being committed. Keep the useful JSON context, but retry without relations.
             $this->connection->insert(
                 'payone_commerce_platform_log',
                 [
@@ -148,8 +149,8 @@ final class DatabaseHandler extends AbstractProcessingHandler
                     'level'             => $envelope['level'],
                     'channel'           => $envelope['channel'],
                     'environment'       => $envelope['environment'],
-                    'context'           => '{}',
-                    'extra'             => '{}',
+                    'context'           => $envelope['context'],
+                    'extra'             => $envelope['extra'],
                     'payment_method_id' => null,
                     'order_id'          => null,
                     'order_version_id'  => null,
@@ -158,6 +159,91 @@ final class DatabaseHandler extends AbstractProcessingHandler
                     'created_at'        => $envelope['created_at'],
                 ],
             );
+        }
+    }
+
+    private function persistEmergency(LogRecord $record, \Throwable $error): void
+    {
+        $context = [
+            'logging_error_class'   => $error::class,
+            'logging_error_message' => $this->safeString($error->getMessage()),
+        ];
+
+        foreach ([
+            'type',
+            'operation',
+            'correlation_id',
+            'exception_class',
+            'exception_message',
+            'code',
+            'status_code',
+            'http_method',
+            'uri',
+            'order_id',
+            'payment_method_id',
+            'sales_channel_id',
+            'environment',
+        ] as $key) {
+            if (!array_key_exists($key, $record->context)) {
+                continue;
+            }
+
+            try {
+                $context[$key] = $this->sanitizer->sanitize($record->context[$key]);
+            } catch (\Throwable) {
+                // Ignore the individual value; the emergency record itself is more important.
+            }
+        }
+
+        try {
+            $encodedContext = $this->json->encode($context);
+        } catch (\Throwable) {
+            $encodedContext = '{}';
+        }
+
+        $type = isset($record->context['type']) && is_string($record->context['type'])
+            && in_array(
+                $record->context['type'],
+                [
+                    'api_request',
+                    'webhook',
+                    'status_sync',
+                    'aftersales',
+                    'configuration',
+                ],
+                true,
+            ) ? $record->context['type'] : 'general';
+        $environment = isset($record->context['environment']) && is_string($record->context['environment'])
+            ? $record->context['environment']
+            : null;
+
+        $this->connection->insert(
+            'payone_commerce_platform_log',
+            [
+                'id'                => Uuid::randomBytes(),
+                'message'           => $this->safeString($record->message),
+                'type'              => $type,
+                'level'             => $record->level->value,
+                'channel'           => $record->channel,
+                'environment'       => $environment,
+                'context'           => $encodedContext,
+                'extra'             => '{}',
+                'payment_method_id' => null,
+                'order_id'          => null,
+                'order_version_id'  => null,
+                'process_id'        => $this->processId,
+                'updated_at'        => null,
+                'created_at'        => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
+            ],
+        );
+    }
+
+    private function safeString(string $value): string
+    {
+        try {
+            return mb_substr($this->sanitizer->sanitizeString($value), 0, 255);
+        } catch (\Throwable) {
+            return 'PAYONE log persistence failed.';
         }
     }
 }

@@ -417,7 +417,7 @@
     "pcpAdmin": {
         "title": "PAYONE Zahlung",
         "loadFailed": "Die Zahlungsdaten konnten nicht geladen werden.",
-        "noPayments": "Keine PCP-Zahlung zu dieser Bestellung vorhanden.",
+        "noPayments": "Keine PAYONE-Zahlung zu dieser Bestellung vorhanden.",
         "case": "Commerce Case",
         "checkout": "Checkout",
         "profile": "Zahlungsprofil öffnen",
@@ -453,6 +453,53 @@
         "paylaPartnerId": "PAYLA Partner-ID",
         "paylaMerchantId": "PAYLA Händler-ID",
         "bnplTermsUrl": "URL der BNPL-Zahlungsbedingungen (HTTPS)",
-        "bnplPrivacyUrl": "URL der BNPL-Datenschutzhinweise (HTTPS)"
+        "bnplPrivacyUrl": "URL der BNPL-Datenschutzhinweise (HTTPS)",
+        "general": "Allgemein",
+        "paymentMethod": "Zahlungsart",
+        "amount": "Betrag",
+        "environment": "Umgebung",
+        "status": "Status",
+        "paymentFlow": "Zahlungsablauf",
+        "profileLabel": "Zahlungsprofil",
+        "paymentMethods": {
+            "paypal": "PAYONE PayPal",
+            "googlePay": "PAYONE Google Pay",
+            "applePay": "PAYONE Apple Pay",
+            "debit": "PAYONE Lastschrift",
+            "securedDirectDebit": "PAYONE Gesicherte Lastschrift",
+            "securedInvoice": "PAYONE Gesicherter Rechnungskauf",
+            "invoice": "Rechnung",
+            "card": "PAYONE Kreditkarte",
+            "wero": "PAYONE Wero"
+        },
+        "environments": {
+            "live": "Live",
+            "test": "Test"
+        },
+        "flows": {
+            "order": "Order Management",
+            "execution": "Payment Execution"
+        },
+        "logs": {
+            "apiTitle": "API-Log",
+            "statusTitle": "Transaktionsstatus-Log",
+            "message": "Nachricht",
+            "type": "Typ",
+            "date": "Datum",
+            "open": "Log-Eintrag öffnen",
+            "apiEmpty": "Keine API-Logs gefunden",
+            "apiEmptySubline": "Für diese Bestellung wurden noch keine PAYONE API-Aufrufe protokolliert.",
+            "statusEmpty": "Keine Transaktionsstatus-Logs gefunden",
+            "statusEmptySubline": "Für diese Bestellung wurden noch keine Webhook- oder Statusabgleich-Logs protokolliert."
+        },
+        "operations": {
+            "title": "Aftersales-Aktionen",
+            "operation": "Aktion",
+            "source": "Ausführung",
+            "sources": {
+                "manual": "Manuell",
+                "automatic": "Automatisch"
+            }
+        }
     }
 }

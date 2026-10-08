@@ -90,6 +90,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\RouterInterface;
 
 /** Uses an isolated MariaDB/MySQL schema. No PAYONE requests or real credentials. */
 final class PaymentFlowTest extends TestCase
@@ -308,7 +313,23 @@ final class PaymentFlowTest extends TestCase
             new ApiAudit($logger, new SensitiveDataSanitizer()),
             $this->states,
             $this->guard,
+            $this->router(),
         );
+    }
+
+    private function router(): RouterInterface
+    {
+        $routes = new RouteCollection();
+        $routes->add('frontend.pcp.return', new Route('/pcp/return/{token}'));
+        $router = $this->createStub(RouterInterface::class);
+        $router->method('generate')->willReturnCallback(
+            fn (string $name, array $parameters = [], int $type = UrlGenerator::ABSOLUTE_PATH): string => (new UrlGenerator(
+                $routes,
+                (new RequestContext())->fromRequest($this->request),
+            ))->generate($name, $parameters, $type),
+        );
+
+        return $router;
     }
 
     protected function tearDown(): void
@@ -911,11 +932,11 @@ final class PaymentFlowTest extends TestCase
         );
     }
 
-    private function pay(): ?string
+    private function pay(string $returnUrl = 'https://shop.example/return'): ?string
     {
         return $this->payments->pay(
             self::TX,
-            'https://shop.example/return',
+            $returnUrl,
             [
                 'csrf' => $this->guard->token(
                     $this->request,

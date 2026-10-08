@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
 
+use NetInventors\PayoneCommercePlatform\Controller\PaymentReturnController;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
@@ -18,6 +19,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\Currency\CurrencyEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 trait PaymentCreationFlowTests
 {
@@ -52,6 +54,30 @@ trait PaymentCreationFlowTests
         self::assertSame('https://payments.example/continue', $this->pay());
         self::assertSame('checkout-test', $this->store->get(self::TX)['checkout_id']);
         self::assertSame('in_progress', $this->coreState());
+    }
+    public function testPayoneReceivesShortReturnUrlThatRedirectsToTheShopwareReturnUrl(): void
+    {
+        // Shopware's finalize URL carries a signed JWT; PAYONE accepts at most 200 characters.
+        $shopwareReturnUrl = 'https://shop.example/payment/finalize-transaction?_sw_payment_token=' . str_repeat('x', 800);
+        $sentReturnUrl     = null;
+        $this->cases->expects(self::once())->method('create')->willReturnCallback(
+            function ($request) use (&$sentReturnUrl): CommerceCaseResultDto {
+                $sentReturnUrl = $request->checkout->paymentMethod->returnUrl;
+
+                return $this->caseResult();
+            },
+        );
+        $this->checkouts->method('get')->willReturn($this->checkout());
+        $this->pay($shopwareReturnUrl);
+
+        self::assertIsString($sentReturnUrl);
+        self::assertLessThanOrEqual(200, strlen($sentReturnUrl));
+        self::assertMatchesRegularExpression('#^https://shop\.example/pcp/return/[a-f0-9]{32}$#', $sentReturnUrl);
+        $controller = new PaymentReturnController($this->store);
+        $response   = $controller->return(substr($sentReturnUrl, -32));
+        self::assertSame($shopwareReturnUrl, $response->getTargetUrl());
+        $this->expectException(NotFoundHttpException::class);
+        $controller->return(str_repeat('0', 32));
     }
     public function testTimeoutIsRecoveredByReferenceWithoutRepeatingPost(): void
     {

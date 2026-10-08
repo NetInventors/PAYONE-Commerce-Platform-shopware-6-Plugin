@@ -9,11 +9,14 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultD
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
 use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
 use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
 use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
 use Shopware\Core\Framework\Context;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
@@ -31,6 +34,7 @@ final readonly class PaymentOrchestrator
         private ApiAudit $audit,
         private TransactionStateSynchronizer $states,
         private StorefrontGuard $guard,
+        private RouterInterface $router,
     ) {
     }
 
@@ -100,7 +104,11 @@ final readonly class PaymentOrchestrator
                     $extra,
                     $input,
                     $request,
-                    $returnUrl,
+                    $this->router->generate(
+                        'frontend.pcp.return',
+                        ['token' => $this->store->issueReturnToken($record['order_transaction_id'], $returnUrl)],
+                        UrlGeneratorInterface::ABSOLUTE_URL,
+                    ),
                     substr(
                         $transaction->getId(),
                         0,
@@ -139,7 +147,7 @@ final readonly class PaymentOrchestrator
                     $result = $this->audit->call(
                         'commerce_case.create',
                         $create,
-                        $gateway->commerceCase()->create(...),
+                        static fn (CreateCommerceCaseRequest $request) => $gateway->commerceCase()->create($request),
                         $this->logContext($record),
                     );
                     $checkout = $result->checkouts[0] ?? null;

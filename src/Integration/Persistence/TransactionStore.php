@@ -224,6 +224,32 @@ final readonly class TransactionStore
     }
 
     /**
+     * Stores Shopware's return URL behind a random token, because PAYONE limits return URLs to 200 characters
+     * and Shopware's finalize URL carries a signed JWT.
+     */
+    public function issueReturnToken(string $id, string $returnUrl): string
+    {
+        $token = bin2hex(random_bytes(16));
+        $this->connection->update(
+            'payone_commerce_platform_transaction',
+            ['return_url' => $returnUrl, 'return_token' => $token, 'updated_at' => self::now()],
+            ['order_transaction_id' => Uuid::fromHexToBytes($id)],
+        );
+
+        return $token;
+    }
+
+    public function returnUrl(string $token): string|null
+    {
+        $url = $this->connection->fetchOne(
+            'SELECT return_url FROM payone_commerce_platform_transaction WHERE return_token = :token',
+            ['token' => $token],
+        );
+
+        return is_string($url) ? $url : null;
+    }
+
+    /**
      * @template TResult
      * @param callable(TransactionRecord): TResult $callback
      * @return TResult

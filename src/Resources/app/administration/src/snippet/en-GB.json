@@ -417,7 +417,7 @@
     "pcpAdmin": {
         "title": "PAYONE payment",
         "loadFailed": "Could not load payment data.",
-        "noPayments": "No PCP payment exists for this order.",
+        "noPayments": "No PAYONE payment exists for this order.",
         "case": "Commerce Case",
         "checkout": "Checkout",
         "profile": "Open payment profile",
@@ -453,6 +453,53 @@
         "paylaPartnerId": "PAYLA partner ID",
         "paylaMerchantId": "PAYLA merchant ID",
         "bnplTermsUrl": "BNPL terms URL (HTTPS)",
-        "bnplPrivacyUrl": "BNPL privacy URL (HTTPS)"
+        "bnplPrivacyUrl": "BNPL privacy URL (HTTPS)",
+        "general": "General",
+        "paymentMethod": "Payment method",
+        "amount": "Amount",
+        "environment": "Environment",
+        "status": "Status",
+        "paymentFlow": "Payment flow",
+        "profileLabel": "Payment profile",
+        "paymentMethods": {
+            "paypal": "PAYONE PayPal",
+            "googlePay": "PAYONE Google Pay",
+            "applePay": "PAYONE Apple Pay",
+            "debit": "PAYONE Direct Debit",
+            "securedDirectDebit": "PAYONE Secured Direct Debit",
+            "securedInvoice": "PAYONE Secured Invoice",
+            "invoice": "Invoice",
+            "card": "PAYONE Credit Card",
+            "wero": "PAYONE Wero"
+        },
+        "environments": {
+            "live": "Live",
+            "test": "Test"
+        },
+        "flows": {
+            "order": "Order Management",
+            "execution": "Payment Execution"
+        },
+        "logs": {
+            "apiTitle": "API log",
+            "statusTitle": "Transaction status log",
+            "message": "Message",
+            "type": "Type",
+            "date": "Date",
+            "open": "Open log entry",
+            "apiEmpty": "No API logs found",
+            "apiEmptySubline": "No PAYONE API calls have been logged for this order yet.",
+            "statusEmpty": "No transaction status logs found",
+            "statusEmptySubline": "No webhook or status reconciliation logs have been recorded for this order yet."
+        },
+        "operations": {
+            "title": "Aftersales operations",
+            "operation": "Operation",
+            "source": "Execution",
+            "sources": {
+                "manual": "Manual",
+                "automatic": "Automatic"
+            }
+        }
     }
 }

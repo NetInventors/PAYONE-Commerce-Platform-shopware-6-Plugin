@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Integration\Logging;
 
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiErrorDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
 use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
 use Psr\Log\LoggerInterface;
 
@@ -41,9 +44,9 @@ final readonly class ApiAudit
             $this->logger->info(
                 'PAYONE API request completed.',
                 $context + [
-                    'duration_ms' => (float) (hrtime(true) - $started) / 1000000.0,
-                    'request'     => $this->sanitizer->sanitize($request),
-                    'response'    => $this->sanitizer->sanitize($result),
+                    'duration_ms' => $this->duration($started),
+                    'request'     => $this->sanitize($request),
+                    'response'    => $this->sanitize($result),
                 ],
             );
 
@@ -52,14 +55,68 @@ final readonly class ApiAudit
             $this->logger->error(
                 'PAYONE API request failed.',
                 $context + [
-                    'duration_ms'     => (float) (hrtime(true) - $started) / 1000000.0,
-                    'request'         => $this->sanitizer->sanitize($request),
-                    'exception_class' => $error::class,
-                    'code'            => $error->getCode(),
-                ],
+                    'duration_ms' => $this->duration($started),
+                    'request'     => $this->sanitize($request),
+                ] + $this->exceptionContext($error),
             );
 
             throw $error;
+        }
+    }
+
+    private function duration(int $started): float
+    {
+        return (float) (hrtime(true) - $started) / 1000000.0;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function exceptionContext(\Throwable $error): array
+    {
+        $context = [
+            'exception_class'   => $error::class,
+            'exception_message' => $this->sanitize($error->getMessage()),
+            'code'              => $error->getCode(),
+        ];
+
+        if ($error instanceof PayoneApiException) {
+            $context += [
+                'status_code' => $error->getStatusCode(),
+                'http_method' => $error->getHttpMethod(),
+                'uri'         => $this->sanitize($error->getUri()),
+                'api_errors'  => array_map(
+                    fn (ApiErrorDto $apiError): array => [
+                        'error_code'       => $apiError->errorCode,
+                        'category'         => $apiError->category,
+                        'http_status_code' => $apiError->httpStatusCode,
+                        'id'               => $apiError->id,
+                        'message'          => $this->sanitize($apiError->message),
+                        'property_name'    => $apiError->propertyName,
+                    ],
+                    $error->getErrors(),
+                ),
+            ];
+        } elseif ($error instanceof PayoneCommunicationException) {
+            $context += [
+                'status_code' => $error->getStatusCode(),
+                'http_method' => $error->getHttpMethod(),
+                'uri'         => $this->sanitize($error->getUri()),
+            ];
+        }
+
+        return $context;
+    }
+
+    /** @return array<array-key, mixed>|scalar|null */
+    private function sanitize(mixed $value): array|string|int|float|bool|null
+    {
+        try {
+            return $this->sanitizer->sanitize($value);
+        } catch (\Throwable $error) {
+            return [
+                'logging_error' => $error::class,
+            ];
         }
     }
 }

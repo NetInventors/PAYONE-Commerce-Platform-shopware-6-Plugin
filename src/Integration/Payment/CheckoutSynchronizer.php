@@ -53,7 +53,7 @@ final readonly class CheckoutSynchronizer
         $checkout = $this->audit->call(
             'checkout.get',
             $query,
-            $gateway->checkout()->get(...),
+            static fn (GetCheckoutRequest $request) => $gateway->checkout()->get($request),
             $this->gateways->logContext($record),
         );
         $this->save($record, $checkout, $context);
@@ -117,7 +117,7 @@ final readonly class CheckoutSynchronizer
         $result = $this->audit->call(
             'commerce_case.recover',
             $search,
-            $gateway->commerceCase()->search(...),
+            static fn (GetCommerceCasesRequest $request) => $gateway->commerceCase()->search($request),
             $this->gateways->logContext($record),
         );
 

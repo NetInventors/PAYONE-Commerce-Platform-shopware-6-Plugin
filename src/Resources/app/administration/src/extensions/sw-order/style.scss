@@ -1,0 +1,36 @@
+.pcp-order-tab {
+    &__transaction-card {
+        line-height: 18px;
+
+        dt,
+        dd {
+            padding: 0;
+            border-bottom: 0;
+        }
+
+        dt {
+            font-weight: 600;
+
+            &:not(:first-child) {
+                padding-top: 12px;
+            }
+        }
+    }
+
+    &__actions {
+        align-content: start;
+    }
+
+    &__action-button {
+        width: 100%;
+    }
+
+    &__notice {
+        margin-top: 24px;
+    }
+
+    &__log-message {
+        white-space: normal;
+        word-break: break-word;
+    }
+}

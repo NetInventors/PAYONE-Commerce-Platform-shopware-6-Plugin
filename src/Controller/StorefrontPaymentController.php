@@ -81,7 +81,7 @@ final class StorefrontPaymentController extends AbstractController
             $token = $this->audit->call(
                 'authentication.token',
                 $input,
-                $gateway->authentication()->createToken(...),
+                static fn (GetAuthenticationTokensRequest $request) => $gateway->authentication()->createToken($request),
                 [
                     'sales_channel_id'  => $context->getSalesChannelId(),
                     'payment_method_id' => $context->getPaymentMethod()->getId(),

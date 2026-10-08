@@ -115,7 +115,7 @@ final readonly class AftersalesService
                 $checkout = $this->audit->call(
                     'checkout.get',
                     $query,
-                    $gateway->checkout()->get(...),
+                    static fn (GetCheckoutRequest $request) => $gateway->checkout()->get($request),
                     $this->payments->logContext($record),
                 );
                 $checkout = \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutBinding::bind($checkout, $record['snapshot']);
@@ -183,7 +183,7 @@ final readonly class AftersalesService
                 $checkout = $this->audit->call(
                     'checkout.get',
                     $query,
-                    $gateway->checkout()->get(...),
+                    static fn (GetCheckoutRequest $request) => $gateway->checkout()->get($request),
                     $this->payments->logContext($record),
                 );
                 $this->payments->saveCheckout(

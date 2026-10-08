@@ -15,6 +15,7 @@ trait LoggingFlowTests
             $this->db,
             $this->config,
             \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+            new \NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer(),
         );
         $handler->handle(
             new \Monolog\LogRecord(
