@@ -16,7 +16,7 @@
         "paymentFailed": "Your payment has not been confirmed. Please check its status in your account."
     },
     "error": {
-        "CHECKOUT__VALIDATE_PREPARED_PAYMENT_ERROR": "Your payment details could not be verified. Please check your entries and try again.",
+        "CHECKOUT__VALIDATE_PREPARED_PAYMENT_ERROR": "Your payment details could not be validated. Please check your entries and try again.",
         "CHECKOUT__ASYNC_PAYMENT_PROCESS_INTERRUPTED": "Your payment could not be completed. Please choose a different payment method or try again."
     }
 }
