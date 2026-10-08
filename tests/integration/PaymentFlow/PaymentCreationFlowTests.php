@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
+namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
 use NetInventors\PayoneCommercePlatform\Controller\PaymentReturnController;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;

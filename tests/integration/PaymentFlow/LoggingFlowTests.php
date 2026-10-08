@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
+namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
 use Shopware\Core\Framework\Uuid\Uuid;
 

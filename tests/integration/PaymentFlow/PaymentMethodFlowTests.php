@@ -2,16 +2,83 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
+namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
+use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use Shopware\Core\Checkout\Cart\Cart;
+use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
+use Shopware\Core\Checkout\Payment\PaymentException;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 trait PaymentMethodFlowTests
 {
+    public function testValidationFailureLogsAndChainsTheOriginalException(): void
+    {
+        $context = $this->createMock(SalesChannelContext::class);
+        $method  = new PaymentMethodEntity();
+        $method->setId(self::METHOD);
+        $context->method('getPaymentMethod')->willReturn($method);
+        $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
+        $context->method('getContext')->willReturn(Context::createDefaultContext());
+        $log     = new TestHandler();
+        $handler = new PayPalV2PaymentHandler(
+            $this->payments,
+            $this->settings,
+            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            $this->guard,
+            $this->requests,
+            new Logger('pcp', [$log]),
+        );
+
+        try {
+            $handler->validate(new Cart('test-cart'), new RequestDataBag(['pcpPayment' => ['csrf' => 'forged']]), $context);
+            self::fail('Validation must fail for a forged CSRF token.');
+        } catch (PaymentException $exception) {
+            self::assertInstanceOf(AccessDeniedHttpException::class, $exception->getPrevious());
+        }
+        self::assertTrue($log->hasErrorThatContains('PAYONE payment validation failed.'));
+        $context = $log->getRecords()[0]->context;
+        self::assertSame(AccessDeniedHttpException::class, $context['exception_class']);
+        self::assertSame('Invalid payment request.', $context['exception_message']);
+        self::assertSame(self::METHOD, $context['payment_method_id']);
+    }
+
+    public function testPaymentFailureLogsAndChainsTheOriginalException(): void
+    {
+        $log     = new TestHandler();
+        $handler = new PayPalV2PaymentHandler(
+            $this->payments,
+            $this->settings,
+            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            $this->guard,
+            $this->requests,
+            new Logger('pcp', [$log]),
+        );
+
+        try {
+            // No CSRF token in the payload: the orchestrator rejects the request before contacting PAYONE.
+            $handler->pay(
+                $this->request,
+                new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
+                Context::createDefaultContext(),
+                null,
+            );
+            self::fail('Payment must fail without a CSRF token.');
+        } catch (PaymentException $exception) {
+            self::assertInstanceOf(AccessDeniedHttpException::class, $exception->getPrevious());
+        }
+        self::assertTrue($log->hasErrorThatContains('PAYONE payment failed.'));
+        $context = $log->getRecords()[0]->context;
+        self::assertSame('Invalid payment request.', $context['exception_message']);
+        self::assertSame(self::TX, $context['order_transaction_id']);
+    }
+
     public function testValidateDoesNotReturnPersistablePaymentCredentials(): void
     {
         $context = $this->createMock(SalesChannelContext::class);
@@ -27,6 +94,7 @@ trait PaymentMethodFlowTests
             \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
+            new \Psr\Log\NullLogger(),
         );
         self::assertNull(
             $handler->validate(

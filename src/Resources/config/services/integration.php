@@ -92,6 +92,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SyncPaymentsTaskHandler::class)->arg('$scheduledTasks', service('scheduled_task.repository'))->arg('$logger', service('monolog.logger.payone_commerce_platform'));
 
     foreach (PcpPaymentMethodRegistryFactory::create(dirname(__DIR__, 3)) as $method) {
-        $services->set($method->getPaymentHandlerClassName())->tag('shopware.payment.method');
+        $services->set($method->getPaymentHandlerClassName())
+            ->arg('$logger', service('monolog.logger.payone_commerce_platform'))
+            ->tag('shopware.payment.method');
     }
 };

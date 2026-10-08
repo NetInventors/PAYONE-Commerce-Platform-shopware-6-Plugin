@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
 
 use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\PaymentHandlerType;
@@ -26,6 +27,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         private readonly PaymentMethodBuilder $methods,
         private readonly StorefrontGuard $guard,
         private readonly RequestStack $requests,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -73,7 +75,12 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             // Payment credentials must remain in this request only.
             return null;
         } catch (\Throwable $error) {
-            throw PaymentException::validatePreparedPaymentInterrupted('Please check the payment details and try again.');
+            $this->logFailure('PAYONE payment validation failed.', $error, [
+                'payment_method_id' => $context->getPaymentMethod()->getId(),
+                'sales_channel_id'  => $context->getSalesChannelId(),
+            ]);
+
+            throw PaymentException::validatePreparedPaymentInterrupted('Please check the payment details and try again.', $error);
         }
     }
 
@@ -101,13 +108,22 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
 
             return null;
         } catch (\Throwable $error) {
-            if ($this->payments->isPendingOrSettled($transaction->getOrderTransactionId())) {
+            $pending = $this->payments->isPendingOrSettled($transaction->getOrderTransactionId());
+            $this->logFailure(
+                $pending ? 'PAYONE payment failed, transaction remains pending.' : 'PAYONE payment failed.',
+                $error,
+                ['order_transaction_id' => $transaction->getOrderTransactionId()],
+                $pending,
+            );
+
+            if ($pending) {
                 return null;
             }
 
             throw PaymentException::asyncProcessInterrupted(
                 $transaction->getOrderTransactionId(),
                 'The payment could not be completed. Please check its status before trying again.',
+                $error,
             );
         }
     }
@@ -133,14 +149,45 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
                 throw new \RuntimeException('Payment rejected.');
             }
         } catch (\Throwable $error) {
-            if ($this->payments->isPendingOrSettled($transaction->getOrderTransactionId())) {
+            $pending = $this->payments->isPendingOrSettled($transaction->getOrderTransactionId());
+            $this->logFailure(
+                $pending ? 'PAYONE payment finalization failed, transaction remains pending.' : 'PAYONE payment finalization failed.',
+                $error,
+                ['order_transaction_id' => $transaction->getOrderTransactionId()],
+                $pending,
+            );
+
+            if ($pending) {
                 return;
             }
 
             throw PaymentException::asyncProcessInterrupted(
                 $transaction->getOrderTransactionId(),
                 'The payment has not been confirmed. Please check its status.',
+                $error,
             );
         }
+    }
+
+    /**
+     * The customer only sees a generic message, so the cause has to be logged here.
+     * A pending transaction is still resolved by webhook or sync and only warrants a warning.
+     *
+     * @param array<string, string> $context
+     */
+    private function logFailure(string $message, \Throwable $error, array $context, bool $pending = false): void
+    {
+        $context += [
+            'exception_class'   => $error::class,
+            'exception_message' => $error->getMessage(),
+            'code'              => $error->getCode(),
+        ];
+
+        if ($pending) {
+            $this->logger->warning($message, $context);
+
+            return;
+        }
+        $this->logger->error($message, $context);
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
+namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
 use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
@@ -21,6 +21,7 @@ trait FinalizationFlowTests
             \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
+            new \Psr\Log\NullLogger(),
         );
         $handler->finalize(
             $this->request,
@@ -46,6 +47,7 @@ trait FinalizationFlowTests
             \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
+            new \Psr\Log\NullLogger(),
         );
         $handler->finalize(
             $this->request,
