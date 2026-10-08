@@ -6,6 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
 
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputException;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputValidator;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
@@ -37,7 +38,7 @@ final readonly class CardPaymentMethodHandler extends AbstractPaymentMethodHandl
             : array_keys(self::PRODUCTS);
 
         if (!isset(self::PRODUCTS[$scheme]) || !in_array($scheme, $allowed, true)) {
-            throw new \InvalidArgumentException('Unsupported card scheme.');
+            throw new PaymentInputException('Unsupported card scheme.');
         }
     }
 

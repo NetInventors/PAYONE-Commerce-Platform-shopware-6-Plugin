@@ -18,6 +18,58 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 trait PaymentMethodFlowTests
 {
+    public function testInvalidCustomerInputIsLoggedAsWarning(): void
+    {
+        // A mistyped IBAN is normal customer behaviour, not a plugin error.
+        $this->profile->setTechnicalName('pcp_debit');
+        $this->profile->setExtraConfig(['creditorId' => 'DE98ZZZ09999999999']);
+
+        $log = $this->failedDebitValidation(['iban' => 'DE70120300000111111113', 'accountHolder' => 'Test Customer', 'mandateAccepted' => '1']);
+
+        self::assertTrue($log->hasWarningThatContains('PAYONE payment validation failed.'));
+        self::assertFalse($log->hasErrorRecords());
+    }
+
+    public function testMissingConfigurationDuringValidationIsLoggedAsError(): void
+    {
+        // The merchant has to act: no creditor ID configured for SEPA direct debit.
+        $this->profile->setTechnicalName('pcp_debit');
+        $this->profile->setExtraConfig(['creditorId' => '']);
+
+        $log = $this->failedDebitValidation(['iban' => 'DE85123456782599100003', 'accountHolder' => 'Test Customer', 'mandateAccepted' => '1']);
+
+        self::assertTrue($log->hasErrorThatContains('PAYONE payment validation failed.'));
+    }
+
+    /** @param array<string, string> $input */
+    private function failedDebitValidation(array $input): TestHandler
+    {
+        $context = $this->createMock(SalesChannelContext::class);
+        $method  = new PaymentMethodEntity();
+        $method->setId(self::METHOD);
+        $context->method('getPaymentMethod')->willReturn($method);
+        $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
+        $context->method('getContext')->willReturn(Context::createDefaultContext());
+        $log     = new TestHandler();
+        $handler = new PayPalV2PaymentHandler(
+            $this->payments,
+            $this->settings,
+            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            $this->guard,
+            $this->requests,
+            new Logger('pcp', [$log]),
+        );
+        $input['csrf'] = $this->guard->token($this->request, self::CHANNEL, self::METHOD);
+
+        try {
+            $handler->validate(new Cart('test-cart'), new RequestDataBag(['pcpPayment' => $input]), $context);
+            self::fail('Validation must fail.');
+        } catch (PaymentException) {
+        }
+
+        return $log;
+    }
+
     public function testValidationFailureLogsAndChainsTheOriginalException(): void
     {
         $context = $this->createMock(SalesChannelContext::class);

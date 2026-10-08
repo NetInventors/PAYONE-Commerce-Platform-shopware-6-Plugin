@@ -32,7 +32,7 @@ final class PaymentInput
             }
 
             if (!is_string($data[$key]) || strlen($data[$key]) > 32768) {
-                throw new \InvalidArgumentException('Invalid payment input.');
+                throw new PaymentInputException('Invalid payment input.');
             }
             $result[$key] = $data[$key];
         }

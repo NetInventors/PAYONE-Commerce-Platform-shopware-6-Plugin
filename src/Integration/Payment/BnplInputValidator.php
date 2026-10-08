@@ -26,11 +26,11 @@ final readonly class BnplInputValidator
             || $dateOfBirth->format('Y-m-d') !== ($input['dateOfBirth'] ?? '')
             || $dateOfBirth > new \DateTimeImmutable('-18 years')
             || $dateOfBirth < new \DateTimeImmutable('-120 years')) {
-            throw new \InvalidArgumentException('A valid date of birth is required.');
+            throw new PaymentInputException('A valid date of birth is required.');
         }
 
         if ('1' !== ($input['bnplConsent'] ?? '')) {
-            throw new \InvalidArgumentException('BNPL consent is required.');
+            throw new PaymentInputException('BNPL consent is required.');
         }
 
         if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/', (string) ($extra['paylaPartnerId'] ?? ''))
@@ -47,7 +47,7 @@ final readonly class BnplInputValidator
         $prefix = ArrayData::string($extra, 'paylaPartnerId') . '_' . ArrayData::string($extra, 'paylaMerchantId') . '_';
 
         if (!str_starts_with($deviceToken, $prefix) || strlen($deviceToken) <= strlen($prefix)) {
-            throw new \InvalidArgumentException('Invalid fingerprinting token.');
+            throw new PaymentInputException('Invalid fingerprinting token.');
         }
     }
 }

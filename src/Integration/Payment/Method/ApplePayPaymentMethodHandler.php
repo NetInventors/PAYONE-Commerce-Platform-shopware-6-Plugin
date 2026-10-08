@@ -8,6 +8,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\ApplePayTo
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\MobilePaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\AppleWalletToken;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputException;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputValidator;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
@@ -75,7 +76,7 @@ final readonly class ApplePayPaymentMethodHandler extends AbstractPaymentMethodH
         $token    = $this->json->deserialize($rawToken, AppleWalletToken::class, 12);
 
         if ('EC_v1' !== $token->version) {
-            throw new \InvalidArgumentException('Incomplete Apple Pay header.');
+            throw new PaymentInputException('Incomplete Apple Pay header.');
         }
 
         foreach ([
@@ -85,12 +86,12 @@ final readonly class ApplePayPaymentMethodHandler extends AbstractPaymentMethodH
             $token->header->publicKeyHash,
         ] as $encoded) {
             if ('' === $encoded || false === base64_decode($encoded, true)) {
-                throw new \InvalidArgumentException('Invalid Apple Pay token encoding.');
+                throw new PaymentInputException('Invalid Apple Pay token encoding.');
             }
         }
 
         if (!preg_match('/^[a-f0-9]{64}$/i', $token->header->transactionId)) {
-            throw new \InvalidArgumentException('Invalid Apple Pay transaction identifier.');
+            throw new PaymentInputException('Invalid Apple Pay transaction identifier.');
         }
 
         if (!in_array(
@@ -104,7 +105,7 @@ final readonly class ApplePayPaymentMethodHandler extends AbstractPaymentMethodH
         $network = $this->network($input);
 
         if (!in_array($network, self::NETWORKS, true)) {
-            throw new \InvalidArgumentException('Invalid Apple Pay network.');
+            throw new PaymentInputException('Invalid Apple Pay network.');
         }
 
         $supportedNetworks = isset($extra['supportedNetworks'])

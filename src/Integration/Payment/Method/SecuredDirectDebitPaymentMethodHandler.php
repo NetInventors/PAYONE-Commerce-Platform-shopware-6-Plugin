@@ -9,6 +9,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\FinancingP
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\BnplInputValidator;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputException;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputValidator;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
 
@@ -25,13 +26,13 @@ final readonly class SecuredDirectDebitPaymentMethodHandler extends AbstractPaym
     public function validate(array $input, array $extra): void
     {
         if (!$this->inputValidator->validIban($input['iban'] ?? '')) {
-            throw new \InvalidArgumentException('Invalid IBAN.');
+            throw new PaymentInputException('Invalid IBAN.');
         }
 
         $this->inputValidator->required($input, 'accountHolder', 50);
 
         if ('1' !== ($input['mandateAccepted'] ?? '')) {
-            throw new \InvalidArgumentException('Mandate consent is required.');
+            throw new PaymentInputException('Mandate consent is required.');
         }
 
         $this->bnplValidator->validate($input, $extra);

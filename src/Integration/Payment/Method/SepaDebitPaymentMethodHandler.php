@@ -7,6 +7,7 @@ namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\BankAccountDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\SepaDirectDebitPaymentMethodDto;
+use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputException;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputValidator;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
@@ -23,13 +24,13 @@ final readonly class SepaDebitPaymentMethodHandler extends AbstractPaymentMethod
     public function validate(array $input, array $extra): void
     {
         if (!$this->inputValidator->validIban($input['iban'] ?? '')) {
-            throw new \InvalidArgumentException('Invalid IBAN.');
+            throw new PaymentInputException('Invalid IBAN.');
         }
 
         $this->inputValidator->required($input, 'accountHolder', 50);
 
         if ('1' !== ($input['mandateAccepted'] ?? '')) {
-            throw new \InvalidArgumentException('Mandate consent is required.');
+            throw new PaymentInputException('Mandate consent is required.');
         }
 
         if (!preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{3}[A-Z0-9]{1,28}$/', (string) ($extra['creditorId'] ?? ''))) {

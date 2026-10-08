@@ -75,10 +75,11 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             // Payment credentials must remain in this request only.
             return null;
         } catch (\Throwable $error) {
+            // Invalid customer input is expected behaviour; configuration and security problems remain errors.
             $this->logFailure('PAYONE payment validation failed.', $error, [
                 'payment_method_id' => $context->getPaymentMethod()->getId(),
                 'sales_channel_id'  => $context->getSalesChannelId(),
-            ]);
+            ], $error instanceof PaymentInputException);
 
             throw PaymentException::validatePreparedPaymentInterrupted('Please check the payment details and try again.', $error);
         }
@@ -198,11 +199,12 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
 
     /**
      * The customer only sees a generic message, so the cause has to be logged here.
-     * A pending transaction is still resolved by webhook or sync and only warrants a warning.
+     * Expected outcomes only warrant a warning: a pending transaction that webhook or sync will still resolve,
+     * or invalid customer input.
      *
      * @param array<string, string> $context
      */
-    private function logFailure(string $message, \Throwable $error, array $context, bool $pending = false): void
+    private function logFailure(string $message, \Throwable $error, array $context, bool $expected = false): void
     {
         $context += [
             'exception_class'   => $error::class,
@@ -210,7 +212,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             'code'              => $error->getCode(),
         ];
 
-        if ($pending) {
+        if ($expected) {
             $this->logger->warning($message, $context);
 
             return;

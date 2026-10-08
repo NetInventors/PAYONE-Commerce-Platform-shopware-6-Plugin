@@ -26,7 +26,7 @@ final readonly class PaymentInputValidator
         $value = $input[$key] ?? null;
 
         if (!is_string($value) || '' === trim($value) || strlen($value) > $maxLength) {
-            throw new \InvalidArgumentException('Invalid payment input: ' . $key);
+            throw new PaymentInputException('Invalid payment input: ' . $key);
         }
 
         return $value;
