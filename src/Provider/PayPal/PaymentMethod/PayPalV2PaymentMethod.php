@@ -34,6 +34,7 @@ final class PayPalV2PaymentMethod extends AbstractPcpPaymentMethod
                 'javaScriptSdkFlow'        => false,
             ],
             PayPalV2ExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

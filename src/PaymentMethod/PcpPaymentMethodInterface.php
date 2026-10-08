@@ -26,6 +26,11 @@ interface PcpPaymentMethodInterface
     public function getPosition(): int;
 
     /**
+     * Whether the method is offered on Shopware's order edit page, e.g. to retry after a failed payment.
+     */
+    public function isAfterOrderEnabled(): bool;
+
+    /**
      * Default `extraConfig` payload for this payment method's initial payment profile.
      * Null when the payment method has no method-specific settings.
      *

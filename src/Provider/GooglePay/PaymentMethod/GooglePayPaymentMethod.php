@@ -36,6 +36,7 @@ final class GooglePayPaymentMethod extends AbstractPcpPaymentMethod
                 'buttonType'   => 'pay',
             ],
             GooglePayExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

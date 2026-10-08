@@ -21,6 +21,7 @@ abstract class AbstractPcpPaymentMethod implements PcpPaymentMethodInterface
         private readonly int $position,
         private readonly array|null $defaultExtraConfig = null,
         private readonly string|null $extraConfigClass = null,
+        private readonly bool $afterOrderEnabled = false,
     ) {
     }
 
@@ -40,6 +41,12 @@ abstract class AbstractPcpPaymentMethod implements PcpPaymentMethodInterface
     final public function getPosition(): int
     {
         return $this->position;
+    }
+
+    #[\Override]
+    final public function isAfterOrderEnabled(): bool
+    {
+        return $this->afterOrderEnabled;
     }
 
     #[\Override]

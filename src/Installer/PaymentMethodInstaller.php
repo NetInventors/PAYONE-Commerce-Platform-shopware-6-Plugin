@@ -75,6 +75,7 @@ final readonly class PaymentMethodInstaller implements InstallerInterface
                 'name'              => $translations[$this->fallbackIsoCode]['name'],
                 'description'       => $translations[$this->fallbackIsoCode]['description'],
                 'position'          => $paymentMethod->getPosition(),
+                'afterOrderEnabled' => $paymentMethod->isAfterOrderEnabled(),
                 'translations'      => $translations,
             ];
         }

@@ -112,6 +112,7 @@ final class CardPaymentMethod extends AbstractPcpPaymentMethod
                 'ctpCardItemRadius'                       => '',
             ],
             CardExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

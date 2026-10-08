@@ -33,6 +33,7 @@ final class PayoneDebitPaymentMethod extends AbstractPcpPaymentMethod
                 'creditorId' => '',
             ],
             DebitExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

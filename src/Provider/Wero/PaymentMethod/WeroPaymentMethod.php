@@ -33,6 +33,7 @@ final class WeroPaymentMethod extends AbstractPcpPaymentMethod
                 'captureTrigger' => 'shipping',
             ],
             WeroExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 
