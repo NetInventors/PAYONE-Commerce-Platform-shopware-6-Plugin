@@ -220,6 +220,43 @@ trait PaymentCreationFlowTests
         );
         self::assertSame('pending', $this->store->get(self::TX)['state']);
     }
+    public function testEditPageRendersNoPaymentFieldsForAMethodItDoesNotOffer(): void
+    {
+        // Shopware only offers methods with "after order" enabled here, but keeps the method of the failed
+        // payment in the context. Its fields (e.g. the IBAN) must not appear for a method that cannot be chosen.
+        $context = $this->createMock(SalesChannelContext::class);
+        $method  = new PaymentMethodEntity();
+        $method->setId(self::METHOD);
+        $method->setTechnicalName('pcp_debit');
+        $context->method('getPaymentMethod')->willReturn($method);
+        $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
+        $context->method('getContext')->willReturn(Context::createDefaultContext());
+        $context->method('getLanguageInfo')->willReturn(new \Shopware\Core\System\SalesChannel\Context\LanguageInfo('English', 'en-GB'));
+        $router = $this->createMock(\Symfony\Component\Routing\RouterInterface::class);
+        $router->method('generate')->willReturn('/pcp/test');
+        $subscriber = new \NetInventors\PayoneCommercePlatform\Subscriber\CheckoutSubscriber(
+            new \NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions(
+                $this->settings,
+                $this->guard,
+                $router,
+                \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+            ),
+            new NullLogger(),
+        );
+        $offered = new PaymentMethodEntity();
+        $offered->setId(Uuid::randomHex());
+        $offered->setTechnicalName('payment_cashpayment');
+        $page = new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPage();
+        $page->setOrder($this->transaction->getOrder());
+        $page->setPaymentMethods(new \Shopware\Core\Checkout\Payment\PaymentMethodCollection([$offered]));
+
+        $subscriber->edit(
+            new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent($page, $context, $this->request),
+        );
+
+        self::assertNull($page->getExtension('pcp'));
+    }
+
     public function testChangingPaymentUsesTheOriginalOrderCurrencyAndBillingCountry(): void
     {
         $context = $this->createMock(SalesChannelContext::class);
@@ -256,6 +293,7 @@ trait PaymentCreationFlowTests
         $order->getBillingAddress()->getCountry()->setIso('AT');
         $page = new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPage();
         $page->setOrder($order);
+        $page->setPaymentMethods(new \Shopware\Core\Checkout\Payment\PaymentMethodCollection([$method]));
         $subscriber->edit(
             new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent(
                 $page,

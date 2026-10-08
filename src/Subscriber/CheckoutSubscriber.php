@@ -58,6 +58,12 @@ final readonly class CheckoutSubscriber implements EventSubscriberInterface
         float $amount,
         OrderEntity|null $order = null,
     ): void {
+        // The context keeps the previously selected method even when the page does not offer it, e.g. on the
+        // order edit page after a failed payment (only "after order" methods are listed there).
+        if (!$event->getPage()->getPaymentMethods()->has($event->getSalesChannelContext()->getPaymentMethod()->getId())) {
+            return;
+        }
+
         try {
             $options = $this->options->build(
                 $event->getRequest(),
