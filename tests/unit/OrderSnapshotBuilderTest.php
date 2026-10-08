@@ -38,6 +38,7 @@ final class OrderSnapshotBuilderTest extends TestCase
         $request = $this->builder()->build(
             $this->transaction(446.35, [$set, $component, $promotion]),
             'merchant',
+            'sw-transaction',
             null,
             [],
         );
@@ -56,6 +57,7 @@ final class OrderSnapshotBuilderTest extends TestCase
         $request = $this->builder()->build(
             $this->transaction(9.98, [$this->lineItem('product', 'Product', 9.98)]),
             'merchant',
+            'sw-transaction',
             null,
             [],
         );
@@ -75,7 +77,7 @@ final class OrderSnapshotBuilderTest extends TestCase
         $language->setLocale($locale);
         $transaction->getOrder()?->setLanguage($language);
 
-        $request = $this->builder()->build($transaction, 'merchant', null, []);
+        $request = $this->builder()->build($transaction, 'merchant', 'sw-transaction', null, []);
 
         self::assertSame('de', $request->customer->locale);
     }

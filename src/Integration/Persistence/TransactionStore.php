@@ -224,6 +224,46 @@ final readonly class TransactionStore
     }
 
     /**
+     * Prepares a failed transaction for a new PAYONE attempt. Shopware reopens the same order transaction when
+     * the customer retries with the same payment method, but every attempt needs its own commerce case, whose
+     * merchant reference must be unique: sw-<transaction id>, then sw-<transaction id>-2, … Without the "sw-"
+     * prefix it doubles as SEPA mandate reference, which is limited to 35 characters.
+     *
+     * @return TransactionRecord
+     */
+    public function restart(string $id): array
+    {
+        $record = $this->require($id);
+        $base   = 'sw-' . $id;
+        $suffix = substr($record['merchant_reference'], strlen($base) + 1);
+        $next   = $base . '-' . (ctype_digit($suffix) ? (int) $suffix + 1 : 2);
+
+        if (strlen($next) > 38) {
+            throw new \RuntimeException('Too many PAYONE attempts for this transaction.');
+        }
+        $this->connection->update(
+            'payone_commerce_platform_transaction',
+            [
+                'merchant_reference'   => $next,
+                'state'                => 'new',
+                'commerce_case_id'     => null,
+                'checkout_id'          => null,
+                'payment_execution_id' => null,
+                'payment_id'           => null,
+                'snapshot'             => null,
+                'redirect_url'         => null,
+                'last_webhook_at'      => null,
+                'next_sync_at'         => null,
+                'sync_attempts'        => 0,
+                'updated_at'           => self::now(),
+            ],
+            ['order_transaction_id' => Uuid::fromHexToBytes($id)],
+        );
+
+        return $this->require($id);
+    }
+
+    /**
      * Stores Shopware's return URL behind a random token, because PAYONE limits return URLs to 200 characters
      * and Shopware's finalize URL carries a signed JWT.
      *

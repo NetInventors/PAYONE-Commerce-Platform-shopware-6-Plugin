@@ -88,6 +88,11 @@ final readonly class PaymentOrchestrator
             function (array $record) use ($transaction, $profile, $input, $request, $returnUrl, $context): ?string {
                 $gateway = $this->gateways->forTransaction($record, $context);
 
+                // pay() for a failed attempt means Shopware reopened the transaction for a retry.
+                if (in_array($record['state'], ['failed', 'rejected', 'cancelled'], true)) {
+                    $record = $this->store->restart($record['order_transaction_id']);
+                }
+
                 if ('new' !== $record['state']) {
                     $this->checkouts->refresh($record, $gateway, $context);
 
@@ -113,15 +118,13 @@ final readonly class PaymentOrchestrator
                         )],
                         UrlGeneratorInterface::ABSOLUTE_URL,
                     ),
-                    substr(
-                        $transaction->getId(),
-                        0,
-                        35,
-                    ),
+                    // Mandate reference: <transaction id>[-<attempt>], unique per attempt like the merchant reference.
+                    substr($record['merchant_reference'], 3),
                 );
                 $create = $this->orders->build(
                     $transaction,
                     $record['merchant_id'],
+                    $record['merchant_reference'],
                     $method,
                     $input,
                 );

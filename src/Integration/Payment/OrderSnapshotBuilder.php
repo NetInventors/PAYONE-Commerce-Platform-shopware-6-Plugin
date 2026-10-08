@@ -56,6 +56,7 @@ final readonly class OrderSnapshotBuilder
     public function build(
         OrderTransactionEntity $transaction,
         string $merchant,
+        string $reference,
         PaymentMethodDto|null $method,
         array $input,
     ): CreateCommerceCaseRequest {
@@ -66,7 +67,6 @@ final readonly class OrderSnapshotBuilder
             throw new \InvalidArgumentException('Only complete, positive order payments are supported.');
         }
         $currency        = $order->getCurrency()?->getIsoCode() ?? throw new \RuntimeException('Missing currency.');
-        $reference       = 'sw-' . $transaction->getId();
         $billing         = $order->getBillingAddress() ?? throw new \RuntimeException('Missing billing address.');
         $orderCustomer   = $order->getOrderCustomer() ?? throw new \RuntimeException('Missing customer.');
         $delivery        = $order->getDeliveries()?->first();

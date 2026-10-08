@@ -79,6 +79,35 @@ trait PaymentCreationFlowTests
         $this->expectException(NotFoundHttpException::class);
         $controller->return(str_repeat('0', 32));
     }
+    public function testRetryOnAFailedTransactionStartsANewPayoneAttempt(): void
+    {
+        // Shopware reopens the failed transaction when the customer retries with the same payment method,
+        // so the plugin sees the same order transaction again and must start a new commerce case.
+        $references = [];
+        $this->cases->expects(self::exactly(2))->method('create')->willReturnCallback(
+            function ($request) use (&$references): CommerceCaseResultDto {
+                $references[] = $request->merchantReference;
+
+                return 1 === count($references)
+                    ? new CommerceCaseResultDto('case-test', $request->merchantReference, null, [$this->checkout('REJECTED', redirect: false)], null)
+                    : new CommerceCaseResultDto('case-retry', $request->merchantReference, null, [$this->checkout()], null);
+            },
+        );
+        // PAYONE still reports the first attempt as rejected.
+        $this->checkouts->method('get')->willReturn($this->checkout('REJECTED', redirect: false));
+        $this->pay();
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+
+        self::assertSame('https://payments.example/continue', $this->pay());
+
+        self::assertSame(['sw-' . self::TX, 'sw-' . self::TX . '-2'], $references);
+        self::assertLessThanOrEqual(40, strlen($references[1]));
+        $record = $this->store->get(self::TX);
+        self::assertSame('sw-' . self::TX . '-2', $record['merchant_reference']);
+        self::assertSame('case-retry', $record['commerce_case_id']);
+        self::assertSame('pending', $record['state']);
+    }
+
     public function testTimeoutIsRecoveredByReferenceWithoutRepeatingPost(): void
     {
         $this->cases->expects(self::once())->method('create')->willThrowException($this->timeout());
