@@ -207,4 +207,28 @@ trait FinalizationFlowTests
         );
         self::assertNotNull($this->store->get(self::TX)['next_sync_at']);
     }
+
+    public function testAuthorizedPaymentsAreRecheckedHourlyUnlessAnOperationIsOpen(): void
+    {
+        // An authorization only changes through the plugin's own operations (which resync right away),
+        // webhooks or rare portal/expiry events, so polling it every minute only costs API calls.
+        $this->mapped();
+        $secondsToSync = function (): int {
+            $this->payments->saveCheckout(
+                $this->store->get(self::TX),
+                $this->checkout('PENDING_CAPTURE'),
+                Context::createDefaultContext(),
+            );
+
+            return (int) $this->db->fetchOne(
+                'SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(3), next_sync_at) FROM payone_commerce_platform_transaction WHERE order_transaction_id = ?',
+                [Uuid::fromHexToBytes(self::TX)],
+            );
+        };
+
+        self::assertGreaterThan(3500, $secondsToSync());
+        self::assertSame('authorized', $this->store->get(self::TX)['state']);
+        $this->operations->create(Uuid::randomHex(), self::TX, 'capture', str_repeat('0', 64), ['items' => [self::ITEM => 1]], [], 'accepted');
+        self::assertLessThanOrEqual(60, $secondsToSync());
+    }
 }

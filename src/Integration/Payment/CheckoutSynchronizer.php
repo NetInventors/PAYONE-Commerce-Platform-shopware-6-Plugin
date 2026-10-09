@@ -192,15 +192,22 @@ final readonly class CheckoutSynchronizer
         }
 
         $utc = new \DateTimeZone('UTC');
-        $pending = in_array($state, ['pending', 'authorized', 'unknown'], true)
+        $pending = in_array($state, ['pending', 'unknown'], true)
             || $this->operations->hasPending($record['order_transaction_id']);
+        // An authorization stays unresolved until it is captured or cancelled. Those go through the plugin's
+        // own operations (polled every minute above) or webhooks, so an hourly check is enough otherwise.
+        $interval = match (true) {
+            $pending                => '+1 minute',
+            'authorized' === $state => '+1 hour',
+            default                 => '+1 day',
+        };
 
-        if (!$pending
+        if ('+1 day' === $interval
             && new \DateTimeImmutable($record['created_at'], $utc) < new \DateTimeImmutable('-30 days', $utc)) {
             return null;
         }
 
-        return (new \DateTimeImmutable($pending ? '+1 minute' : '+1 day', $utc))->format('Y-m-d H:i:s.v');
+        return (new \DateTimeImmutable($interval, $utc))->format('Y-m-d H:i:s.v');
     }
 
     private function validRedirect(string $url): bool
