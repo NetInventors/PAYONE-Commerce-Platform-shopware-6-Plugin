@@ -15,11 +15,13 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentExecutionGat
 use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\AmountSummaryDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MerchantActionDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentEventDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
@@ -615,6 +617,7 @@ final class PaymentFlowTest extends TestCase
         int $amount = 1198,
         array $itemStatuses = [],
         bool $redirect = true,
+        string|null $eventType = null,
     ): CheckoutResultDto {
         return new CheckoutResultDto(
             'case-test',
@@ -651,7 +654,17 @@ final class PaymentFlowTest extends TestCase
                     [['status' => $itemStatus, 'quantity' => 1]],
                 ),
             ],
-            [],
+            null === $eventType ? [] : [
+                new PaymentExecutionResultDto(
+                    'execution-test',
+                    'payment-test',
+                    null,
+                    'ECOMMERCE',
+                    null,
+                    null,
+                    events: [new PaymentEventDto(null, null, $eventType, new MoneyDto($amount, 'EUR'), $status, null, null, null)],
+                ),
+            ],
             $actions,
             new PaymentResultDto(
                 'execution-test',

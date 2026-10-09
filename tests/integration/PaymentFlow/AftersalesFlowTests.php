@@ -4,15 +4,23 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
 
+use NetInventors\PayoneCommercePlatform\Controller\OrderPaymentController;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
+use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
+use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory;
 use Psr\Log\NullLogger;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\Uuid\Uuid;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\HttpFoundation\Request;
 
 trait AftersalesFlowTests
 {
@@ -106,6 +114,38 @@ trait AftersalesFlowTests
             0,
             (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_operation'),
         );
+    }
+
+    public function testAdminApiTellsRejectedFromIneligibleAndUnresolvedOperations(): void
+    {
+        // The admin needs to know whether PAYONE was called at all and whether the outcome is final,
+        // otherwise every failure reads "unresolved, reconcile first".
+        $this->mapped();
+        $this->checkouts->method('get')->willReturn($this->checkout('PENDING_CAPTURE'));
+        $this->orders->method('deliver')->willReturnOnConsecutiveCalls(
+            self::throwException(new PayoneApiException('Rejected', 400, '/deliver', 'POST')),
+            self::throwException($this->timeout()),
+        );
+        $controller = new OrderPaymentController(
+            $this->store,
+            $this->payments,
+            $this->aftersales(),
+            $this->operations,
+            $this->queue,
+            new PaymentProfileResolver($this->createMock(EntityRepository::class), $this->config, new PcpPaymentMethodRegistry()),
+            JsonSerializerFactory::create(),
+        );
+        $controller->setContainer(new Container());
+        $call = fn (string $action, array $items): int => $controller->action(
+            self::TX,
+            $action,
+            new Request(content: json_encode(['operationId' => Uuid::randomHex(), 'items' => $items, 'final' => false, 'reason' => ''])),
+            Context::createDefaultContext(),
+        )->getStatusCode();
+
+        self::assertSame(400, $call('refund', []));
+        self::assertSame(422, $call('capture', []));
+        self::assertSame(503, $call('capture', []));
     }
     public function testTimedOutCaptureIsBlockedUntilReadConfirmsItsEffect(): void
     {
@@ -256,6 +296,38 @@ trait AftersalesFlowTests
         );
         self::assertSame('refunded_partially', $this->coreState());
     }
+
+    public function testCapturedSaleIsRefundedByAmountBecauseItsItemsAreNeverDelivered(): void
+    {
+        // A SALE (e.g. SEPA direct debit) collects the money while PAYONE keeps the items ORDERED, so an
+        // Order Management return is rejected ("not in status DELIVERED"); only Payment Execution can refund it.
+        $this->mapped('pcp_debit');
+        $sale = $this->checkout('CAPTURED', 1198, eventType: 'SALE');
+        $this->checkouts->method('get')->willReturn($sale);
+
+        $this->payments->refresh(self::TX, Context::createDefaultContext());
+
+        self::assertSame('execution', $this->store->get(self::TX)['payment_flow']);
+        $this->orders->expects(self::never())->method('return');
+        $this->executions->expects(self::once())->method('refund')->willReturnCallback(
+            static function ($request): PaymentOperationResultDto {
+                self::assertSame(500, $request->amount->amount);
+
+                return new PaymentOperationResultDto('refund-test', new MoneyDto(500, 'EUR'), 'REFUNDED', null);
+            },
+        );
+        $this->aftersales()->execute(
+            self::TX,
+            'refund',
+            Uuid::randomHex(),
+            [],
+            false,
+            '',
+            Context::createDefaultContext(),
+            refundAmount: 500,
+        );
+    }
+
     public function testExecutionRefundUsesTheNetBalanceAfterALargePartialRefund(): void
     {
         $this->mapped();

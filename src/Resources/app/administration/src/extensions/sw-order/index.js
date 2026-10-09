@@ -210,7 +210,7 @@ Shopware.Component.register('pcp-order-tab', {
                 await this.PcpPaymentService.refresh(transaction.transactionId);
                 await this.load();
             } catch {
-                this.createNotificationError({ message: this.$t('pcpAdmin.operationUnresolved') });
+                this.createNotificationError({ message: this.$t('pcpAdmin.refreshFailed') });
             } finally {
                 this.loading = false;
             }
@@ -316,9 +316,19 @@ Shopware.Component.register('pcp-order-tab', {
                 this.selected = null;
                 await this.load();
                 this.createNotificationSuccess({ message: this.$t('pcpAdmin.operationAccepted') });
-            } catch {
-                // Keep the same operation ID on retry; ambiguous requests must never be charged twice.
-                this.createNotificationError({ message: this.$t('pcpAdmin.operationUnresolved') });
+            } catch (error) {
+                const status = error?.response?.status;
+
+                if (status === 400) {
+                    this.createNotificationError({ message: this.$t('pcpAdmin.operationInvalid') });
+                } else if (status === 422) {
+                    // The rejected operation is final; a retry is a new operation.
+                    this.operationId = crypto.randomUUID().replaceAll('-', '');
+                    this.createNotificationError({ message: this.$t('pcpAdmin.operationRejected') });
+                } else {
+                    // Keep the same operation ID on retry; ambiguous requests must never be charged twice.
+                    this.createNotificationError({ message: this.$t('pcpAdmin.operationUnresolved') });
+                }
                 await this.load();
             } finally {
                 this.loading = false;

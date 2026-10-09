@@ -439,6 +439,9 @@
         "execute": "Aktion ausführen",
         "operationAccepted": "PAYONE hat die Aktion angenommen. Der Status wird abgeglichen.",
         "operationUnresolved": "Der Status ist noch unklar. Bitte zuerst abgleichen. Eine unklare Aktion wird nicht automatisch wiederholt.",
+        "operationInvalid": "Die Aktion ist für die gewählten Positionen nicht möglich. Es wurde nichts an PAYONE gesendet.",
+        "operationRejected": "PAYONE hat die Aktion abgelehnt. Es wurde nichts geändert; bitte die Auswahl prüfen und erneut versuchen.",
+        "refreshFailed": "Der Zahlungsstatus konnte nicht von PAYONE abgerufen werden. Bitte später erneut versuchen.",
         "automatic": "Automatisch",
         "logType": "Log-Typ",
         "logTypes": {

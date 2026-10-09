@@ -142,6 +142,11 @@ final class OrderPaymentController extends AbstractController
         } catch (\InvalidArgumentException|NotEncodableValueException|NotNormalizableValueException) {
             return $this->json(['error' => 'Invalid or ineligible aftersales operation.'], 400);
         } catch (\Throwable $error) {
+            if (isset($operationId) && is_string($operationId)
+                && 'rejected' === ($this->operations->get($operationId)['state'] ?? null)) {
+                return $this->json(['error' => 'PAYONE rejected the operation.'], 422);
+            }
+
             return $this->json(
                 [
                     'error' => 'The operation is unresolved. Refresh its status before attempting another operation.',

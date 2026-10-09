@@ -80,10 +80,7 @@ final readonly class CheckoutSynchronizer
         }
 
         $redirect ??= 'pending' === $state ? $record['redirect_url'] : null;
-        $flow = !in_array('ORDER_MANAGEMENT', $checkout->allowedPaymentActions, true)
-            && in_array('PAYMENT_EXECUTION', $checkout->allowedPaymentActions, true)
-            ? 'execution'
-            : $record['payment_flow'];
+        $flow = $this->executionOnly($checkout) ? 'execution' : $record['payment_flow'];
 
         $this->transactions->update(
             $record['order_transaction_id'],
@@ -149,6 +146,32 @@ final readonly class CheckoutSynchronizer
             || isset($snapshot['checkoutId']) && $snapshot['checkoutId'] !== $record['checkout_id']) {
             throw new \RuntimeException('PAYONE checkout does not match the original transaction.');
         }
+    }
+
+    /**
+     * Payment Execution is the only aftersales path once PAYONE has disabled Order Management, and also for a
+     * captured SALE (e.g. SEPA direct debit): it collects the money while the items stay ORDERED, so Order
+     * Management can neither capture, cancel nor return them.
+     */
+    private function executionOnly(CheckoutResultDto $checkout): bool
+    {
+        if (!in_array('PAYMENT_EXECUTION', $checkout->allowedPaymentActions, true)) {
+            return false;
+        }
+
+        if (!in_array('ORDER_MANAGEMENT', $checkout->allowedPaymentActions, true)) {
+            return true;
+        }
+
+        foreach ($checkout->paymentExecutions as $execution) {
+            foreach ($execution->events as $event) {
+                if ('SALE' === $event->type && 'CAPTURED' === $event->paymentStatus) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /** @param TransactionRecord $record */

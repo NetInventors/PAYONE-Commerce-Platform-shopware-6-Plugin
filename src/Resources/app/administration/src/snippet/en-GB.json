@@ -439,6 +439,9 @@
         "execute": "Execute operation",
         "operationAccepted": "PAYONE accepted the operation. Its status is being reconciled.",
         "operationUnresolved": "The outcome is unresolved. Reconcile first. An ambiguous operation is not retried automatically.",
+        "operationInvalid": "The operation is not possible for the selected items. Nothing was sent to PAYONE.",
+        "operationRejected": "PAYONE rejected the operation. Nothing was changed; check the selection and try again.",
+        "refreshFailed": "The payment status could not be retrieved from PAYONE. Please try again later.",
         "automatic": "Automatic",
         "logType": "Log type",
         "logTypes": {
