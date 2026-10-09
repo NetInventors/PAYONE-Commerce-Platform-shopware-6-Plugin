@@ -153,6 +153,8 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             );
 
             if ($pending) {
+                $this->payments->closeReturnWindow($transaction->getOrderTransactionId());
+
                 return;
             }
 
@@ -168,6 +170,9 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             $transaction->getOrderTransactionId(),
             'The payment has not been confirmed. Please check its status.',
         );
+        // Shopware leaves the transaction state alone from here on; a later rejection must come from sync.
+        // On the throwing paths above the window stays open, because Shopware fails the transaction itself.
+        $this->payments->closeReturnWindow($transaction->getOrderTransactionId());
     }
 
     /**

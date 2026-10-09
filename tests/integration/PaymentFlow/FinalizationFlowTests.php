@@ -88,6 +88,29 @@ trait FinalizationFlowTests
         self::assertNotSame('open', $this->coreState());
     }
 
+    public function testRejectionReportedAfterTheCustomerReturnedIsAppliedBySync(): void
+    {
+        // Wero: the customer cancels at the provider and returns before PAYONE reports the rejection.
+        // Once finalize() has run, Shopware no longer transitions the transaction, so sync has to.
+        $this->mapped();
+        $this->store->issueReturnToken(self::TX, 'https://shop.example/return', 1800);
+        $this->checkouts->method('get')->willReturnOnConsecutiveCalls(
+            $this->checkout(),
+            $this->checkout('REJECTED'),
+        );
+        $this->handler()->finalize(
+            $this->request,
+            new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
+            Context::createDefaultContext(),
+        );
+
+        $this->payments->refresh(self::TX, Context::createDefaultContext());
+
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+        // The profile maps a failed payment to the "cancel" transition.
+        self::assertSame('cancelled', $this->coreState());
+    }
+
     private function handler(LoggerInterface $logger = new NullLogger()): PayPalV2PaymentHandler
     {
         return new PayPalV2PaymentHandler(

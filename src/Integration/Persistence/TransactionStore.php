@@ -302,6 +302,21 @@ final readonly class TransactionStore
         );
     }
 
+    /**
+     * Ends the window opened by {@see self::issueReturnToken()} once Shopware has finalized the transaction
+     * without changing its state, so that sync applies a rejection PAYONE only reports afterwards.
+     */
+    public function closeReturnWindow(string $id): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE payone_commerce_platform_transaction SET return_pending_until = NULL, updated_at = :now WHERE order_transaction_id = :id',
+            [
+                'now' => self::now(),
+                'id'  => Uuid::fromHexToBytes($id),
+            ],
+        );
+    }
+
     public function returnUrl(string $token): string|null
     {
         $url = $this->connection->fetchOne(

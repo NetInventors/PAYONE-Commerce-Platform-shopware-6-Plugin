@@ -227,6 +227,11 @@ final readonly class PaymentOrchestrator
         );
     }
 
+    public function closeReturnWindow(string $id): void
+    {
+        $this->store->closeReturnWindow($id);
+    }
+
     public function isPendingOrSettled(string $id): bool
     {
         return in_array(
