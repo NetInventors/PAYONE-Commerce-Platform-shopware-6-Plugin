@@ -296,10 +296,19 @@ final readonly class TransactionStore
      */
     public function awaitsCustomerReturn(string $id): bool
     {
-        return false !== $this->connection->fetchOne(
-            'SELECT 1 FROM payone_commerce_platform_transaction WHERE order_transaction_id = :id AND return_pending_until > UTC_TIMESTAMP(3)',
+        return null !== $this->returnWindowEnd($id);
+    }
+
+    /** End of the still open customer return window (UTC), see {@see self::awaitsCustomerReturn()}. */
+    public function returnWindowEnd(string $id): string|null
+    {
+        /** @var mixed $end */
+        $end = $this->connection->fetchOne(
+            'SELECT return_pending_until FROM payone_commerce_platform_transaction WHERE order_transaction_id = :id AND return_pending_until > UTC_TIMESTAMP(3)',
             ['id' => Uuid::fromHexToBytes($id)],
         );
+
+        return is_string($end) ? $end : null;
     }
 
     /**

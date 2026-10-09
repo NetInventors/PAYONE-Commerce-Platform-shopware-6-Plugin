@@ -88,6 +88,23 @@ trait FinalizationFlowTests
         self::assertNotSame('open', $this->coreState());
     }
 
+    public function testRejectionDuringTheReturnWindowIsResyncedWhenTheWindowEnds(): void
+    {
+        // The customer may never come back (closed tab), so the skipped rejection must not wait for the daily sync.
+        $this->mapped();
+        $this->store->issueReturnToken(self::TX, 'https://shop.example/return', 1800);
+        $this->checkouts->method('get')->willReturn($this->checkout('REJECTED'));
+
+        $this->payments->refresh(self::TX, Context::createDefaultContext());
+
+        self::assertSame('open', $this->coreState());
+        $windowEnd = $this->db->fetchOne(
+            'SELECT return_pending_until FROM payone_commerce_platform_transaction WHERE order_transaction_id = ?',
+            [Uuid::fromHexToBytes(self::TX)],
+        );
+        self::assertSame($windowEnd, $this->store->get(self::TX)['next_sync_at']);
+    }
+
     public function testRejectionReportedAfterTheCustomerReturnedIsAppliedBySync(): void
     {
         // Wero: the customer cancels at the provider and returns before PAYONE reports the rejection.

@@ -181,6 +181,16 @@ final readonly class CheckoutSynchronizer
             return null;
         }
 
+        // The state sync leaves a failure to Shopware while the customer can still return. If the customer
+        // never does, the failure has to be applied as soon as the window ends, not by the daily sync.
+        $windowEnd = in_array($state, ['failed', 'cancelled'], true)
+            ? $this->transactions->returnWindowEnd($record['order_transaction_id'])
+            : null;
+
+        if (null !== $windowEnd) {
+            return $windowEnd;
+        }
+
         $utc = new \DateTimeZone('UTC');
         $pending = in_array($state, ['pending', 'authorized', 'unknown'], true)
             || $this->operations->hasPending($record['order_transaction_id']);
