@@ -30,7 +30,8 @@ final class WeroPaymentMethod extends AbstractPcpPaymentMethod
             ],
             900,
             [
-                'captureTrigger' => 'shipping',
+                'captureTrigger'   => 'shipping',
+                'allowedCountries' => WeroExtraConfig::DEFAULT_ALLOWED_COUNTRIES,
             ],
             WeroExtraConfig::class,
             afterOrderEnabled: true,

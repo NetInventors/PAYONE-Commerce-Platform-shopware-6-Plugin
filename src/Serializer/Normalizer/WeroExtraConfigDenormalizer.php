@@ -25,8 +25,15 @@ final class WeroExtraConfigDenormalizer implements DenormalizerInterface
             ));
         }
 
+        $countries = $data['allowedCountries'] ?? WeroExtraConfig::DEFAULT_ALLOWED_COUNTRIES;
+
+        if (!\is_array($countries)) {
+            throw new NotNormalizableValueException('Expected a list of country codes for "allowedCountries".');
+        }
+
         return new WeroExtraConfig(
             captureTrigger: (string) ($data['captureTrigger'] ?? 'shipping'),
+            allowedCountries: array_values(array_map(static fn (mixed $iso): string => strtoupper((string) $iso), $countries)),
         );
     }
 

@@ -78,6 +78,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(CheckoutSubscriber::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
     $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\PaymentStatusSubscriber::class);
     $services->set(AftersalesSubscriber::class);
+    $services->set(\NetInventors\PayoneCommercePlatform\Provider\Wero\WeroAvailability::class);
+    $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\WeroAvailabilitySubscriber::class);
     $services->set(WebhookProcessor::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
 
     foreach ([
