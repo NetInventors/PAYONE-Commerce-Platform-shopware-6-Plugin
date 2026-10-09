@@ -297,6 +297,40 @@ trait AftersalesFlowTests
         self::assertSame('refunded_partially', $this->coreState());
     }
 
+    public function testAmountRefundsTrackTheSelectedItemsBecausePayoneDoesNot(): void
+    {
+        // Payment Execution refunds leave the PCP item statuses untouched, so the plugin has to remember
+        // which quantities were refunded to keep offering only the remainder.
+        $this->mapped('pcp_debit');
+        $this->checkouts->method('get')->willReturnOnConsecutiveCalls(
+            $this->checkout('CAPTURED', 1198, eventType: 'SALE'),
+            $this->checkout('CAPTURED', 1198, eventType: 'SALE'),
+            $this->checkout('CAPTURED', 699, 499, eventType: 'SALE'),
+            $this->checkout('CAPTURED', 699, 499, eventType: 'SALE'),
+            $this->checkout('CAPTURED', 699, 499, eventType: 'SALE'),
+        );
+        $this->executions->method('refund')->willReturn(
+            new PaymentOperationResultDto('refund-test', new MoneyDto(499, 'EUR'), 'REFUNDED', null),
+        );
+        $this->payments->refresh(self::TX, Context::createDefaultContext());
+        $refund = fn (array $items, int $amount) => $this->aftersales()->execute(
+            self::TX,
+            'refund',
+            Uuid::randomHex(),
+            $items,
+            false,
+            '',
+            Context::createDefaultContext(),
+            refundAmount: $amount,
+        );
+
+        $refund([self::ITEM => 1], 499);
+
+        self::assertSame([self::ITEM => 1], $this->operations->refundedQuantities(self::TX));
+        $this->assertThrows(fn () => $refund([self::ITEM => 2], 699), \InvalidArgumentException::class);
+        $this->assertThrows(fn () => $refund(['unknown-item' => 1], 100), \InvalidArgumentException::class);
+    }
+
     public function testCapturedSaleIsRefundedByAmountBecauseItsItemsAreNeverDelivered(): void
     {
         // A SALE (e.g. SEPA direct debit) collects the money while PAYONE keeps the items ORDERED, so an

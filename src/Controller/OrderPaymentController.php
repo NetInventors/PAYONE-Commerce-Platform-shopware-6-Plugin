@@ -58,6 +58,7 @@ final class OrderPaymentController extends AbstractController
                 $context,
             )?->getId();
             $data['operations'] = $this->operations->forTransaction($record['order_transaction_id']);
+            $data['refundedQuantities'] = (object) $this->operations->refundedQuantities($record['order_transaction_id']);
             $data['automaticOperations'] = $this->queue->forTransaction($record['order_transaction_id']);
             $transactions[] = $data;
         }

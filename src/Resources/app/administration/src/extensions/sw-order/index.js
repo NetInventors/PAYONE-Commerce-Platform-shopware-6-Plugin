@@ -169,6 +169,15 @@ Shopware.Component.register('pcp-order-tab', {
                 },
             ];
         },
+
+        refundAmountValid() {
+            if (!this.selected || this.selected.flow !== 'execution' || this.action !== 'refund') {
+                return true;
+            }
+            const cents = this.refundCents();
+
+            return cents > 0 && cents <= this.refundableAmount(this.selected);
+        },
     },
 
     created() {
@@ -223,7 +232,8 @@ Shopware.Component.register('pcp-order-tab', {
             this.reason = '';
             this.final = false;
             this.executionFlowAccepted = false;
-            this.refundAmount = Math.max(0, transaction.snapshot.amounts?.collected || 0);
+            // Left empty on purpose: a prefilled full amount is refunded by a single click.
+            this.refundAmount = null;
             this.operationId = crypto.randomUUID().replaceAll('-', '');
         },
 
@@ -237,6 +247,47 @@ Shopware.Component.register('pcp-order-tab', {
 
         quantity(item, value) {
             this.items[item.id] = Number(value);
+        },
+
+        refundableItems(transaction) {
+            const refunded = transaction.refundedQuantities || {};
+
+            return (transaction.snapshot.items || [])
+                .filter((item) => item.type !== 'DISCOUNT')
+                .map((item) => ({ ...item, remaining: item.quantity - (refunded[item.id] || 0) }))
+                .filter((item) => item.remaining > 0);
+        },
+
+        refundableAmount(transaction) {
+            return Math.max(0, transaction.snapshot.amounts?.collected || 0);
+        },
+
+        refundQuantity(item, value) {
+            this.items[item.id] = Number(value);
+            this.refundAmount = this.suggestedRefund(this.selected) / 100;
+        },
+
+        /**
+         * Sum of the selected items, each reduced by its proportional share of the cart discounts,
+         * so that refunding every item refunds exactly what was paid.
+         */
+        suggestedRefund(transaction) {
+            const lines = transaction.snapshot.items || [];
+            const total = (discount) => lines
+                .filter((item) => (item.type === 'DISCOUNT') === discount)
+                .reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+            const gross = total(false);
+            const factor = gross > 0 ? (gross - total(true)) / gross : 1;
+            const selected = lines.reduce(
+                (sum, item) => sum + item.unitPrice * (this.items[item.id] || 0),
+                0,
+            );
+
+            return Math.min(Math.round(selected * factor), this.refundableAmount(transaction));
+        },
+
+        refundCents() {
+            return Math.round(Number(this.refundAmount || 0) * 100);
         },
 
         hasDiscount(transaction) {
@@ -304,7 +355,7 @@ Shopware.Component.register('pcp-order-tab', {
             };
 
             if (this.selected.flow === 'execution' && this.action === 'refund') {
-                payload.refundAmount = Number(this.refundAmount);
+                payload.refundAmount = this.refundCents();
             }
 
             try {

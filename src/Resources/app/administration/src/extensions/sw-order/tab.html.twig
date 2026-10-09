@@ -278,11 +278,29 @@
         </template>
 
         <template v-else-if="selected.flow === 'execution'">
+            <p>{{ $t('pcpAdmin.refundSelection') }}</p>
+
+            <div
+                v-for="item in refundableItems(selected)"
+                :key="item.id"
+            >
+                <mt-number-field
+                    :model-value="items[item.id] || 0"
+                    :label="item.label + ' (' + item.remaining + ')'"
+                    :min="0"
+                    :max="item.remaining"
+                    :step="1"
+                    @update:model-value="refundQuantity(item, $event)"
+                />
+            </div>
+
             <mt-number-field
                 v-model="refundAmount"
-                :label="$t('pcpAdmin.refundMinorUnits')"
-                :min="1"
-                :step="1"
+                number-type="float"
+                :digits="2"
+                :min="0"
+                :max="refundableAmount(selected) / 100"
+                :label="$t('pcpAdmin.refundAmount', { max: money(refundableAmount(selected), selected.currency) })"
             />
         </template>
 
@@ -332,7 +350,7 @@
             </mt-button>
             <mt-button
                 variant="primary"
-                :disabled="loading || (action === 'pause' && !executionFlowAccepted)"
+                :disabled="loading || (action === 'pause' && !executionFlowAccepted) || !refundAmountValid"
                 @click="execute"
             >
                 {{ $t('pcpAdmin.execute') }}

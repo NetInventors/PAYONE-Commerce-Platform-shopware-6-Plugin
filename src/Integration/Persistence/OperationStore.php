@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Integration\Persistence;
 
 use Doctrine\DBAL\Connection;
+use NetInventors\PayoneCommercePlatform\Integration\Aftersales\OperationPlan;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Framework\Uuid\Uuid;
 
@@ -118,6 +119,32 @@ final readonly class OperationStore
         );
 
         return $rows;
+    }
+
+    /**
+     * Refunded quantity per Shopware line item over all refunds that were not rejected. Amount-based Payment
+     * Execution refunds do not change the PCP item statuses, so this is the only record of them.
+     *
+     * @return array<string, int>
+     */
+    public function refundedQuantities(string $transactionId): array
+    {
+        /** @var list<string> $rows */
+        $rows = $this->connection->fetchFirstColumn(
+            "SELECT request FROM payone_commerce_platform_operation WHERE order_transaction_id = :id AND operation = 'refund' AND state <> 'rejected'",
+            ['id' => Uuid::fromHexToBytes($transactionId)],
+        );
+        $quantities = [];
+
+        foreach ($rows as $request) {
+            $plan = OperationPlan::fromArray($this->json->decodeArray($request, 32));
+
+            foreach ($plan['items'] ?? [] as $id => $quantity) {
+                $quantities[$id] = ($quantities[$id] ?? 0) + $quantity;
+            }
+        }
+
+        return $quantities;
     }
 
     /**

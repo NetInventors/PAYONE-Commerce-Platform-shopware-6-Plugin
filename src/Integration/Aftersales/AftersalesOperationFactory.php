@@ -34,6 +34,7 @@ final readonly class AftersalesOperationFactory
     /**
      * @param TransactionRecord $record
      * @param array<string, positive-int> $selection
+     * @param array<string, int> $refundedQuantities see {@see OperationStore::refundedQuantities()}
      */
     public function create(
         array $record,
@@ -45,6 +46,7 @@ final readonly class AftersalesOperationFactory
         string $reason,
         int|null $refundAmount,
         bool $acceptExecutionFlow,
+        array $refundedQuantities = [],
     ): PreparedAftersalesOperation {
         $caseId = $record['commerce_case_id'] ?? throw new \InvalidArgumentException('Missing PAYONE commerce case.');
         $checkoutId = $record['checkout_id'] ?? throw new \InvalidArgumentException('Missing PAYONE checkout.');
@@ -64,6 +66,7 @@ final readonly class AftersalesOperationFactory
                 $selection,
                 $reason,
                 $refundAmount,
+                $refundedQuantities,
             );
         }
 
@@ -124,8 +127,11 @@ final readonly class AftersalesOperationFactory
     }
 
     /**
+     * The amount is what PAYONE refunds; the optional item selection only records which quantities it covers.
+     *
      * @param TransactionRecord $record
      * @param array<string, positive-int> $selection
+     * @param array<string, int> $refundedQuantities
      */
     private function executionRefund(
         array $record,
@@ -137,10 +143,25 @@ final readonly class AftersalesOperationFactory
         array $selection,
         string $reason,
         int|null $refundAmount,
+        array $refundedQuantities,
     ): PreparedAftersalesOperation {
-        if ('refund' !== $action || [] !== $selection || null === $record['payment_execution_id']
+        if ('refund' !== $action || null === $record['payment_execution_id']
             || !in_array('PAYMENT_EXECUTION', $checkout->allowedPaymentActions, true)) {
             throw new \InvalidArgumentException('This checkout requires amount-based Payment Execution refunds.');
+        }
+
+        foreach ($selection as $id => $quantity) {
+            $item = null;
+
+            foreach ($record['snapshot']['items'] ?? [] as $candidate) {
+                if ($id === $candidate['id'] && 'DISCOUNT' !== $candidate['type']) {
+                    $item = $candidate;
+                }
+            }
+
+            if (null === $item || $quantity > $item['quantity'] - ($refundedQuantities[$id] ?? 0)) {
+                throw new \InvalidArgumentException('Selected quantity exceeds the refundable quantity.');
+            }
         }
 
         $remaining = $record['snapshot']['amounts']['collected'] ?? 0;
@@ -162,7 +183,7 @@ final readonly class AftersalesOperationFactory
         return new PreparedAftersalesOperation(
             $request,
             static fn (): PaymentOperationResultDto => $gateway->paymentExecution()->refund($request),
-            ['refundAmount' => $refundAmount],
+            [] === $selection ? ['refundAmount' => $refundAmount] : ['refundAmount' => $refundAmount, 'items' => $selection],
         );
     }
 

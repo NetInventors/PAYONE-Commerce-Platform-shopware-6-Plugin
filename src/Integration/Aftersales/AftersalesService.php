@@ -135,6 +135,7 @@ final readonly class AftersalesService
                     $reason,
                     $refundAmount,
                     $acceptExecutionFlow,
+                    $this->operations->refundedQuantities($record['order_transaction_id']),
                 );
                 $this->operations->create(
                     $operationId,
