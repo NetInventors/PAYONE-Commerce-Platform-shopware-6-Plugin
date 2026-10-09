@@ -164,7 +164,7 @@
         "wero-extra-config": {
             "cardTitle": "Wero",
             "labelCaptureTrigger": "Belastungszeitpunkt",
-            "helpCaptureTrigger": "Das Ereignis, zu dem die Zahlung belastet werden soll. Wird dem Kunden im Wero-Portal angezeigt.",
+            "helpCaptureTrigger": "Wird von PAYONE noch nicht unterstützt: Wero ist derzeit nur als Direktverkauf verfügbar, die Zahlung wird also sofort eingezogen. Sobald PAYONE die Vorautorisierung unterstützt, wird Kunden im Wero-Portal hiermit angezeigt, wann der Betrag eingezogen wird.",
             "capture-trigger": {
                 "shipping": "Beim Versand der Bestellung",
                 "delivery": "Bei Zustellung der Bestellung",

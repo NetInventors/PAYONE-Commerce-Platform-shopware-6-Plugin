@@ -9,6 +9,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\TransactionReferenceDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CreateOrderRequest;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
@@ -71,6 +72,17 @@ final class PayoneMapperTest extends TestCase
 
         $this->expectException(PayoneMappingException::class);
         $mapper->mapCreateOrderRequest($request);
+    }
+
+    public function testWeroIsAlwaysSentAsDirectSaleWithoutCaptureTrigger(): void
+    {
+        // PAYONE only supports Wero as direct sale and ignores a requested pre-authorisation (sandbox: SALE CAPTURED).
+        $input = (new PaymentMethodSdkMapper(new CommonSdkMapper()))
+            ->map(new WeroPaymentMethodDto(900, 'https://shop.example/return'))
+            ->getRedirectPaymentMethodSpecificInput();
+
+        self::assertFalse($input?->getRequiresApproval());
+        self::assertNull($input?->getPaymentProduct900SpecificInput());
     }
 
     private function createCheckoutMapper(): CheckoutSdkMapper

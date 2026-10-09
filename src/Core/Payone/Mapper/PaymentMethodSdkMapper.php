@@ -19,7 +19,6 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
 use PayoneCommercePlatform\Sdk\Models\AuthorizationMode as SdkAuthorizationMode;
 use PayoneCommercePlatform\Sdk\Models\BankAccountInformation;
-use PayoneCommercePlatform\Sdk\Models\CaptureTrigger as SdkCaptureTrigger;
 use PayoneCommercePlatform\Sdk\Models\CardPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\CompletePaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\CompletePaymentProduct840Action;
@@ -35,7 +34,6 @@ use PayoneCommercePlatform\Sdk\Models\ProcessingMandateInformation;
 use PayoneCommercePlatform\Sdk\Models\RedirectionData;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentProduct840SpecificInput;
-use PayoneCommercePlatform\Sdk\Models\RedirectPaymentProduct900SpecificInput;
 use PayoneCommercePlatform\Sdk\Models\SepaDirectDebitPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\SepaDirectDebitPaymentProduct771SpecificInput;
 
@@ -79,9 +77,8 @@ final readonly class PaymentMethodSdkMapper
             ),
             $paymentMethod instanceof WeroPaymentMethodDto            => new PaymentMethodSpecificInput(
                 redirectPaymentMethodSpecificInput: new RedirectPaymentMethodSpecificInput(
-                    requiresApproval: AuthorizationMode::PreAuthorization === $paymentMethod->authorizationMode,
+                    requiresApproval: false,
                     paymentProductId: $paymentMethod->paymentProductId(),
-                    paymentProduct900SpecificInput: new RedirectPaymentProduct900SpecificInput(SdkCaptureTrigger::from($paymentMethod->captureTrigger->value)),
                     redirectionData: new RedirectionData($paymentMethod->returnUrl),
                 ),
                 customerDevice: $this->commonMapper->mapCustomerDevice($paymentMethod->customerDevice),

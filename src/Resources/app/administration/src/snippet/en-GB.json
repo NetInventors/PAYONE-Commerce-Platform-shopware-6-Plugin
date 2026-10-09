@@ -164,7 +164,7 @@
         "wero-extra-config": {
             "cardTitle": "Wero",
             "labelCaptureTrigger": "Capture trigger",
-            "helpCaptureTrigger": "The event upon which the payment should be captured. Shown to customers in the Wero portal.",
+            "helpCaptureTrigger": "Not yet supported by PAYONE: Wero is currently only available as direct sale, so the payment is captured immediately. Will inform customers in the Wero portal when you capture once PAYONE supports pre-authorisation.",
             "capture-trigger": {
                 "shipping": "Upon shipping the order",
                 "delivery": "Upon delivering the order",

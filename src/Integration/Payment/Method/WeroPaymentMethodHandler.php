@@ -6,9 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
 
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\CaptureTrigger;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
 
 final readonly class WeroPaymentMethodHandler extends AbstractPaymentMethodHandler
 {
@@ -27,10 +25,7 @@ final readonly class WeroPaymentMethodHandler extends AbstractPaymentMethodHandl
     {
         return new WeroPaymentMethodDto(
             900,
-            $context->authorizationMode(),
             $context->returnUrl,
-            CaptureTrigger::tryFrom(ArrayData::nullableString($context->extra, 'captureTrigger') ?? 'shipping')
-                ?? CaptureTrigger::Shipping,
             $context->customerDevice(),
         );
     }

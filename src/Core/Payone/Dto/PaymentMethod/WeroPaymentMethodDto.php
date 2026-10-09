@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod;
 
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDeviceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\CaptureTrigger;
 
+/**
+ * PAYONE only supports Wero as direct sale; pre-authorisation and the capture trigger are not available yet.
+ */
 final readonly class WeroPaymentMethodDto implements PaymentMethodDto
 {
     public function __construct(
         private int $paymentProductId,
-        public AuthorizationMode $authorizationMode,
         public string $returnUrl,
-        public CaptureTrigger $captureTrigger,
         public CustomerDeviceDto|null $customerDevice = null,
     ) {
     }
