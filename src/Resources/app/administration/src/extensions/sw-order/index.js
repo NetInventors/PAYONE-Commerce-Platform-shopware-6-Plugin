@@ -182,7 +182,7 @@ Shopware.Component.register('pcp-order-tab', {
                     property: 'quantity',
                     label: this.$t('pcpAdmin.dialog.columns.quantity'),
                     rawData: true,
-                    width: '120px',
+                    width: '150px',
                 },
                 {
                     property: 'unitPrice',
@@ -449,8 +449,29 @@ Shopware.Component.register('pcp-order-tab', {
             return this.$t(`pcpAdmin.flows.${flow}`);
         },
 
-        stateLabel(state) {
-            return state ? state.toUpperCase() : '–';
+        stateVariant(state) {
+            const variants = {
+                paid: 'success',
+                authorized: 'info',
+                paid_partially: 'info',
+                refunded: 'neutral',
+                refunded_partially: 'neutral',
+                cancelled: 'neutral',
+                failed: 'danger',
+                rejected: 'danger',
+                chargeback: 'danger',
+            };
+
+            return variants[state] || 'warning';
+        },
+
+                stateLabel(state) {
+            if (!state) {
+                return '–';
+            }
+            const key = `pcpAdmin.states.${state}`;
+
+            return this.$te(key) ? this.$t(key) : state.toUpperCase();
         },
 
         logTypeLabel(type) {

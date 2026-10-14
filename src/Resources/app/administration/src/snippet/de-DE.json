@@ -498,6 +498,22 @@
         "amount": "Betrag",
         "environment": "Umgebung",
         "status": "Status",
+        "states": {
+            "new": "Neu",
+            "creating": "Wird angelegt",
+            "pending": "Ausstehend",
+            "in_progress": "In Bearbeitung",
+            "invoice": "Rechnung offen",
+            "authorized": "Autorisiert",
+            "paid": "Bezahlt",
+            "paid_partially": "Teilweise bezahlt",
+            "refunded": "Erstattet",
+            "refunded_partially": "Teilweise erstattet",
+            "cancelled": "Storniert",
+            "failed": "Fehlgeschlagen",
+            "rejected": "Abgelehnt",
+            "chargeback": "Rücklastschrift"
+        },
         "paymentFlow": "Zahlungsablauf",
         "profileLabel": "Zahlungsprofil",
         "paymentMethods": {

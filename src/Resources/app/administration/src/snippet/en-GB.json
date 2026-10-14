@@ -498,6 +498,22 @@
         "amount": "Amount",
         "environment": "Environment",
         "status": "Status",
+        "states": {
+            "new": "New",
+            "creating": "Being created",
+            "pending": "Pending",
+            "in_progress": "In progress",
+            "invoice": "Invoice open",
+            "authorized": "Authorized",
+            "paid": "Paid",
+            "paid_partially": "Partially paid",
+            "refunded": "Refunded",
+            "refunded_partially": "Partially refunded",
+            "cancelled": "Cancelled",
+            "failed": "Failed",
+            "rejected": "Rejected",
+            "chargeback": "Chargeback"
+        },
         "paymentFlow": "Payment flow",
         "profileLabel": "Payment profile",
         "paymentMethods": {

@@ -17,99 +17,119 @@
             ? paymentMethodLabel(transaction.method)
             : $t('pcpAdmin.general')"
     >
-        <sw-container columns="1fr 1fr" gap="32px">
-            <sw-description-list>
-                <dt>{{ $t('pcpAdmin.paymentMethod') }}</dt>
-                <dd>{{ paymentMethodLabel(transaction.method) }}</dd>
+        <table class="pcp-order-tab__details">
+            <tbody>
+                <tr>
+                    <th>{{ $t('pcpAdmin.paymentMethod') }}</th>
+                    <td>{{ paymentMethodLabel(transaction.method) }}</td>
+                    <th>{{ $t('pcpAdmin.amount') }}</th>
+                    <td class="pcp-order-tab__amount">{{ money(transaction.amount, transaction.currency) }}</td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.status') }}</th>
+                    <td>
+                        <sw-label
+                            :variant="stateVariant(transaction.state)"
+                            appearance="pill"
+                            size="medium"
+                        >
+                            {{ stateLabel(transaction.state) }}
+                        </sw-label>
+                    </td>
+                    <th>{{ $t('pcpAdmin.environment') }}</th>
+                    <td>
+                        <sw-label
+                            :variant="transaction.environment === 'live' ? 'success' : 'warning'"
+                            appearance="pill"
+                            size="medium"
+                        >
+                            {{ environmentLabel(transaction.environment) }}
+                        </sw-label>
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.paymentFlow') }}</th>
+                    <td>{{ flowLabel(transaction.flow) }}</td>
+                    <th>{{ $t('pcpAdmin.profileLabel') }}</th>
+                    <td>
+                        <router-link
+                            v-if="transaction.profileId"
+                            :to="{
+                                name: 'payone.payment_profile.detail.base',
+                                params: { id: transaction.profileId },
+                            }"
+                        >
+                            {{ $t('pcpAdmin.profile') }}
+                        </router-link>
+                        <template v-else>–</template>
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.case') }}</th>
+                    <td colspan="3">
+                        <code class="pcp-order-tab__id">{{ transaction.commerceCaseId || '–' }}</code>
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.checkout') }}</th>
+                    <td colspan="3">
+                        <code class="pcp-order-tab__id">{{ transaction.checkoutId || '–' }}</code>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
 
-                <dt>{{ $t('pcpAdmin.amount') }}</dt>
-                <dd>{{ money(transaction.amount, transaction.currency) }}</dd>
+        <div class="pcp-order-tab__actions">
+            <mt-button
+                variant="secondary"
+                :disabled="loading"
+                @click="refresh(transaction)"
+            >
+                {{ $t('pcpAdmin.refresh') }}
+            </mt-button>
 
-                <dt>{{ $t('pcpAdmin.environment') }}</dt>
-                <dd>{{ environmentLabel(transaction.environment) }}</dd>
-
-                <dt>{{ $t('pcpAdmin.status') }}</dt>
-                <dd>{{ stateLabel(transaction.state) }}</dd>
-
-                <dt>{{ $t('pcpAdmin.paymentFlow') }}</dt>
-                <dd>{{ flowLabel(transaction.flow) }}</dd>
-
-                <dt>{{ $t('pcpAdmin.case') }}</dt>
-                <dd>{{ transaction.commerceCaseId || '–' }}</dd>
-
-                <dt>{{ $t('pcpAdmin.checkout') }}</dt>
-                <dd>{{ transaction.checkoutId || '–' }}</dd>
-
-                <dt v-if="transaction.profileId">
-                    {{ $t('pcpAdmin.profileLabel') }}
-                </dt>
-                <dd v-if="transaction.profileId">
-                    <router-link
-                        :to="{
-                            name: 'payone.payment_profile.detail.base',
-                            params: { id: transaction.profileId },
-                        }"
-                    >
-                        {{ $t('pcpAdmin.profile') }}
-                    </router-link>
-                </dd>
-            </sw-description-list>
-
-            <sw-container
-                class="pcp-order-tab__actions"
-                gap="12px"
+            <template
+                v-if="transaction.method !== 'pcp_invoice'
+                    && transaction.checkoutId
+                    && acl.can('order.editor')"
             >
                 <mt-button
-                    class="pcp-order-tab__action-button"
-                    :disabled="loading"
-                    @click="refresh(transaction)"
+                    v-if="transaction.flow === 'order'"
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'capture')"
                 >
-                    {{ $t('pcpAdmin.refresh') }}
+                    {{ $t('pcpAdmin.capture') }}
                 </mt-button>
 
-                <template
-                    v-if="transaction.method !== 'pcp_invoice'
-                        && transaction.checkoutId
-                        && acl.can('order.editor')"
+                <mt-button
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'refund')"
                 >
-                    <mt-button
-                        v-if="transaction.flow === 'order'"
-                        class="pcp-order-tab__action-button"
-                        :disabled="loading || unresolved(transaction)"
-                        @click="open(transaction, 'capture')"
-                    >
-                        {{ $t('pcpAdmin.capture') }}
-                    </mt-button>
+                    {{ $t('pcpAdmin.refund') }}
+                </mt-button>
 
-                    <mt-button
-                        class="pcp-order-tab__action-button"
-                        :disabled="loading || unresolved(transaction)"
-                        @click="open(transaction, 'refund')"
-                    >
-                        {{ $t('pcpAdmin.refund') }}
-                    </mt-button>
+                <mt-button
+                    v-if="transaction.flow === 'order'"
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'cancel')"
+                >
+                    {{ $t('pcpAdmin.cancel') }}
+                </mt-button>
 
-                    <mt-button
-                        v-if="transaction.flow === 'order'"
-                        class="pcp-order-tab__action-button"
-                        :disabled="loading || unresolved(transaction)"
-                        @click="open(transaction, 'cancel')"
-                    >
-                        {{ $t('pcpAdmin.cancel') }}
-                    </mt-button>
-
-                    <mt-button
-                        v-if="['pcp_secured_invoice', 'pcp_secured_direct_debit'].includes(transaction.method)
-                            && transaction.state === 'paid'"
-                        class="pcp-order-tab__action-button"
-                        :disabled="loading || unresolved(transaction)"
-                        @click="open(transaction, 'pause')"
-                    >
-                        {{ $t('pcpAdmin.pause') }}
-                    </mt-button>
-                </template>
-            </sw-container>
-        </sw-container>
+                <mt-button
+                    v-if="['pcp_secured_invoice', 'pcp_secured_direct_debit'].includes(transaction.method)
+                        && transaction.state === 'paid'"
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'pause')"
+                >
+                    {{ $t('pcpAdmin.pause') }}
+                </mt-button>
+            </template>
+        </div>
 
         <mt-banner
             v-if="transaction.method === 'pcp_invoice'"
@@ -322,7 +342,6 @@
                 <template #column-quantity="{ item }">
                     <mt-number-field
                         v-model="item.quantity"
-                        size="small"
                         :min="0"
                         :max="item.max"
                         :step="1"
