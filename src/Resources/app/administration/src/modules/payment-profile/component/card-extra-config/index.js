@@ -30,18 +30,6 @@ const CTP_SCHEMES = [
 Component.register('payone-commerce-platform-card-extra-config', {
     template,
 
-    directives: {
-        // Chrome otherwise fills a saved admin login into the Click to Pay fields, which would switch it on.
-        // The meteor fields do not pass autocomplete on to their input.
-        noAutofill: {
-            mounted(el) {
-                el.querySelectorAll('input').forEach((input) => {
-                    input.setAttribute('autocomplete', 'password' === input.type ? 'new-password' : 'off');
-                });
-            },
-        },
-    },
-
     props: {
         extraConfig: {
             type: Object,
