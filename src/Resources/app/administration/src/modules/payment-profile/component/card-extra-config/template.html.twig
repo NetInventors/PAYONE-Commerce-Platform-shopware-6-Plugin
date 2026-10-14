@@ -448,140 +448,87 @@
     {% block payone_commerce_platform_card_extra_config_ctp_card %}
         <mt-card
             position-identifier="payone-commerce-platform-card-extra-config-ctp-card"
+            v-no-autofill
             :title="$t('payone-commerce-platform.card-extra-config.ctpCardTitle')"
         >
-            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
-                {% block payone_commerce_platform_card_extra_config_enable_ctp %}
-                    <mt-switch
-                        v-model="extraConfig.enableCTP"
-                        bordered
-                        :label="$t('payone-commerce-platform.card-extra-config.labelEnableCTP')"
-                    ></mt-switch>
-                {% endblock %}
+            {% block payone_commerce_platform_card_extra_config_ctp_info %}
+                <mt-banner variant="info">
+                    {{ $t('payone-commerce-platform.card-extra-config.ctpInfo') }}
+                </mt-banner>
+            {% endblock %}
 
-                {% block payone_commerce_platform_card_extra_config_enable_customer_onboarding %}
-                    <mt-switch
-                        v-if="extraConfig.enableCTP"
-                        v-model="extraConfig.enableCustomerOnboarding"
-                        bordered
-                        :label="$t('payone-commerce-platform.card-extra-config.labelEnableCustomerOnboarding')"
-                    ></mt-switch>
-                {% endblock %}
-            </sw-container>
+            {% block payone_commerce_platform_card_extra_config_enable_customer_onboarding %}
+                <mt-switch
+                    v-model="extraConfig.enableCustomerOnboarding"
+                    bordered
+                    :label="$t('payone-commerce-platform.card-extra-config.labelEnableCustomerOnboarding')"
+                ></mt-switch>
+            {% endblock %}
 
-            <template v-if="extraConfig.enableCTP">
-                {% block payone_commerce_platform_card_extra_config_merchant_presentation_name %}
-                    <mt-text-field
-                        v-model="extraConfig.merchantPresentationName"
-                        :label="$t('payone-commerce-platform.card-extra-config.labelMerchantPresentationName')"
-                        :helpText="$t('payone-commerce-platform.card-extra-config.helpMerchantPresentationName')"
-                        :error="extraConfigErrors.merchantPresentationName"
-                    ></mt-text-field>
-                {% endblock %}
+            {% block payone_commerce_platform_card_extra_config_merchant_presentation_name %}
+                <mt-text-field
+                    v-model="extraConfig.merchantPresentationName"
+                    :label="$t('payone-commerce-platform.card-extra-config.labelMerchantPresentationName')"
+                    :helpText="$t('payone-commerce-platform.card-extra-config.helpMerchantPresentationName')"
+                    :error="extraConfigErrors.merchantPresentationName"
+                ></mt-text-field>
+            {% endblock %}
 
-                {% block payone_commerce_platform_card_extra_config_visa_row %}
-                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
-                        {% block payone_commerce_platform_card_extra_config_visa_src_initiator_id %}
-                            <mt-text-field
-                                v-model="extraConfig.visaSrcInitiatorId"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelVisaSrcInitiatorId')"
-                            ></mt-text-field>
-                        {% endblock %}
+            {% block payone_commerce_platform_card_extra_config_visa_row %}
+                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                    {% block payone_commerce_platform_card_extra_config_visa_src_initiator_id %}
+                        <mt-text-field
+                            v-model="extraConfig.visaSrcInitiatorId"
+                            :label="$t('payone-commerce-platform.card-extra-config.labelVisaSrcInitiatorId')"
+                            :error="extraConfigErrors.visaSrcInitiatorId"
+                        ></mt-text-field>
+                    {% endblock %}
 
-                        {% block payone_commerce_platform_card_extra_config_visa_src_dpa_id %}
-                            <mt-text-field
-                                v-model="extraConfig.visaSrcDpaId"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelVisaSrcDpaId')"
-                            ></mt-text-field>
-                        {% endblock %}
+                    {% block payone_commerce_platform_card_extra_config_visa_src_dpa_id %}
+                        <mt-text-field
+                            v-model="extraConfig.visaSrcDpaId"
+                            :label="$t('payone-commerce-platform.card-extra-config.labelVisaSrcDpaId')"
+                            :error="extraConfigErrors.visaSrcDpaId"
+                        ></mt-text-field>
+                    {% endblock %}
 
-                        {% block payone_commerce_platform_card_extra_config_visa_encryption_key %}
-                            <mt-password-field
-                                v-model="extraConfig.visaEncryptionKey"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelVisaEncryptionKey')"
-                            ></mt-password-field>
-                        {% endblock %}
+                    {% block payone_commerce_platform_card_extra_config_visa_encryption_key %}
+                        <mt-password-field
+                            v-model="extraConfig.visaEncryptionKey"
+                            :label="$t('payone-commerce-platform.card-extra-config.labelVisaEncryptionKey')"
+                            :error="extraConfigErrors.visaEncryptionKey"
+                        ></mt-password-field>
+                    {% endblock %}
 
-                        {% block payone_commerce_platform_card_extra_config_visa_n_modulus %}
-                            <mt-password-field
-                                v-model="extraConfig.visaNModulus"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelVisaNModulus')"
-                            ></mt-password-field>
-                        {% endblock %}
-                    </sw-container>
-                {% endblock %}
+                    {% block payone_commerce_platform_card_extra_config_visa_n_modulus %}
+                        <mt-password-field
+                            v-model="extraConfig.visaNModulus"
+                            :label="$t('payone-commerce-platform.card-extra-config.labelVisaNModulus')"
+                            :error="extraConfigErrors.visaNModulus"
+                        ></mt-password-field>
+                    {% endblock %}
+                </sw-container>
+            {% endblock %}
 
-                {% block payone_commerce_platform_card_extra_config_mastercard_row %}
-                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
-                        {% block payone_commerce_platform_card_extra_config_mastercard_src_initiator_id %}
-                            <mt-text-field
-                                v-model="extraConfig.mastercardSrcInitiatorId"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelMastercardSrcInitiatorId')"
-                            ></mt-text-field>
-                        {% endblock %}
+            {% block payone_commerce_platform_card_extra_config_mastercard_row %}
+                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                    {% block payone_commerce_platform_card_extra_config_mastercard_src_initiator_id %}
+                        <mt-text-field
+                            v-model="extraConfig.mastercardSrcInitiatorId"
+                            :label="$t('payone-commerce-platform.card-extra-config.labelMastercardSrcInitiatorId')"
+                            :error="extraConfigErrors.mastercardSrcInitiatorId"
+                        ></mt-text-field>
+                    {% endblock %}
 
-                        {% block payone_commerce_platform_card_extra_config_mastercard_src_dpa_id %}
-                            <mt-text-field
-                                v-model="extraConfig.mastercardSrcDpaId"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelMastercardSrcDpaId')"
-                            ></mt-text-field>
-                        {% endblock %}
-                    </sw-container>
-                {% endblock %}
-
-                {% block payone_commerce_platform_card_extra_config_ctp_button_row %}
-                    <sw-container v-if="showCustomStyling" columns="repeat(auto-fit, minmax(220px, 1fr))" gap="0 32px">
-                        {% block payone_commerce_platform_card_extra_config_ctp_button_style %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpButtonStyle"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpButtonStyle')"
-                            ></mt-text-field>
-                        {% endblock %}
-
-                        {% block payone_commerce_platform_card_extra_config_ctp_button_text_case %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpButtonTextCase"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpButtonTextCase')"
-                            ></mt-text-field>
-                        {% endblock %}
-
-                        {% block payone_commerce_platform_card_extra_config_ctp_button_and_badge_color %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpButtonAndBadgeColor"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpButtonAndBadgeColor')"
-                            ></mt-text-field>
-                        {% endblock %}
-
-                        {% block payone_commerce_platform_card_extra_config_ctp_button_and_badge_text_color %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpButtonAndBadgeTextColor"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpButtonAndBadgeTextColor')"
-                            ></mt-text-field>
-                        {% endblock %}
-
-                        {% block payone_commerce_platform_card_extra_config_ctp_font_family %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpFontFamily"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpFontFamily')"
-                            ></mt-text-field>
-                        {% endblock %}
-
-                        {% block payone_commerce_platform_card_extra_config_ctp_button_and_input_radius %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpButtonAndInputRadius"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpButtonAndInputRadius')"
-                            ></mt-text-field>
-                        {% endblock %}
-
-                        {% block payone_commerce_platform_card_extra_config_ctp_card_item_radius %}
-                            <mt-text-field
-                                v-model="extraConfig.ctpCardItemRadius"
-                                :label="$t('payone-commerce-platform.card-extra-config.labelCtpCardItemRadius')"
-                            ></mt-text-field>
-                        {% endblock %}
-                    </sw-container>
-                {% endblock %}
-            </template>
+                    {% block payone_commerce_platform_card_extra_config_mastercard_src_dpa_id %}
+                        <mt-text-field
+                            v-model="extraConfig.mastercardSrcDpaId"
+                            :label="$t('payone-commerce-platform.card-extra-config.labelMastercardSrcDpaId')"
+                            :error="extraConfigErrors.mastercardSrcDpaId"
+                        ></mt-text-field>
+                    {% endblock %}
+                </sw-container>
+            {% endblock %}
         </mt-card>
     {% endblock %}
 {% endblock %}

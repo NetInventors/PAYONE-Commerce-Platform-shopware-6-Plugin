@@ -135,10 +135,10 @@ test('Apple Pay fails when legal fields change before authorization', async (t) 
 });
 
 test('Click to Pay receives the server amount and the configured presentation', async (t) => {
-    const f = await fixture(t, 'pcp_card', { extra: { enableCTP: true, merchantPresentationName: 'Test shop' }, ctpUi: { fontFamily: 'Arial' }, cardText: { de: { labels: { cardNumber: 'Kartennummer' } } } });
+    const f = await fixture(t, 'pcp_card', { extra: { enableCTP: true, merchantPresentationName: 'Test shop' }, cardText: { de: { labels: { cardNumber: 'Kartennummer' } } } });
     assert.equal(f.config.CTPConfig.transactionAmount.amount, '1198');
     assert.equal(f.config.CTPConfig.transactionAmount.currencyCode, 'EUR');
     assert.equal(f.config.CTPConfig.schemeConfig.merchantPresentationName, 'Test shop');
-    assert.equal(f.config.CTPConfig.uiConfig.fontFamily, 'Arial');
+    assert.equal(f.config.CTPConfig.uiConfig, undefined);
     assert.equal(f.config.customTextConfig.de.labels.cardNumber, 'Kartennummer');
 });

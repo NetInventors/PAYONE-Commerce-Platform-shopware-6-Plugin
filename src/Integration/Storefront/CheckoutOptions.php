@@ -9,6 +9,7 @@ use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
 use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use NetInventors\PayoneCommercePlatform\Provider\Card\ClickToPay;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\Request;
@@ -87,7 +88,6 @@ final readonly class CheckoutOptions
             'buttonType',
             'allowedCardSchemes',
             'showCardholderName',
-            'enableCTP',
             'enableCustomerOnboarding',
             'merchantPresentationName',
             'visaSrcInitiatorId',
@@ -102,6 +102,10 @@ final readonly class CheckoutOptions
             'bnplPrivacyUrl',
         ];
         $options['extra'] = array_intersect_key($extra, array_flip($allow));
+
+        if (ClickToPay::configured($extra)) {
+            $options['extra']['enableCTP'] = true;
+        }
 
         foreach (['bnplTermsUrl', 'bnplPrivacyUrl'] as $key) {
             if (isset($options['extra'][$key])
@@ -178,25 +182,6 @@ final readonly class CheckoutOptions
                 $options['cardUi'][$group] = $groupStyle;
             }
         }
-        $options['ctpUi'] = [];
-
-        foreach ([
-            'buttonStyle',
-            'buttonTextCase',
-            'buttonAndBadgeColor',
-            'buttonAndBadgeTextColor',
-            'fontFamily',
-            'buttonAndInputRadius',
-            'cardItemRadius',
-        ] as $field) {
-            /** @var mixed $value */
-            $value = $extra['ctp' . ucfirst($field)] ?? '';
-
-            if (is_string($value) && '' !== $value && strlen($value) <= 256) {
-                $options['ctpUi'][$field] = $value;
-            }
-        }
-
         if (isset($extra['customTextConfig']) && '' !== $extra['customTextConfig']) {
             if (!is_string($extra['customTextConfig']) || strlen($extra['customTextConfig']) > 32768) {
                 throw new \InvalidArgumentException('Invalid card text configuration.');

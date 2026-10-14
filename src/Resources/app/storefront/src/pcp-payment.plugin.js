@@ -164,8 +164,7 @@ export default class PcpPaymentPlugin extends Plugin {
                 transactionAmount: {
                     amount: String(this.config.amount),
                     currencyCode: this.config.currency
-                },
-                uiConfig: this.config.ctpUi
+                }
             };
         }
 
