@@ -260,6 +260,16 @@ Shopware.Component.register('pcp-order-tab', {
     },
 
     watch: {
+        // The tab component is reused when the admin navigates from one order to another.
+        '$route.params.id'(orderId, previousOrderId) {
+            if (orderId && orderId !== previousOrderId) {
+                this.selected = null;
+                this.transactions = [];
+                this.logs = [];
+                this.load();
+            }
+        },
+
         dialogItems: {
             handler() {
                 if (this.isExecutionRefund) {
@@ -276,27 +286,39 @@ Shopware.Component.register('pcp-order-tab', {
 
     methods: {
         async load() {
+            const orderId = this.$route.params.id;
+            // Answers for an order the admin has already left must not overwrite the current one.
+            const isCurrent = () => orderId === this.$route.params.id;
             this.loading = true;
 
             try {
-                const response = await this.PcpPaymentService.detail(this.$route.params.id);
-                this.transactions = response.transactions;
+                const response = await this.PcpPaymentService.detail(orderId);
+                let logs;
 
                 try {
-                    this.logs = await this.loadLogs();
+                    logs = await this.loadLogs(orderId);
                 } catch {
-                    this.logs = [];
+                    logs = [];
+                }
+
+                if (isCurrent()) {
+                    this.transactions = response.transactions;
+                    this.logs = logs;
                 }
             } catch {
-                this.createNotificationError({ message: this.$t('pcpAdmin.loadFailed') });
+                if (isCurrent()) {
+                    this.createNotificationError({ message: this.$t('pcpAdmin.loadFailed') });
+                }
             } finally {
-                this.loading = false;
+                if (isCurrent()) {
+                    this.loading = false;
+                }
             }
         },
 
-        loadLogs() {
+        loadLogs(orderId) {
             const criteria = new Criteria(1, 50);
-            criteria.addFilter(Criteria.equals('orderId', this.$route.params.id));
+            criteria.addFilter(Criteria.equals('orderId', orderId));
             criteria.addSorting(Criteria.sort('createdAt', 'DESC'));
 
             return this.logRepository.search(criteria, Shopware.Context.api);
