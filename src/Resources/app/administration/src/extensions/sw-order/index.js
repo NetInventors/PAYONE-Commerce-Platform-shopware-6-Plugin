@@ -50,7 +50,7 @@ Shopware.Component.register('pcp-order-tab', {
             loading: false,
             selected: null,
             action: '',
-            items: {},
+            dialogItems: [],
             reason: '',
             final: false,
             refundAmount: null,
@@ -170,13 +170,103 @@ Shopware.Component.register('pcp-order-tab', {
             ];
         },
 
+        itemColumns() {
+            return [
+                {
+                    property: 'label',
+                    label: this.$t('pcpAdmin.dialog.columns.product'),
+                    rawData: true,
+                    multiLine: true,
+                },
+                {
+                    property: 'quantity',
+                    label: this.$t('pcpAdmin.dialog.columns.quantity'),
+                    rawData: true,
+                    width: '120px',
+                },
+                {
+                    property: 'unitPrice',
+                    label: this.$t('pcpAdmin.dialog.columns.price'),
+                    rawData: true,
+                    align: 'right',
+                    width: '120px',
+                },
+            ];
+        },
+
+        isExecutionRefund() {
+            return this.selected?.flow === 'execution' && this.action === 'refund';
+        },
+
+        /** PAYONE accepts carts with discount lines only as a whole in Order Management. */
+        fullOnly() {
+            return !!this.selected && this.selected.flow !== 'execution' && this.hasDiscount(this.selected);
+        },
+
+        selectedQuantities() {
+            return Object.fromEntries(
+                this.dialogItems
+                    .filter((item) => item.selected && item.quantity > 0)
+                    .map((item) => [item.id, item.quantity]),
+            );
+        },
+
+        hasSelection() {
+            return Object.keys(this.selectedQuantities).length > 0;
+        },
+
+        dialogAmounts() {
+            const amounts = this.selected?.snapshot.amounts || {};
+            const collected = amounts.collected || 0;
+            const done = {
+                capture: collected + (amounts.refunded || 0) + (amounts.chargeback || 0),
+                refund: amounts.refunded || 0,
+                cancel: amounts.cancelled || 0,
+            };
+
+            return {
+                done: done[this.action] || 0,
+                remaining: this.action === 'refund' ? collected : amounts.open || 0,
+            };
+        },
+
+        /** Amount in minor units that the selected positions stand for. */
+        selectionAmount() {
+            if (this.fullOnly) {
+                return this.dialogAmounts.remaining;
+            }
+
+            if (this.isExecutionRefund) {
+                return this.refundCents();
+            }
+
+            return this.dialogItems
+                .filter((item) => this.selectedQuantities[item.id])
+                .reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+        },
+
         refundAmountValid() {
-            if (!this.selected || this.selected.flow !== 'execution' || this.action !== 'refund') {
+            if (!this.isExecutionRefund) {
                 return true;
             }
             const cents = this.refundCents();
 
             return cents > 0 && cents <= this.refundableAmount(this.selected);
+        },
+
+        canExecuteSelection() {
+            return !this.loading && this.hasSelection && this.refundAmountValid;
+        },
+    },
+
+    watch: {
+        dialogItems: {
+            handler() {
+                if (this.isExecutionRefund) {
+                    this.refundAmount = this.hasSelection ? this.suggestedRefund(this.selected) / 100 : null;
+                }
+            },
+            deep: true,
         },
     },
 
@@ -228,7 +318,7 @@ Shopware.Component.register('pcp-order-tab', {
         open(transaction, action) {
             this.selected = transaction;
             this.action = action;
-            this.items = {};
+            this.dialogItems = this.itemsFor(transaction, action);
             this.reason = '';
             this.final = false;
             this.executionFlowAccepted = false;
@@ -237,34 +327,53 @@ Shopware.Component.register('pcp-order-tab', {
             this.operationId = crypto.randomUUID().replaceAll('-', '');
         },
 
-        eligible(item) {
-            const eligibleState = this.action === 'refund' ? 'DELIVERED' : 'ORDERED';
+        /** Rows of the item grid; quantities start at the maximum and count once a row is selected. */
+        itemsFor(transaction, action) {
+            if (action === 'pause') {
+                return [];
+            }
+            const productNumbers = Object.fromEntries(
+                (transaction.snapshot.requestedItems || []).map((item) => [item.id, item.productNumber]),
+            );
+            const refunded = transaction.refundedQuantities || {};
+
+            return (transaction.snapshot.items || [])
+                .filter((item) => item.type !== 'DISCOUNT')
+                .map((item) => {
+                    const max = transaction.flow === 'execution'
+                        ? Math.max(0, item.quantity - (refunded[item.id] || 0))
+                        : this.eligible(item, action);
+
+                    return {
+                        id: item.id,
+                        label: item.label || item.id,
+                        productNumber: productNumbers[item.id] || null,
+                        unitPrice: item.unitPrice,
+                        quantity: max,
+                        max,
+                        selected: false,
+                    };
+                });
+        },
+
+        updateSelection(selection) {
+            const ids = Object.keys(selection);
+
+            this.dialogItems.forEach((item) => {
+                item.selected = ids.includes(item.id);
+            });
+        },
+
+        eligible(item, action = this.action) {
+            const eligibleState = action === 'refund' ? 'DELIVERED' : 'ORDERED';
 
             return (item.statuses || [])
                 .filter((status) => status.status === eligibleState)
                 .reduce((total, status) => total + (status.quantity || 0), 0);
         },
 
-        quantity(item, value) {
-            this.items[item.id] = Number(value);
-        },
-
-        refundableItems(transaction) {
-            const refunded = transaction.refundedQuantities || {};
-
-            return (transaction.snapshot.items || [])
-                .filter((item) => item.type !== 'DISCOUNT')
-                .map((item) => ({ ...item, remaining: item.quantity - (refunded[item.id] || 0) }))
-                .filter((item) => item.remaining > 0);
-        },
-
         refundableAmount(transaction) {
             return Math.max(0, transaction.snapshot.amounts?.collected || 0);
-        },
-
-        refundQuantity(item, value) {
-            this.items[item.id] = Number(value);
-            this.refundAmount = this.suggestedRefund(this.selected) / 100;
         },
 
         /**
@@ -279,7 +388,7 @@ Shopware.Component.register('pcp-order-tab', {
             const gross = total(false);
             const factor = gross > 0 ? (gross - total(true)) / gross : 1;
             const selected = lines.reduce(
-                (sum, item) => sum + item.unitPrice * (this.items[item.id] || 0),
+                (sum, item) => sum + item.unitPrice * (this.selectedQuantities[item.id] || 0),
                 0,
             );
 
@@ -338,14 +447,20 @@ Shopware.Component.register('pcp-order-tab', {
             );
         },
 
-        async execute() {
+        /**
+         * Without a selection, Order Management processes every remaining position. Amount-based refunds
+         * still name the positions, so their quantities count against later refunds.
+         */
+        async execute(full = false) {
             this.loading = true;
 
-            const items = Object.fromEntries(
-                Object.entries(this.items).filter(
-                    ([, value]) => Number.isInteger(value) && value > 0,
-                ),
-            );
+            let items = full ? {} : this.selectedQuantities;
+
+            if (full && this.isExecutionRefund) {
+                items = Object.fromEntries(
+                    this.dialogItems.filter((item) => item.max > 0).map((item) => [item.id, item.max]),
+                );
+            }
             const payload = {
                 operationId: this.operationId,
                 items,
@@ -354,8 +469,8 @@ Shopware.Component.register('pcp-order-tab', {
                 acceptExecutionFlow: this.executionFlowAccepted,
             };
 
-            if (this.selected.flow === 'execution' && this.action === 'refund') {
-                payload.refundAmount = this.refundCents();
+            if (this.isExecutionRefund) {
+                payload.refundAmount = full ? this.dialogAmounts.remaining : this.refundCents();
             }
 
             try {

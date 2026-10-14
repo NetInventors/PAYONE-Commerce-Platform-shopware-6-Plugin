@@ -437,16 +437,42 @@
         "pause": "Zahlung pausieren",
         "manualInvoice": "Diese offene Rechnung wird manuell in Shopware verwaltet. PCP führt dafür keine Zahlung aus.",
         "executionFlow": "Dieser Checkout verwendet Payment Execution. Erstattungen erfolgen nach Betrag; PCP-Positionsstatus werden dabei nicht verändert.",
-        "review": "Bitte prüfe die ausgewählten Positionen und bestätige die Aktion.",
         "pauseWarning": "Die Pause stoppt den nächsten Mahnschritt für eine angekündigte Retoure. PAYONE sperrt danach Order Management für diesen Checkout. Weitere Erstattungen laufen über Payment Execution nach Betrag.",
         "acceptExecutionFlow": "Ich bestätige den Wechsel zu Payment Execution.",
-        "refundSelection": "Retournierte Positionen auswählen, um den Betrag zu berechnen, oder direkt einen Betrag eingeben.",
-        "refundAmount": "Erstattungsbetrag (max. {max})",
-        "emptySelection": "Ohne Mengenauswahl werden alle noch zulässigen Positionen verarbeitet.",
         "discountFullOnly": "PAYONE erlaubt bei Warenkörben mit Rabattpositionen nur vollständige Captures, Stornos und Retouren. Teilaktionen stehen hier nicht zur Verfügung.",
         "finalCapture": "Abschließende Lieferung; nicht gelieferte Restmengen stornieren",
         "reason": "Grund",
         "execute": "Aktion ausführen",
+        "dialog": {
+            "columns": {
+                "product": "Produkt",
+                "quantity": "Menge",
+                "price": "Preis"
+            },
+            "productNumber": "Produktnummer",
+            "orderAmount": "Bestellbetrag",
+            "done": {
+                "capture": "Bereits eingezogen",
+                "refund": "Bereits erstattet",
+                "cancel": "Bereits storniert"
+            },
+            "remaining": "Restbetrag",
+            "amount": {
+                "capture": "Einzuziehender Betrag",
+                "refund": "Erstattungsbetrag",
+                "cancel": "Zu stornierender Betrag"
+            },
+            "submit": {
+                "capture": "Auswahl einziehen",
+                "refund": "Auswahl erstatten",
+                "cancel": "Auswahl stornieren"
+            },
+            "submitFull": {
+                "capture": "Vollständig einziehen",
+                "refund": "Vollständig erstatten",
+                "cancel": "Vollständig stornieren"
+            }
+        },
         "operationAccepted": "PAYONE hat die Aktion angenommen. Der Status wird abgeglichen.",
         "operationUnresolved": "Der Status ist noch unklar. Bitte zuerst abgleichen. Eine unklare Aktion wird nicht automatisch wiederholt.",
         "operationInvalid": "Die Aktion ist für die gewählten Positionen nicht möglich. Es wurde nichts an PAYONE gesendet.",

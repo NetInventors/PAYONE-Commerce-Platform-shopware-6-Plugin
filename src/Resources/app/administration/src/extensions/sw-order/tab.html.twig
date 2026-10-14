@@ -262,12 +262,15 @@
 
     <sw-modal
         v-if="selected"
+        class="pcp-order-dialog"
         :title="$t('pcpAdmin.' + action)"
+        :variant="action === 'pause' ? 'default' : 'large'"
         @modal-close="selected = null"
     >
-        <p>{{ $t('pcpAdmin.review') }}</p>
-
-        <template v-if="action === 'pause'">
+        <div
+            v-if="action === 'pause'"
+            class="pcp-order-dialog__content"
+        >
             <mt-banner variant="warning">
                 {{ $t('pcpAdmin.pauseWarning') }}
             </mt-banner>
@@ -275,86 +278,154 @@
                 v-model:checked="executionFlowAccepted"
                 :label="$t('pcpAdmin.acceptExecutionFlow')"
             />
-        </template>
-
-        <template v-else-if="selected.flow === 'execution'">
-            <p>{{ $t('pcpAdmin.refundSelection') }}</p>
-
-            <div
-                v-for="item in refundableItems(selected)"
-                :key="item.id"
-            >
-                <mt-number-field
-                    :model-value="items[item.id] || 0"
-                    :label="item.label + ' (' + item.remaining + ')'"
-                    :min="0"
-                    :max="item.remaining"
-                    :step="1"
-                    @update:model-value="refundQuantity(item, $event)"
-                />
-            </div>
-
-            <mt-number-field
-                v-model="refundAmount"
-                number-type="float"
-                :digits="2"
-                :min="0"
-                :max="refundableAmount(selected) / 100"
-                :label="$t('pcpAdmin.refundAmount', { max: money(refundableAmount(selected), selected.currency) })"
+            <mt-text-field
+                v-model="reason"
+                :label="$t('pcpAdmin.reason')"
+                :max-length="255"
             />
-        </template>
+        </div>
 
         <template v-else>
-            <p>{{ $t('pcpAdmin.emptySelection') }}</p>
-            <mt-banner
-                v-if="hasDiscount(selected)"
-                variant="warning"
-            >
-                {{ $t('pcpAdmin.discountFullOnly') }}
-            </mt-banner>
-
             <div
-                v-for="item in (hasDiscount(selected) ? [] : selected.snapshot.items)"
-                :key="item.id"
+                v-if="fullOnly"
+                class="pcp-order-dialog__content"
             >
-                <mt-number-field
-                    v-if="eligible(item) > 0"
-                    :model-value="items[item.id] || 0"
-                    :label="item.label + ' (' + eligible(item) + ')'"
-                    :min="0"
-                    :max="eligible(item)"
-                    :step="1"
-                    @update:model-value="quantity(item, $event)"
-                />
+                <mt-banner variant="warning">
+                    {{ $t('pcpAdmin.discountFullOnly') }}
+                </mt-banner>
             </div>
 
-            <mt-checkbox
-                v-if="action === 'capture'"
-                v-model:checked="final"
-                :label="$t('pcpAdmin.finalCapture')"
-            />
-        </template>
+            <sw-data-grid
+                v-else
+                class="pcp-order-dialog__items"
+                :dataSource="dialogItems"
+                :columns="itemColumns"
+                :showActions="false"
+                :showSelection="true"
+                :allowInlineEdit="false"
+                :compactMode="false"
+                :isRecordSelectable="(item) => item.max > 0"
+                @selection-change="updateSelection"
+            >
+                <template #column-label="{ item }">
+                    <div class="pcp-order-dialog__product">
+                        <span>{{ item.label }}</span>
+                        <small
+                            v-if="item.productNumber"
+                            class="pcp-order-dialog__product-number"
+                        >
+                            {{ $t('pcpAdmin.dialog.productNumber') }}: {{ item.productNumber }}
+                        </small>
+                    </div>
+                </template>
 
-        <mt-text-field
-            v-model="reason"
-            :label="$t('pcpAdmin.reason')"
-            :max-length="255"
-        />
+                <template #column-quantity="{ item }">
+                    <mt-number-field
+                        v-model="item.quantity"
+                        size="small"
+                        :min="0"
+                        :max="item.max"
+                        :step="1"
+                        :disabled="item.max <= 0 || !item.selected"
+                    />
+                </template>
+
+                <template #column-unitPrice="{ item }">
+                    {{ money(item.unitPrice, selected.currency) }}
+                </template>
+            </sw-data-grid>
+
+            <div class="pcp-order-dialog__content">
+                <sw-container
+                    columns="1fr 1fr"
+                    gap="0 32px"
+                >
+                    <mt-text-field
+                        :model-value="money(selected.amount, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.orderAmount')"
+                        disabled
+                    />
+
+                    <mt-text-field
+                        :model-value="money(dialogAmounts.done, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.done.' + action)"
+                        disabled
+                    />
+
+                    <mt-text-field
+                        :model-value="money(dialogAmounts.remaining, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.remaining')"
+                        disabled
+                    />
+
+                    <mt-number-field
+                        v-if="isExecutionRefund"
+                        v-model="refundAmount"
+                        number-type="float"
+                        :digits="2"
+                        :min="0"
+                        :max="dialogAmounts.remaining / 100"
+                        :label="$t('pcpAdmin.dialog.amount.' + action)"
+                    />
+
+                    <mt-text-field
+                        v-else
+                        :model-value="money(selectionAmount, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.amount.' + action)"
+                        disabled
+                    />
+                </sw-container>
+
+                <mt-checkbox
+                    v-if="action === 'capture'"
+                    v-model:checked="final"
+                    :label="$t('pcpAdmin.finalCapture')"
+                />
+
+                <mt-text-field
+                    v-model="reason"
+                    :label="$t('pcpAdmin.reason')"
+                    :max-length="255"
+                />
+            </div>
+        </template>
 
         <template #modal-footer>
             <mt-button
+                variant="secondary"
                 :disabled="loading"
                 @click="selected = null"
             >
                 {{ $t('global.default.cancel') }}
             </mt-button>
+
             <mt-button
+                v-if="action === 'pause'"
                 variant="primary"
-                :disabled="loading || (action === 'pause' && !executionFlowAccepted) || !refundAmountValid"
-                @click="execute"
+                :disabled="loading || !executionFlowAccepted"
+                @click="execute(false)"
             >
                 {{ $t('pcpAdmin.execute') }}
             </mt-button>
+
+            <template v-else>
+                <mt-button
+                    v-if="!fullOnly"
+                    variant="primary"
+                    :disabled="!canExecuteSelection"
+                    @click="execute(false)"
+                >
+                    {{ $t('pcpAdmin.dialog.submit.' + action) }}
+                </mt-button>
+
+                <mt-button
+                    variant="primary"
+                    :disabled="loading || dialogAmounts.remaining <= 0"
+                    @click="execute(true)"
+                >
+                    {{ $t('pcpAdmin.dialog.submitFull.' + action) }}
+                </mt-button>
+            </template>
         </template>
     </sw-modal>
 </div>

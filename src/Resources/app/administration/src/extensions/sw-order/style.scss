@@ -34,3 +34,36 @@
         word-break: break-word;
     }
 }
+
+.pcp-order-dialog {
+    .sw-modal__body {
+        padding: 0;
+    }
+
+    .sw-modal__footer {
+        border-top: 1px solid var(--color-border-primary-default, #d1d9e0);
+    }
+
+    &__items .sw-data-grid__bulk {
+        display: none;
+    }
+
+    &__product {
+        display: flex;
+        flex-direction: column;
+        white-space: normal;
+    }
+
+    &__product-number {
+        color: var(--color-text-secondary-default, #52667a);
+    }
+
+    &__content {
+        padding: 20px 30px;
+
+        .mt-banner,
+        .mt-field--checkbox__container {
+            margin-bottom: 20px;
+        }
+    }
+}
