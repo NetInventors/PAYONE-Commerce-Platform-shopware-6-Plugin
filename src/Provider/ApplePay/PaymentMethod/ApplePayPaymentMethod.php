@@ -38,6 +38,7 @@ final class ApplePayPaymentMethod extends AbstractPcpPaymentMethod
                 'merchantCertificatePath'          => '',
                 'merchantPrivateKeyPath'           => '',
                 'merchantPrivateKeyPassphrase'     => '',
+                'domainAssociation'                => '',
             ],
             ApplePayExtraConfig::class,
             afterOrderEnabled: true,

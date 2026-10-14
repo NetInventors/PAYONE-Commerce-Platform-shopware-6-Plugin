@@ -20,6 +20,7 @@ final readonly class ApplePayExtraConfig implements PcpExtraConfigInterface
         public string $merchantCertificatePath,
         public string $merchantPrivateKeyPath,
         public string $merchantPrivateKeyPassphrase,
+        public string $domainAssociation = '',
     ) {
     }
 }

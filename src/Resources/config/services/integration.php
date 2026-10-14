@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use NetInventors\PayoneCommercePlatform\Controller\AppleDomainAssociationController;
 use NetInventors\PayoneCommercePlatform\Controller\OrderPaymentController;
 use NetInventors\PayoneCommercePlatform\Controller\PaymentReturnController;
 use NetInventors\PayoneCommercePlatform\Controller\StorefrontPaymentController;
@@ -78,11 +79,13 @@ return static function (ContainerConfigurator $container): void {
     $services->set(CheckoutSubscriber::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
     $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\PaymentStatusSubscriber::class);
     $services->set(AftersalesSubscriber::class);
+    $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayDomainAssociation::class);
     $services->set(\NetInventors\PayoneCommercePlatform\Provider\Wero\WeroAvailability::class);
     $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\WeroAvailabilitySubscriber::class);
     $services->set(WebhookProcessor::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
 
     foreach ([
+        AppleDomainAssociationController::class,
         OrderPaymentController::class,
         PaymentReturnController::class,
         StorefrontPaymentController::class,
