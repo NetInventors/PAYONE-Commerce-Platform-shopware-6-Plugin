@@ -5,7 +5,7 @@ import { compileFunction } from 'node:vm';
 import { Window } from 'happy-dom';
 
 const source = (await readFile(new URL('../../src/Resources/app/storefront/src/pcp-payment.plugin.js', import.meta.url), 'utf8'))
-    .replace(/^import .*;\n/gm, '').replace('export default class', 'class');
+    .replace(/^import [^;]*;\n/gm, '').replace('export default class', 'class');
 
 async function fixture(t, method = 'pcp_card', overrides = {}) {
     const window = new Window({ url: 'https://shop.example/checkout/confirm' });
