@@ -32,7 +32,7 @@ export default class PcpStatusPlugin extends Plugin {
 
             const result = await response.json();
 
-            if (['paid', 'authorized', 'invoice'].includes(result.state)) {
+            if (['paid', 'authorized'].includes(result.state)) {
                 this.el.textContent = this.el.dataset.pcpConfirmed;
                 this.el.className = 'alert alert-success';
                 return;

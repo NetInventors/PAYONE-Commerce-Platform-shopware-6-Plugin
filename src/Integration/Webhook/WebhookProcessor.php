@@ -178,9 +178,7 @@ final readonly class WebhookProcessor
                             $snapshot['needsRefresh'] = !$aggregate;
                             $state                    = $record['state'];
 
-                            if ('pcp_invoice' === $record['technical_name']) {
-                                $state = 'invoice';
-                            } elseif ($aggregate) {
+                            if ($aggregate) {
                                 $state = CheckoutSnapshot::state($snapshot, $record['amount']);
                             }
 

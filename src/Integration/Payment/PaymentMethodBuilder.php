@@ -47,7 +47,7 @@ final readonly class PaymentMethodBuilder
         Request $request,
         string $returnUrl,
         string $reference,
-    ): PaymentMethodDto|null {
+    ): PaymentMethodDto {
         return $this->handler($profile->getTechnicalName())->build(
             new PaymentMethodContext(
                 $profile,

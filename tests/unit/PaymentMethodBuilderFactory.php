@@ -8,7 +8,6 @@ use NetInventors\PayoneCommercePlatform\Integration\Payment\BnplInputValidator;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\ApplePayPaymentMethodHandler;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\CardPaymentMethodHandler;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\GooglePayPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\InvoicePaymentMethodHandler;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\PayPalPaymentMethodHandler;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\SecuredDirectDebitPaymentMethodHandler;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\SecuredInvoicePaymentMethodHandler;
@@ -36,7 +35,6 @@ final class PaymentMethodBuilderFactory
                 new SepaDebitPaymentMethodHandler($input),
                 new SecuredDirectDebitPaymentMethodHandler($input, $bnpl),
                 new SecuredInvoicePaymentMethodHandler($bnpl),
-                new InvoicePaymentMethodHandler(),
             ],
             $input,
         );

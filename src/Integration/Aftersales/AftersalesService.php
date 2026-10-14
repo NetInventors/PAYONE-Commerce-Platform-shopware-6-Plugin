@@ -81,9 +81,6 @@ final readonly class AftersalesService
             $transactionId,
             /** @param TransactionRecord $record */
             function (array $record) use ($action, $operationId, $selection, $final, $reason, $hash, $context, $refundAmount, $acceptExecutionFlow): array {
-                if ('pcp_invoice' === $record['technical_name']) {
-                    throw new \InvalidArgumentException('Manual invoice payments are managed in Shopware.');
-                }
                 $operation = $this->operations->get($operationId);
 
                 if (null !== $operation) {

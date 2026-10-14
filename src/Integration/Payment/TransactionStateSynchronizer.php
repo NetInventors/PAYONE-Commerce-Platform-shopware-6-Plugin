@@ -38,9 +38,6 @@ final readonly class TransactionStateSynchronizer
         array $snapshot,
         Context $context,
     ): void {
-        if ('pcp_invoice' === $record['technical_name']) {
-            return;
-        }
         $desired = CheckoutSnapshot::state($snapshot, $record['amount']);
 
         // While the customer can still return, Shopware's pay()/finalize() transitions the transaction to

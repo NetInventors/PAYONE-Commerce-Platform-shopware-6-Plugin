@@ -176,7 +176,7 @@ final readonly class PaymentOrchestrator
                         [
                             'commerce_case_id' => $result->commerceCaseId,
                             'checkout_id'      => $checkout->checkoutId,
-                            'state'            => null === $method ? 'invoice' : 'pending',
+                            'state'            => 'pending',
                         ],
                     );
                     $this->checkouts->save(
@@ -246,7 +246,6 @@ final readonly class PaymentOrchestrator
                 'refunded',
                 'refunded_partially',
                 'chargeback',
-                'invoice',
             ],
             true,
         );
@@ -263,8 +262,7 @@ final readonly class PaymentOrchestrator
         do {
             $record = $this->store->get($id) ?? throw new \RuntimeException('Unknown PAYONE transaction.');
 
-            if ('invoice' === $record['state']
-                || null !== $record['last_webhook_at'] && empty($record['snapshot']['needsRefresh'])
+            if (null !== $record['last_webhook_at'] && empty($record['snapshot']['needsRefresh'])
                 && !in_array(
                     $record['state'],
                     [

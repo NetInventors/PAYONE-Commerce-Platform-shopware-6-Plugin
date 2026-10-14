@@ -68,9 +68,7 @@
                 </mt-button>
 
                 <template
-                    v-if="transaction.method !== 'pcp_invoice'
-                        && transaction.checkoutId
-                        && acl.can('order.editor')"
+                    v-if="transaction.checkoutId && acl.can('order.editor')"
                 >
                     <mt-button
                         v-if="transaction.flow === 'order'"
@@ -110,14 +108,6 @@
                 </template>
             </sw-container>
         </sw-container>
-
-        <mt-banner
-            v-if="transaction.method === 'pcp_invoice'"
-            class="pcp-order-tab__notice"
-            variant="info"
-        >
-            {{ $t('pcpAdmin.manualInvoice') }}
-        </mt-banner>
 
         <mt-banner
             v-if="transaction.flow === 'execution'"

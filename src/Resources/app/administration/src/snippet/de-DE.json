@@ -435,7 +435,6 @@
         "refund": "Erstatten / retournieren",
         "cancel": "Stornieren",
         "pause": "Zahlung pausieren",
-        "manualInvoice": "Diese offene Rechnung wird manuell in Shopware verwaltet. PCP führt dafür keine Zahlung aus.",
         "executionFlow": "Dieser Checkout verwendet Payment Execution. Erstattungen erfolgen nach Betrag; PCP-Positionsstatus werden dabei nicht verändert.",
         "review": "Bitte prüfe die ausgewählten Positionen und bestätige die Aktion.",
         "pauseWarning": "Die Pause stoppt den nächsten Mahnschritt für eine angekündigte Retoure. PAYONE sperrt danach Order Management für diesen Checkout. Weitere Erstattungen laufen über Payment Execution nach Betrag.",
@@ -481,7 +480,6 @@
             "debit": "PAYONE Lastschrift",
             "securedDirectDebit": "PAYONE Gesicherte Lastschrift",
             "securedInvoice": "PAYONE Gesicherter Rechnungskauf",
-            "invoice": "Rechnung",
             "card": "PAYONE Kreditkarte",
             "wero": "PAYONE Wero"
         },

@@ -57,7 +57,7 @@ final readonly class OrderSnapshotBuilder
         OrderTransactionEntity $transaction,
         string $merchant,
         string $reference,
-        PaymentMethodDto|null $method,
+        PaymentMethodDto $method,
         array $input,
     ): CreateCommerceCaseRequest {
         $order  = $transaction->getOrder() ?? throw new \RuntimeException('Missing order.');
@@ -201,8 +201,8 @@ final readonly class OrderSnapshotBuilder
                 amount: new MoneyDto($amount, $currency),
                 shippingAddress: $this->address($shippingAddress),
                 lineItems: $items,
-                autoExecuteOrder: null !== $method,
-                orderReference: null === $method ? null : new TransactionReferenceDto(
+                autoExecuteOrder: true,
+                orderReference: new TransactionReferenceDto(
                     substr(
                         $transaction->getId(),
                         0,

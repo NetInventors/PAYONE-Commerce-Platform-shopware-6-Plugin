@@ -17,5 +17,5 @@ interface PaymentMethodHandlerInterface
      */
     public function validate(array $input, array $extra): void;
 
-    public function build(PaymentMethodContext $context): PaymentMethodDto|null;
+    public function build(PaymentMethodContext $context): PaymentMethodDto;
 }

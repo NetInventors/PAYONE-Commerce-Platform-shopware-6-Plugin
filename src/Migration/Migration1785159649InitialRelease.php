@@ -148,8 +148,7 @@ final class Migration1785159649InitialRelease extends MigrationStep
                 `state` VARCHAR(24) NOT NULL DEFAULT 'new',
                 `active_order_id` BINARY(16) GENERATED ALWAYS AS (
                     CASE
-                        WHEN `technical_name` <> 'pcp_invoice'
-                            AND `state` NOT IN ('new', 'rejected', 'failed', 'cancelled')
+                        WHEN `state` NOT IN ('new', 'rejected', 'failed', 'cancelled')
                         THEN `order_id`
                         ELSE NULL
                     END

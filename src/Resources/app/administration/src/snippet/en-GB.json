@@ -435,7 +435,6 @@
         "refund": "Refund / return",
         "cancel": "Cancel",
         "pause": "Pause payment",
-        "manualInvoice": "This open invoice is managed manually in Shopware. PCP does not execute a payment for it.",
         "executionFlow": "This checkout uses Payment Execution. Refunds use amounts; PCP item statuses are not changed.",
         "review": "Review the selected items and confirm the operation.",
         "pauseWarning": "Pause defers the next dunning step for an announced return. PAYONE disables Order Management for this checkout afterwards. Further refunds use Payment Execution with amounts.",
@@ -481,7 +480,6 @@
             "debit": "PAYONE Direct Debit",
             "securedDirectDebit": "PAYONE Secured Direct Debit",
             "securedInvoice": "PAYONE Secured Invoice",
-            "invoice": "Invoice",
             "card": "PAYONE Credit Card",
             "wero": "PAYONE Wero"
         },

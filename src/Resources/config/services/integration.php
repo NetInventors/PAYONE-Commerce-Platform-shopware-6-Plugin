@@ -52,7 +52,6 @@ return static function (ContainerConfigurator $container): void {
         Payment\Method\SepaDebitPaymentMethodHandler::class,
         Payment\Method\SecuredDirectDebitPaymentMethodHandler::class,
         Payment\Method\SecuredInvoicePaymentMethodHandler::class,
-        Payment\Method\InvoicePaymentMethodHandler::class,
     ] as $paymentMethodHandler) {
         $services->set($paymentMethodHandler)->tag('payone_commerce_platform.payment_method_handler');
     }
