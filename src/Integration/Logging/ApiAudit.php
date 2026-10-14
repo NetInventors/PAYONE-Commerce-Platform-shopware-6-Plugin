@@ -15,6 +15,7 @@ final readonly class ApiAudit
     public function __construct(
         private LoggerInterface $logger,
         private SensitiveDataSanitizer $sanitizer,
+        private HttpExchangeRecorder $exchanges = new HttpExchangeRecorder(),
     ) {
     }
 
@@ -39,29 +40,56 @@ final readonly class ApiAudit
             'correlation_id' => bin2hex(random_bytes(16)),
         ];
 
+        $this->exchanges->begin();
+
         try {
             $result = $call($request);
-            $this->logger->info(
-                'PAYONE API request completed.',
-                $context + [
-                    'duration_ms' => $this->duration($started),
-                    'request'     => $this->sanitize($request),
-                    'response'    => $this->sanitize($result),
-                ],
-            );
-
-            return $result;
         } catch (\Throwable $error) {
             $this->logger->error(
                 'PAYONE API request failed.',
-                $context + [
-                    'duration_ms' => $this->duration($started),
-                    'request'     => $this->sanitize($request),
-                ] + $this->exceptionContext($error),
+                $context + ['duration_ms' => $this->duration($started)]
+                    + $this->trafficContext($this->exchanges->end(), $request)
+                    + $this->exceptionContext($error),
             );
 
             throw $error;
         }
+        $this->logger->info(
+            'PAYONE API request completed.',
+            $context + ['duration_ms' => $this->duration($started)]
+                + $this->trafficContext($this->exchanges->end(), $request, true, $result),
+        );
+
+        return $result;
+    }
+
+    /**
+     * Prefers the raw HTTP traffic; the DTOs are only a fallback when the call sent no HTTP request.
+     *
+     * @param list<array<string, mixed>> $exchanges
+     * @return array<string, mixed>
+     */
+    private function trafficContext(
+        array $exchanges,
+        object $request,
+        bool $completed = false,
+        mixed $result = null,
+    ): array {
+        if ([] === $exchanges) {
+            return ['request' => $this->sanitize($request)]
+                + ($completed ? ['response' => $this->sanitize($result)] : []);
+        }
+
+        return [
+            'http' => array_map(
+                // Bodies are sanitized one by one so their nesting depth starts fresh.
+                fn (array $exchange): array => array_map(
+                    fn (mixed $value): array|string|int|float|bool|null => $this->sanitize($value),
+                    $exchange,
+                ),
+                $exchanges,
+            ),
+        ];
     }
 
     private function duration(int $started): float

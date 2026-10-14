@@ -17,6 +17,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentIntentSdkMappe
 use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkQueryMapper;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
+use NetInventors\PayoneCommercePlatform\Integration\Logging\HttpExchangeRecorder;
 use NetInventors\PayoneCommercePlatform\Service\PayoneApiCredentialsProvider;
 use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -51,7 +52,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SdkQueryMapper::class);
     $services->set(SdkResponseMapper::class);
     $services->set(PayoneErrorMapper::class);
-    $services->set(SdkApiClientFactory::class);
+    $services->set(SdkApiClientFactory::class)
+        ->args([ service(HttpExchangeRecorder::class) ]);
 
     $services->set(PayoneApiCredentialsProvider::class)
         ->args([ service(PluginConfigFactory::class) ]);
