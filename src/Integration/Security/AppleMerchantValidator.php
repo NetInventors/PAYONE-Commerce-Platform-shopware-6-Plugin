@@ -7,11 +7,14 @@ namespace NetInventors\PayoneCommercePlatform\Integration\Security;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class AppleMerchantValidator
 {
+    private const DOMAIN_PATTERN = '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i';
+
     public function __construct(
         private PaymentSettings $settings,
         private string $projectDir,
@@ -38,7 +41,7 @@ final readonly class AppleMerchantValidator
         $displayName = ArrayData::string($extra, 'displayName');
         $passphrase  = ArrayData::string($extra, 'merchantPrivateKeyPassphrase');
 
-        if (!preg_match('/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i', $domain) || '' === $merchant
+        if (!preg_match(self::DOMAIN_PATTERN, $domain) || '' === $merchant
             || '' === $displayName) {
             throw new \InvalidArgumentException('Apple Pay merchant configuration is incomplete.');
         }
@@ -87,6 +90,27 @@ final readonly class AppleMerchantValidator
         }
 
         return $this->json->decodeArray($body, 16);
+    }
+
+    /**
+     * Whether validate() can start a session with this configuration. PCP offers no session validation for mass
+     * enablement, so only the merchant's own certificate counts.
+     */
+    public function isConfigured(ApplePayExtraConfig $config): bool
+    {
+        if ('MERCHANT_CERTIFICATE' !== $config->integrationType || '' === $config->merchantIdentifier
+            || '' === $config->displayName || !preg_match(self::DOMAIN_PATTERN, $config->domainName)) {
+            return false;
+        }
+
+        try {
+            $this->privateFile($config->merchantCertificatePath);
+            $this->privateFile($config->merchantPrivateKeyPath);
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
+
+        return true;
     }
 
     public static function allowedUrl(string $url): bool

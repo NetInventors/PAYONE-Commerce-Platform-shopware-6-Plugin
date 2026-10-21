@@ -50,4 +50,20 @@ final class StorefrontTemplateTest extends TestCase
             \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->decodeArray($element->getAttribute('data-pcp-payment-options')),
         );
     }
+
+    public function testApplePayButtonIsOnlyRenderedForAnAvailableApplePay(): void
+    {
+        $twig   = new Environment(new FilesystemLoader(__DIR__ . '/../../src/Resources/views'));
+        $render = static fn (array $pcp): string => $twig->render(
+            'storefront/component/payment/pcp-apple-pay-button.html.twig',
+            ['page' => ['extensions' => ['pcp' => new ArrayStruct($pcp)]], 'app' => ['request' => ['locale' => 'de-DE']]],
+        );
+
+        $html = $render(['method' => 'pcp_apple_pay']);
+        self::assertStringContainsString('src="https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js"', $html);
+        self::assertMatchesRegularExpression('/<apple-pay-button[^>]*data-pcp-apple-pay-button[^>]*locale="de-DE"[^>]*hidden/s', $html);
+
+        self::assertSame('', trim($render(['method' => 'pcp_apple_pay', 'unavailable' => true])));
+        self::assertSame('', trim($render(['method' => 'pcp_google_pay'])));
+    }
 }

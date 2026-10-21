@@ -142,3 +142,34 @@ test('Click to Pay receives the server amount and the configured presentation', 
     assert.equal(f.config.CTPConfig.uiConfig, undefined);
     assert.equal(f.config.customTextConfig.de.labels.cardNumber, 'Kartennummer');
 });
+
+test('Apple Pay replaces the submit button with Apple\'s button once it is ready', async (t) => {
+    const f = await fixture(t, 'pcp_debit');
+    let begun = 0;
+    f.form.insertAdjacentHTML('beforeend', '<apple-pay-button data-pcp-apple-pay-button hidden></apple-pay-button>');
+    const appleButton = f.document.querySelector('[data-pcp-apple-pay-button]');
+    f.instance.config.method = 'pcp_apple_pay';
+    f.window.ApplePaySession = class {
+        static canMakePayments() { return true; }
+        begin() { begun++; }
+    };
+    f.instance.ready = false;
+    f.instance.button.disabled = true;
+    // Clicks before the plugin is ready must not start a session.
+    appleButton.click();
+    await f.instance.start();
+    assert.equal(f.instance.button.hidden, true);
+    assert.equal(appleButton.hidden, false);
+    appleButton.click();
+    assert.equal(begun, 1);
+    assert.equal(f.instance.busy, true);
+    assert.equal(f.submissions, 0);
+});
+
+test('Apple\'s button stays hidden when Apple Pay is unavailable', async (t) => {
+    const f = await fixture(t, 'pcp_apple_pay');
+    f.form.insertAdjacentHTML('beforeend', '<apple-pay-button data-pcp-apple-pay-button hidden></apple-pay-button>');
+    assert.equal(f.document.querySelector('[data-pcp-apple-pay-button]').hidden, true);
+    assert.equal(f.instance.button.hidden, false);
+    assert.equal(f.el.querySelector('[data-pcp-error]').hidden, false);
+});
