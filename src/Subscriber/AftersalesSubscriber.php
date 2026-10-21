@@ -107,8 +107,7 @@ final readonly class AftersalesSubscriber implements EventSubscriberInterface
     /** @param TransactionRecord $transaction */
     private function isEligible(array $transaction): bool
     {
-        return 'pcp_invoice' !== $transaction['technical_name']
-            && !in_array($transaction['state'], ['new', 'failed', 'rejected', 'cancelled'], true)
+        return !in_array($transaction['state'], ['new', 'failed', 'rejected', 'cancelled'], true)
             && null !== $transaction['checkout_id']
             && false !== $this->settings->value('automaticAftersales', $transaction['sales_channel_id']);
     }

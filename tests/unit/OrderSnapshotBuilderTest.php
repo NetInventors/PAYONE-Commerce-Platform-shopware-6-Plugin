@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
 
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
+use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType;
 use NetInventors\PayoneCommercePlatform\Integration\Payment\OrderSnapshotBuilder;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ final class OrderSnapshotBuilderTest extends TestCase
             $this->transaction(446.35, [$set, $component, $promotion]),
             'merchant',
             'sw-transaction',
-            null,
+            $this->method(),
             [],
         );
 
@@ -58,7 +59,7 @@ final class OrderSnapshotBuilderTest extends TestCase
             $this->transaction(9.98, [$this->lineItem('product', 'Product', 9.98)]),
             'merchant',
             'sw-transaction',
-            null,
+            $this->method(),
             [],
         );
 
@@ -77,7 +78,7 @@ final class OrderSnapshotBuilderTest extends TestCase
         $language->setLocale($locale);
         $transaction->getOrder()?->setLanguage($language);
 
-        $request = $this->builder()->build($transaction, 'merchant', 'sw-transaction', null, []);
+        $request = $this->builder()->build($transaction, 'merchant', 'sw-transaction', $this->method(), []);
 
         self::assertSame('de', $request->customer->locale);
     }
@@ -85,6 +86,11 @@ final class OrderSnapshotBuilderTest extends TestCase
     private function builder(): OrderSnapshotBuilder
     {
         return new OrderSnapshotBuilder($this->createStub(EntityRepository::class));
+    }
+
+    private function method(): PaymentMethodDto
+    {
+        return $this->createStub(PaymentMethodDto::class);
     }
 
     /**

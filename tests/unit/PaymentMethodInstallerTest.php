@@ -6,7 +6,7 @@ namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
 
 use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
 use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentMethod\CardPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod\PayoneInvoicePaymentMethod;
+use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod\PayoneSecuredInvoicePaymentMethod;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -22,8 +22,8 @@ final class PaymentMethodInstallerTest extends TestCase
 {
     /**
      * After a failed payment, Shopware's order edit page only offers methods with "after order" enabled.
-     * Methods that work on an existing order must be offered there; invoice and the risk-checked BNPL
-     * methods must not be retried on an existing order.
+     * Methods that work on an existing order must be offered there; the risk-checked BNPL methods
+     * must not be retried on an existing order.
      */
     public function testAfterOrderPaymentIsEnabledForMethodsUsableOnExistingOrders(): void
     {
@@ -36,7 +36,6 @@ final class PaymentMethodInstallerTest extends TestCase
                 'pcp_card'                 => true,
                 'pcp_debit'                => true,
                 'pcp_google_pay'           => true,
-                'pcp_invoice'              => false,
                 'pcp_paypal_v2'            => true,
                 'pcp_secured_direct_debit' => false,
                 'pcp_secured_invoice'      => false,
@@ -52,13 +51,13 @@ final class PaymentMethodInstallerTest extends TestCase
     public function testExistingPaymentMethodsKeepTheirAfterOrderSetting(): void
     {
         $payloads = array_column(
-            $this->upsertedPayloads([CardPaymentMethod::UUID, PayoneInvoicePaymentMethod::UUID]),
+            $this->upsertedPayloads([CardPaymentMethod::UUID, PayoneSecuredInvoicePaymentMethod::UUID]),
             null,
             'technicalName',
         );
 
         self::assertArrayNotHasKey('afterOrderEnabled', $payloads['pcp_card']);
-        self::assertArrayNotHasKey('afterOrderEnabled', $payloads['pcp_invoice']);
+        self::assertArrayNotHasKey('afterOrderEnabled', $payloads['pcp_secured_invoice']);
         self::assertTrue($payloads['pcp_paypal_v2']['afterOrderEnabled']);
     }
 

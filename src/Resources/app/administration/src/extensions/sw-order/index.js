@@ -11,7 +11,6 @@ const PAYMENT_METHOD_SNIPPETS = {
     pcp_debit: 'pcpAdmin.paymentMethods.debit',
     pcp_secured_direct_debit: 'pcpAdmin.paymentMethods.securedDirectDebit',
     pcp_secured_invoice: 'pcpAdmin.paymentMethods.securedInvoice',
-    pcp_invoice: 'pcpAdmin.paymentMethods.invoice',
     pcp_card: 'pcpAdmin.paymentMethods.card',
     pcp_wero: 'pcpAdmin.paymentMethods.wero',
 };

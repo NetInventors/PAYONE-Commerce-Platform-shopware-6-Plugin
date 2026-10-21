@@ -14,9 +14,8 @@ Stand: 7. Oktober 2026. Grundlage sind das hochgeladene Plugin und die PCP-Notiz
 | SEPA-Lastschrift | IBAN-Format und Prüfziffer, Gläubiger-ID und Mandatszustimmung werden vor dem API-Aufruf geprüft. |
 | PAYONE gesicherter Rechnungskauf, 3390 | BNPL mit Fingerprinting, Geburtsdatum und Zustimmung. |
 | PAYONE gesicherte Lastschrift, 3392 | BNPL zusätzlich mit Bankdaten und Mandatszustimmung. |
-| Normaler Rechnungskauf | Manuelle Shopware-Rechnung; ein PCP-Checkout wird ohne Payment Execution angelegt. |
 
-**Normaler Rechnungskauf:** Im dokumentierten PCP-Vertrag ist kein Produkt für einen ungesicherten Online-Rechnungskauf ausgewiesen. Deshalb wird dafür kein Produktcode erfunden. Zahlungseingang und Rechnung werden in Shopware verwaltet; das Plugin meldet diese Bestellung nicht als bezahlt und führt dafür keine PCP-Captures oder Refunds aus. Ein späterer Wechsel von einer manuellen Rechnung zu einer elektronischen Zahlungsart bleibt möglich. Eine bereits laufende elektronische Zahlung muss dagegen zuerst geklärt sein.
+**Normaler Rechnungskauf:** PCP sieht keinen ungesicherten Online-Rechnungskauf vor, deshalb bietet das Plugin nur den gesicherten Rechnungskauf an.
 
 Express-Checkout, Ratenkauf und eine Speicherung wiederverwendbarer Karten- oder Wallet-Tokens im Plugin sind entsprechend dem vereinbarten Umfang nicht enthalten. Click-to-Pay-Funktionen beim Kartensystem bleiben über das Zahlungsprofil konfigurierbar.
 
@@ -77,7 +76,7 @@ Die Transportnamen müssen zur eigenen Shopware-Konfiguration passen. Der Worker
 
 Der neue PAYONE-Bestelltab zeigt Merchant-/Checkout-Zuordnung, Status, Zahlungsprofil, Aktionsjournal und automatische Vorgänge. Berechtigte Benutzer können den Status abgleichen und Captures, Stornos, Retouren/Refunds sowie die BNPL-Pause auslösen. Schreibende Aktionen benötigen Bestell- und Transaktions-Schreibrechte.
 
-Bei aktiviertem `automaticAftersales` werden vollständiger Versand, vollständige Retoure und Bestellstorno in eine dauerhafte Warteschlange übernommen. Mehrere Lieferungen werden über ihre Positionsmengen zugeordnet. Shopware-Status `shipped_partially` bzw. `returned_partially` enthält allein keine verlässlichen Einzelmengen; solche Teilaktionen werden im PAYONE-Tab mit expliziten Mengen ausgeführt. Bereits abgelehnte/stornierte Zahlungsversuche und manuelle Rechnungen werden dabei nicht automatisch erneut bearbeitet.
+Bei aktiviertem `automaticAftersales` werden vollständiger Versand, vollständige Retoure und Bestellstorno in eine dauerhafte Warteschlange übernommen. Mehrere Lieferungen werden über ihre Positionsmengen zugeordnet. Shopware-Status `shipped_partially` bzw. `returned_partially` enthält allein keine verlässlichen Einzelmengen; solche Teilaktionen werden im PAYONE-Tab mit expliziten Mengen ausgeführt. Bereits abgelehnte/stornierte Zahlungsversuche werden dabei nicht automatisch erneut bearbeitet.
 
 Ohne Mengenauswahl werden alle noch zulässigen Positionen verarbeitet. Vollständige Warenkorb-Aktionen verwenden `FULL` ohne Positionsliste. Bei einem finalen Teil-Capture werden verbleibende unversandte Mengen entsprechend der API storniert.
 
@@ -133,9 +132,9 @@ Die lokale Psalm-Konfiguration verwendet die bestehenden Net-Inventors-Regeln f�
 
 Getestet mit PHP 8.3.6, Shopware 6.7.14.2, PAYONE Server SDK 1.14.0, MariaDB 10.11.14, PHPUnit 11.5.57 und Node 24.19.0. Der Client-SDK-Stand ist exakt 1.4.0.
 
-- **112 PHP-Tests, 472 Assertions, keine Fehler oder übersprungenen Tests.** Darunter echte MariaDB-Migrationen/Constraints, Sperren, Webhook-Deduplizierung, Timeout-Recovery, Teilretouren, Capture-Journal, Rabattregeln, Rechnungswechsel, ursprüngliche Wallet-Währung, Click & Collect und bereinigte Datenbank-Logs.
+- **112 PHP-Tests, 472 Assertions, keine Fehler oder übersprungenen Tests.** Darunter echte MariaDB-Migrationen/Constraints, Sperren, Webhook-Deduplizierung, Timeout-Recovery, Teilretouren, Capture-Journal, Rabattregeln, ursprüngliche Wallet-Währung, Click & Collect und bereinigte Datenbank-Logs.
 - **9 Storefront-DOM-Tests erfolgreich.** Tokenizer-/Checkout-Trennung, doppelte Callbacks/Submits, erneute Zustimmungsprüfung, Tokenbereinigung, Apple-Pay-Fehler und CTP-Konfiguration sind abgedeckt.
-- PHP-Syntax geprüft für 271 Dateien; JSON und XML validiert. Symfony-Integration-Container inklusive aller neun Handler kompiliert; bestehende Wrapper-/DTO-/Endpoint-Strukturtests bestehen.
+- PHP-Syntax geprüft für 271 Dateien; JSON und XML validiert. Symfony-Integration-Container inklusive aller acht Handler kompiliert; bestehende Wrapper-/DTO-/Endpoint-Strukturtests bestehen.
 - Storefront-Webpack und Administration-Vite erfolgreich gebaut. Ausgelieferte Assets enthalten keine Sourcemaps.
 
 Die Integrationstests verwenden Shopware-Klassen, den echten Server SDK und eine isolierte MariaDB mit den benötigten Shopware-Tabellen. PAYONE-Gateway-Aufrufe und die StateMachineRegistry sind kontrollierte Test-Doubles. Die DOM-Tests verwenden Happy DOM und einen SDK-Test-Double. Ein vollständiger Shopware-Kernel mit realen Browser-/PSP-Zahlungen wurde hier nicht betrieben.

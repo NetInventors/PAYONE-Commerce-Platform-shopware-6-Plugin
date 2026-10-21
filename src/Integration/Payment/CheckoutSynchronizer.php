@@ -70,9 +70,7 @@ final readonly class CheckoutSynchronizer
         }
 
         $this->assertCheckoutMatchesTransaction($record, $snapshot);
-        $state = 'pcp_invoice' === $record['technical_name']
-            ? 'invoice'
-            : CheckoutSnapshot::state($snapshot, $record['amount']);
+        $state    = CheckoutSnapshot::state($snapshot, $record['amount']);
         $redirect = $checkout->paymentResult?->merchantAction?->redirectUrl;
 
         if (null !== $redirect && '' !== $redirect && !$this->validRedirect($redirect)) {
@@ -177,10 +175,6 @@ final readonly class CheckoutSynchronizer
     /** @param TransactionRecord $record */
     private function nextSync(array $record, string $state): string|null
     {
-        if ('invoice' === $state) {
-            return null;
-        }
-
         // The state sync leaves a failure to Shopware while the customer can still return. If the customer
         // never does, the failure has to be applied as soon as the window ends, not by the daily sync.
         $windowEnd = in_array($state, ['failed', 'cancelled'], true)

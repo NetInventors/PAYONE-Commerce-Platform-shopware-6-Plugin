@@ -75,7 +75,7 @@ final class IntegrationContainerTest extends TestCase
         $loader->load('payone.php');
         $loader->load('integration.php');
         $handlerIds = array_keys($container->findTaggedServiceIds('shopware.payment.method'));
-        self::assertCount(9, $handlerIds);
+        self::assertCount(8, $handlerIds);
 
         foreach ($handlerIds as $id) {
             $container->getDefinition($id)->setPublic(true);

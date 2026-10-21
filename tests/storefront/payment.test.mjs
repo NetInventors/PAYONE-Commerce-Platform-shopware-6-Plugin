@@ -5,7 +5,7 @@ import { compileFunction } from 'node:vm';
 import { Window } from 'happy-dom';
 
 const source = (await readFile(new URL('../../src/Resources/app/storefront/src/pcp-payment.plugin.js', import.meta.url), 'utf8'))
-    .replace(/^import .*;\n/gm, '').replace('export default class', 'class');
+    .replace(/^import [^;]*;\n/gm, '').replace('export default class', 'class');
 
 async function fixture(t, method = 'pcp_card', overrides = {}) {
     const window = new Window({ url: 'https://shop.example/checkout/confirm' });
@@ -99,7 +99,7 @@ test('failed token endpoint keeps the payment form unavailable', async (t) => {
 });
 
 test('an Apple Pay constructor error is handled without leaving checkout busy', async (t) => {
-    const f = await fixture(t, 'pcp_invoice');
+    const f = await fixture(t, 'pcp_debit');
     f.instance.config.method = 'pcp_apple_pay';
     f.window.ApplePaySession = class { constructor() { throw new Error('Unavailable device'); } };
     assert.equal(f.submit(), false);
@@ -115,7 +115,7 @@ test('ordinary SEPA submissions are protected against repeated submits', async (
 });
 
 test('Apple Pay fails when legal fields change before authorization', async (t) => {
-    const f = await fixture(t, 'pcp_invoice');
+    const f = await fixture(t, 'pcp_debit');
     let session;
     f.instance.config.method = 'pcp_apple_pay';
     f.window.ApplePaySession = class {
