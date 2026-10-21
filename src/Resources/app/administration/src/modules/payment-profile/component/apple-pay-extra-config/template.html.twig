@@ -45,6 +45,7 @@
             </sw-container>
         {% endblock %}
 
+        <div v-no-autofill>
         {% block payone_commerce_platform_apple_pay_extra_config_certificate_paths %}
             <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
                 {% block payone_commerce_platform_apple_pay_extra_config_merchant_certificate_path %}
@@ -72,6 +73,7 @@
                 :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpMerchantPrivateKeyPassphrase')"
             ></mt-password-field>
         {% endblock %}
+        </div>
 
         {% block payone_commerce_platform_apple_pay_extra_config_supported_networks_row %}
             <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
@@ -85,6 +87,36 @@
                     ></mt-select>
                 {% endblock %}
             </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_domain_association %}
+            <div class="pcp-apple-pay-domain-association">
+                <mt-textarea
+                    v-model="extraConfig.domainAssociation"
+                    :label="$t('payone-commerce-platform.apple-pay-extra-config.labelDomainAssociation')"
+                    :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpDomainAssociation')"
+                    :error="extraConfigErrors.domainAssociation"
+                ></mt-textarea>
+
+                <p class="pcp-apple-pay-domain-association__hint">
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.hintDomainAssociation') }}
+                    <code>{{ domainAssociationUrl }}</code>
+                </p>
+
+                <input
+                    ref="domainAssociationFile"
+                    type="file"
+                    hidden
+                    @change="onDomainAssociationFile"
+                >
+                <mt-button
+                    variant="secondary"
+                    size="small"
+                    @click="$refs.domainAssociationFile.click()"
+                >
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.buttonDomainAssociationFile') }}
+                </mt-button>
+            </div>
         {% endblock %}
     </mt-card>
 {% endblock %}

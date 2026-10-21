@@ -29,7 +29,12 @@
             "labelMerchantPrivateKeyPath": "Private key (private file path)",
             "helpMerchantPrivateKeyPath": "Absolute path to the private key for the Apple Pay merchant identity certificate. The file must be outside the public directory and readable by the shop.",
             "labelMerchantPrivateKeyPassphrase": "Private key passphrase",
-            "helpMerchantPrivateKeyPassphrase": "Passphrase for the private key. Leave empty if the key is not protected by a passphrase."
+            "helpMerchantPrivateKeyPassphrase": "Passphrase for the private key. Leave empty if the key is not protected by a passphrase.",
+            "labelDomainAssociation": "Domain verification file",
+            "helpDomainAssociation": "Content of the apple-developer-merchantid-domain-association file that Apple provides when you add the shop domain to the merchant ID (with Mass Enablement, PAYONE provides it). The shop serves it on every domain of this sales channel.",
+            "hintDomainAssociation": "Apple checks the file at:",
+            "buttonDomainAssociationFile": "Upload file",
+            "errorDomainAssociation": "The file may only contain text and must not exceed 64 KB."
         },
         "card-extra-config": {
             "generalCardTitle": "General",
