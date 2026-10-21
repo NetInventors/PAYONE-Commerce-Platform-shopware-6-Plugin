@@ -8,6 +8,7 @@ use NetInventors\PayoneCommercePlatform\Controller\StorefrontPaymentController;
 use NetInventors\PayoneCommercePlatform\Controller\WebhookController;
 use NetInventors\PayoneCommercePlatform\Integration\Aftersales;
 use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
+use NetInventors\PayoneCommercePlatform\Integration\Logging\HttpExchangeRecorder;
 use NetInventors\PayoneCommercePlatform\Integration\Payment;
 use NetInventors\PayoneCommercePlatform\Integration\Persistence\AftersalesQueueStore;
 use NetInventors\PayoneCommercePlatform\Integration\Persistence\OperationStore;
@@ -38,7 +39,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Security\StorefrontGuard::class);
     $services->set(Security\WebhookKeyResolver::class);
     $services->set(Security\AppleMerchantValidator::class)->arg('$projectDir', param('kernel.project_dir'));
-    $services->set(ApiAudit::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
+    // Shared by the SDK HTTP middleware and ApiAudit, so both must use this one instance.
+    $services->set(HttpExchangeRecorder::class);
+    $services->set(ApiAudit::class)
+        ->arg('$logger', service('monolog.logger.payone_commerce_platform'))
+        ->arg('$exchanges', service(HttpExchangeRecorder::class));
     $services->set(Payment\PaymentSettings::class);
     $services->set(Payment\PaymentInputValidator::class)->arg('$validator', service('validator'));
     $services->set(Payment\BnplInputValidator::class);

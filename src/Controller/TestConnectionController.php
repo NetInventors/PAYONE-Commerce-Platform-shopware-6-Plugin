@@ -10,6 +10,7 @@ use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneException;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
+use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
 use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
 use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
 use Psr\Log\LoggerInterface;
@@ -31,6 +32,7 @@ final class TestConnectionController extends AbstractController
         private readonly EntityRepository $paymentProfileRepository,
         private readonly LoggerInterface $payoneCommercePlatformLogger,
         private readonly PayoneGatewayFactoryInterface $payoneGatewayFactory,
+        private readonly ApiAudit $audit,
     ) {
     }
 
@@ -200,7 +202,13 @@ final class TestConnectionController extends AbstractController
                 $apiSecret,
                 'test' === $environment ? Environment::Test : Environment::Live,
             );
-            $this->payoneGatewayFactory->authenticationByCredentials($credentials)->createToken(new GetAuthenticationTokensRequest($merchantId));
+            $authentication = $this->payoneGatewayFactory->authenticationByCredentials($credentials);
+            $this->audit->call(
+                'authentication.test_connection',
+                new GetAuthenticationTokensRequest($merchantId),
+                static fn (GetAuthenticationTokensRequest $request) => $authentication->createToken($request),
+                ['type' => 'configuration', 'environment' => $environment],
+            );
 
             return ['success' => true];
         } catch (PayoneException $exception) {

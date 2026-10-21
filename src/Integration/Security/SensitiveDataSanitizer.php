@@ -9,12 +9,17 @@ final class SensitiveDataSanitizer
     /** @return array<array-key, mixed>|scalar|null */
     public function sanitize(mixed $value, int $depth = 0): array|string|int|float|bool|null
     {
-        if ($depth > 8) {
+        // Logged API responses start a few levels deep in the log context.
+        if ($depth > 16) {
             return '[truncated]';
         }
 
         if ($value instanceof \BackedEnum) {
             return $value->value;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format(\DATE_ATOM);
         }
 
         if ($value instanceof \Throwable) {

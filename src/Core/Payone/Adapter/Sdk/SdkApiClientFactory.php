@@ -7,6 +7,7 @@ namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
+use NetInventors\PayoneCommercePlatform\Integration\Logging\HttpExchangeRecorder;
 use PayoneCommercePlatform\Sdk\ApiClient\AuthenticationApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\CheckoutApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\CommerceCaseApiClient;
@@ -16,8 +17,13 @@ use PayoneCommercePlatform\Sdk\ApiClient\PaymentInformationApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\PaymentIntentApiClient;
 use PayoneCommercePlatform\Sdk\CommunicatorConfiguration;
 
-final class SdkApiClientFactory
+final readonly class SdkApiClientFactory
 {
+    public function __construct(
+        private HttpExchangeRecorder $exchanges,
+    ) {
+    }
+
     public function commerceCase(ApiCredentialsDto $credentials): CommerceCaseApiClient
     {
         return new CommerceCaseApiClient($this->createConfiguration($credentials));
@@ -60,6 +66,8 @@ final class SdkApiClientFactory
         }
         $hosts   = CommunicatorConfiguration::getPredefinedHosts();
         $hostKey = Environment::Test === $credentials->environment ? 'preprod' : 'prod';
+        $handler = \GuzzleHttp\HandlerStack::create();
+        $handler->push($this->exchanges->middleware(), HttpExchangeRecorder::MIDDLEWARE);
 
         return new CommunicatorConfiguration(
             apiKey: $credentials->apiKey,
@@ -68,6 +76,7 @@ final class SdkApiClientFactory
             integrator: 'NetInventors PayoneCommercePlatform',
             httpClient: new \GuzzleHttp\Client(
                 [
+                    'handler'         => $handler,
                     'connect_timeout' => 5.0,
                     'timeout'         => 20.0,
                     'allow_redirects' => false,

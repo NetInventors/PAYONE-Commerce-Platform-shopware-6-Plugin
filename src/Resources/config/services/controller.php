@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use NetInventors\PayoneCommercePlatform\Controller\TestConnectionController;
 use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
 use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
 use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -21,5 +22,6 @@ return static function (ContainerConfigurator $container): void {
             service('payone_commerce_platform_payment_profile.repository'),
             service('monolog.logger.payone_commerce_platform'),
             service(PayoneGatewayFactoryInterface::class),
+            service(ApiAudit::class),
         ]);
 };
