@@ -61,12 +61,31 @@ Component.register('payone-commerce-platform-log-detail', {
             return this.$t('payone-commerce-platform.log.detail.titleWithDate', { date });
         },
 
+        // Raw PAYONE traffic recorded by ApiAudit; shown in its own card instead of inside the context.
+        httpExchanges() {
+            const exchanges = this.logEntry?.context?.http;
+
+            return Array.isArray(exchanges) ? exchanges : [];
+        },
+
+        operation() {
+            const operation = this.logEntry?.context?.operation;
+
+            return 'string' === typeof operation && '' !== operation ? operation : null;
+        },
+
         formattedContext() {
-            if (!this.logEntry?.context || 0 === Object.keys(this.logEntry.context).length) {
+            if (!this.logEntry?.context) {
                 return null;
             }
 
-            return JSON.stringify(this.logEntry.context, null, 2);
+            const { http, ...context } = this.logEntry.context;
+
+            if (0 === Object.keys(context).length) {
+                return null;
+            }
+
+            return JSON.stringify(context, null, 2);
         },
 
         formattedExtra() {
@@ -79,6 +98,13 @@ Component.register('payone-commerce-platform-log-detail', {
 
         dateFilter() {
             return Shopware.Filter.getByName('date');
+        },
+    },
+
+    watch: {
+        // The router reuses this page when going from one log entry straight to another.
+        logId() {
+            this.loadLogEntry();
         },
     },
 
@@ -131,6 +157,35 @@ Component.register('payone-commerce-platform-log-detail', {
 
         getEnvironmentLabel(environment) {
             return this.$t('payone-commerce-platform.log.environment.' + environment);
+        },
+
+        formatBody(body) {
+            if (null === body || undefined === body) {
+                return null;
+            }
+
+            // Bodies that are not JSON are logged as a short placeholder string.
+            return 'string' === typeof body ? body : JSON.stringify(body, null, 2);
+        },
+
+        getStatusVariant(exchange) {
+            if (!exchange.status_code || exchange.status_code >= 400) {
+                return 'danger';
+            }
+
+            return exchange.status_code >= 300 ? 'warning' : 'success';
+        },
+
+        getExchangePath(uri) {
+            try {
+                return new URL(uri).pathname;
+            } catch {
+                return uri;
+            }
+        },
+
+        formatDuration(durationMs) {
+            return 'number' === typeof durationMs ? `${Math.round(durationMs)} ms` : null;
         },
 
         onCancel() {

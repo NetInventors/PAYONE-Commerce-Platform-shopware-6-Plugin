@@ -412,6 +412,7 @@
                 "cardTitle": "Log-Details",
                 "level": "Level",
                 "message": "Nachricht",
+                "operation": "Vorgang",
                 "channel": "Kanal",
                 "environment": "Umgebung",
                 "processId": "Prozess-ID",
@@ -419,7 +420,12 @@
                 "order": "Bestellung",
                 "createdAt": "Erstellt am",
                 "contextCardTitle": "Kontext",
-                "extraCardTitle": "Extra"
+                "extraCardTitle": "Extra",
+                "httpCardTitle": "API-Kommunikation",
+                "request": "Request",
+                "response": "Response",
+                "noBody": "Kein Inhalt",
+                "noResponse": "Keine Antwort"
             },
             "sidebar-filter": {
                 "title": "Filter",

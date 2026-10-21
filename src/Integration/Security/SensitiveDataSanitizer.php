@@ -6,6 +6,15 @@ namespace NetInventors\PayoneCommercePlatform\Integration\Security;
 
 final class SensitiveDataSanitizer
 {
+    /**
+     * Technical fields whose names happen to match a sensitive pattern, e.g. "authorizationMode" contains
+     * "authorization". Product names (line item labels, invoice descriptions) are not personal data either.
+     */
+    private const TECHNICAL_KEYS = [
+        'authorizationmode',
+        'dateofsignature',
+    ];
+
     /** @return array<array-key, mixed>|scalar|null */
     public function sanitize(mixed $value, int $depth = 0): array|string|int|float|bool|null
     {
@@ -48,14 +57,13 @@ final class SensitiveDataSanitizer
                     )
                         ?? '',
                 );
-                $sensitive = preg_match(
-                    '/token|secret|password|authorization|apikey|signature|iban|bic|bankaccount|accountnumber|accountholder|cardnumber|cardholder|expiry|cvv|cvc|cryptogram|encrypted|ephemeral|publickeyhash|email|phone|ipaddress|useragent|billingaddress|shippingaddress|dateofbirth|fiscalnumber|firstname|surname|lastname|personalname|personalinformation|contactdetails|companyname|returnreason|description|narrative|paymentinstructions|payee/i',
+                $sensitive = !in_array($normalized, self::TECHNICAL_KEYS, true) && (preg_match(
+                    '/token|secret|password|authorization|apikey|signature|iban|bic|bankaccount|accountnumber|accountholder|cardnumber|cardholder|expiry|cvv|cvc|cryptogram|encrypted|ephemeral|publickeyhash|email|phone|ipaddress|useragent|billingaddress|shippingaddress|dateofbirth|fiscalnumber|firstname|surname|lastname|personalname|personalinformation|contactdetails|companyname|returnreason|narrative|paymentinstructions|payee/i',
                     $normalized,
                 )
                     || in_array(
                         $normalized,
                         [
-                        'label',
                         'name',
                         'street',
                         'housenumber',
@@ -64,7 +72,7 @@ final class SensitiveDataSanitizer
                         'zipcode',
                     ],
                         true,
-                    );
+                    ));
                 $identifier = in_array(
                     $normalized,
                     [

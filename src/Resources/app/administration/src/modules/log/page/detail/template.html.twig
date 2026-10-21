@@ -48,6 +48,13 @@
                                     </div>
                                 {% endblock %}
 
+                                {% block payone_commerce_platform_log_detail_operation %}
+                                    <div class="pcp-log-detail-row" v-if="operation">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.operation') }}</span>
+                                        <code class="pcp-log-detail-code">{{ operation }}</code>
+                                    </div>
+                                {% endblock %}
+
                                 {% block payone_commerce_platform_log_detail_channel %}
                                     <div class="pcp-log-detail-row">
                                         <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.channel') }}</span>
@@ -114,6 +121,75 @@
                             </div>
 
                             <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>
+                        </mt-card>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_log_detail_http_card %}
+                        <mt-card
+                            v-if="logEntry && httpExchanges.length"
+                            position-identifier="payone-commerce-platform-log-detail-http-card"
+                            :title="$t('payone-commerce-platform.log.detail.httpCardTitle')"
+                        >
+                            <div
+                                v-for="(exchange, index) in httpExchanges"
+                                :key="index"
+                                class="pcp-log-detail-exchange"
+                            >
+                                {% block payone_commerce_platform_log_detail_http_exchange_header %}
+                                    <div class="pcp-log-detail-exchange__header">
+                                        <code class="pcp-log-detail-code">{{ exchange.method }}</code>
+                                        <code
+                                            class="pcp-log-detail-exchange__path"
+                                            :title="exchange.uri"
+                                        >{{ getExchangePath(exchange.uri) }}</code>
+                                        <sw-label
+                                            :variant="getStatusVariant(exchange)"
+                                            appearance="pill"
+                                        >
+                                            {{ exchange.status_code || $t('payone-commerce-platform.log.detail.noResponse') }}
+                                        </sw-label>
+                                        <span
+                                            v-if="formatDuration(exchange.duration_ms)"
+                                            class="pcp-log-detail-exchange__duration"
+                                        >{{ formatDuration(exchange.duration_ms) }}</span>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_http_exchange_error %}
+                                    <mt-banner
+                                        v-if="exchange.error"
+                                        variant="critical"
+                                    >
+                                        {{ exchange.error }}
+                                    </mt-banner>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_http_exchange_request %}
+                                    <h4 class="pcp-log-detail-exchange__title">
+                                        {{ $t('payone-commerce-platform.log.detail.request') }}
+                                    </h4>
+                                    <pre
+                                        v-if="formatBody(exchange.request)"
+                                        class="pcp-log-detail-json"
+                                    ><code>{{ formatBody(exchange.request) }}</code></pre>
+                                    <p v-else class="pcp-log-detail-exchange__empty">
+                                        {{ $t('payone-commerce-platform.log.detail.noBody') }}
+                                    </p>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_http_exchange_response %}
+                                    <h4 class="pcp-log-detail-exchange__title">
+                                        {{ $t('payone-commerce-platform.log.detail.response') }}
+                                    </h4>
+                                    <pre
+                                        v-if="formatBody(exchange.response)"
+                                        class="pcp-log-detail-json"
+                                    ><code>{{ formatBody(exchange.response) }}</code></pre>
+                                    <p v-else class="pcp-log-detail-exchange__empty">
+                                        {{ $t('payone-commerce-platform.log.detail.noBody') }}
+                                    </p>
+                                {% endblock %}
+                            </div>
                         </mt-card>
                     {% endblock %}
 
