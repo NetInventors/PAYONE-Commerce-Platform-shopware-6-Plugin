@@ -39,6 +39,6 @@ class ApplePayDomainAssociationTest extends TestCase
 
     private function config(string $file): ApplePayExtraConfig
     {
-        return new ApplePayExtraConfig('merchant.shop', 'Shop', 'MERCHANT_CERTIFICATE', 'shop.example', ['visa'], '', '', '', $file);
+        return new ApplePayExtraConfig('merchant.shop', 'Shop', 'MERCHANT_CERTIFICATE', 'shop.example', ['visa'], $file);
     }
 }

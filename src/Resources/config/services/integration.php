@@ -25,7 +25,6 @@ use NetInventors\PayoneCommercePlatform\Subscriber\AftersalesSubscriber;
 use NetInventors\PayoneCommercePlatform\Subscriber\CheckoutSubscriber;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
-use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
@@ -39,7 +38,9 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Security\WebhookSignature::class);
     $services->set(Security\StorefrontGuard::class);
     $services->set(Security\WebhookKeyResolver::class);
-    $services->set(Security\AppleMerchantValidator::class)->arg('$projectDir', param('kernel.project_dir'));
+    $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore::class)
+        ->arg('$privateFilesystem', service('shopware.filesystem.private'));
+    $services->set(Security\AppleMerchantValidator::class);
     // Shared by the SDK HTTP middleware and ApiAudit, so both must use this one instance.
     $services->set(HttpExchangeRecorder::class);
     $services->set(ApiAudit::class)
@@ -86,6 +87,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayDomainAssociation::class);
     $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayBrowserSupport::class);
     $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\ApplePayAvailabilitySubscriber::class);
+    $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\ApplePayCertificateCleanupSubscriber::class);
     $services->set(\NetInventors\PayoneCommercePlatform\Provider\Wero\WeroAvailability::class);
     $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\WeroAvailabilitySubscriber::class);
     $services->set(WebhookProcessor::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));

@@ -4,37 +4,29 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
+use League\Flysystem\Filesystem;
+use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use NetInventors\PayoneCommercePlatform\Integration\Security\AppleMerchantValidator;
 use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayBrowserSupport;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
 use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 
 class ApplePayAvailabilityTest extends TestCase
 {
-    private string $projectDir;
+    private const PROFILE = '0123456789abcdef0123456789abcdef';
+
+    private ApplePayCertificateStore $certificates;
 
     protected function setUp(): void
     {
-        $this->projectDir = sys_get_temp_dir() . '/pcp-apple-' . bin2hex(random_bytes(4));
-        mkdir($this->projectDir . '/public', 0o777, true);
-        mkdir($this->projectDir . '/config/apple-pay', 0o777, true);
-        touch($this->projectDir . '/config/apple-pay/merchant_id.pem');
-        touch($this->projectDir . '/config/apple-pay/merchant_id.key');
-        touch($this->projectDir . '/public/merchant_id.key');
-    }
-
-    protected function tearDown(): void
-    {
-        foreach (['config/apple-pay/merchant_id.pem', 'config/apple-pay/merchant_id.key', 'public/merchant_id.key'] as $file) {
-            unlink($this->projectDir . '/' . $file);
-        }
-
-        foreach (['config/apple-pay', 'config', 'public', ''] as $dir) {
-            rmdir($this->projectDir . '/' . $dir);
-        }
+        $this->certificates  = new ApplePayCertificateStore(new Filesystem(new InMemoryFilesystemAdapter()));
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        $this->certificates->saveCertificate(self::PROFILE, $certificate);
+        $this->certificates->savePrivateKey(self::PROFILE, $key, '');
     }
 
     /** @return iterable<string, array{string|null, bool}> */
@@ -66,7 +58,7 @@ class ApplePayAvailabilityTest extends TestCase
 
     public function testMerchantCertificateSetupCountsAsConfigured(): void
     {
-        self::assertTrue($this->validator()->isConfigured($this->config()));
+        self::assertTrue($this->validator()->isConfigured($this->config(), self::PROFILE));
     }
 
     public function testIncompleteOrUnusableSetupsAreNotConfigured(): void
@@ -74,20 +66,21 @@ class ApplePayAvailabilityTest extends TestCase
         $validator = $this->validator();
 
         // PCP offers no session validation for mass enablement.
-        self::assertFalse($validator->isConfigured($this->config(integrationType: 'MASS_ENABLEMENT')));
-        self::assertFalse($validator->isConfigured($this->config(merchantIdentifier: '')));
-        self::assertFalse($validator->isConfigured($this->config(displayName: '')));
-        self::assertFalse($validator->isConfigured($this->config(domainName: 'not a domain')));
-        self::assertFalse($validator->isConfigured($this->config(certificate: 'config/apple-pay/missing.pem')));
-        self::assertFalse($validator->isConfigured($this->config(key: 'public/merchant_id.key')));
+        self::assertFalse($validator->isConfigured($this->config(integrationType: 'MASS_ENABLEMENT'), self::PROFILE));
+        self::assertFalse($validator->isConfigured($this->config(merchantIdentifier: ''), self::PROFILE));
+        self::assertFalse($validator->isConfigured($this->config(displayName: ''), self::PROFILE));
+        self::assertFalse($validator->isConfigured($this->config(domainName: 'not a domain'), self::PROFILE));
+
+        $this->certificates->delete(self::PROFILE, 'privateKey');
+        self::assertFalse($validator->isConfigured($this->config(), self::PROFILE));
     }
 
     private function validator(): AppleMerchantValidator
     {
-        // isConfigured() only reads the given profile config, not the payment settings.
-        $settings = (new \ReflectionClass(PaymentSettings::class))->newInstanceWithoutConstructor();
+        // isConfigured() only reads the given profile config and the certificate store.
+        $profiles = (new \ReflectionClass(PaymentProfileResolver::class))->newInstanceWithoutConstructor();
 
-        return new AppleMerchantValidator($settings, $this->projectDir, new MockHttpClient(), JsonSerializerFactory::create());
+        return new AppleMerchantValidator($profiles, $this->certificates, new MockHttpClient(), JsonSerializerFactory::create());
     }
 
     private function config(
@@ -95,8 +88,6 @@ class ApplePayAvailabilityTest extends TestCase
         string $merchantIdentifier = 'merchant.de.example.shop',
         string $displayName = 'Example Shop',
         string $domainName = 'shop.example.de',
-        string $certificate = 'config/apple-pay/merchant_id.pem',
-        string $key = 'config/apple-pay/merchant_id.key',
     ): ApplePayExtraConfig {
         return new ApplePayExtraConfig(
             $merchantIdentifier,
@@ -104,9 +95,6 @@ class ApplePayAvailabilityTest extends TestCase
             $integrationType,
             $domainName,
             ['visa', 'masterCard'],
-            $this->projectDir . '/' . $certificate,
-            $this->projectDir . '/' . $key,
-            '',
         );
     }
 }

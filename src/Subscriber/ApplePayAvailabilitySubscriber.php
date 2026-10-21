@@ -57,12 +57,18 @@ final readonly class ApplePayAvailabilitySubscriber implements EventSubscriberIn
     private function isConfigured(CheckoutConfirmPageLoadedEvent|AccountEditOrderPageLoadedEvent $event): bool
     {
         $context = $event->getSalesChannelContext();
-        $config  = $this->profiles->resolveEffectiveConfig(
+        $profile = $this->profiles->resolveProfile(
+            ApplePayPaymentMethod::UUID,
+            $context->getSalesChannelId(),
+            $context->getContext(),
+        );
+        $config = $this->profiles->resolveEffectiveConfig(
             ApplePayPaymentMethod::UUID,
             $context->getSalesChannelId(),
             $context->getContext(),
         )?->getExtraConfig();
 
-        return $config instanceof ApplePayExtraConfig && $this->merchantValidator->isConfigured($config);
+        return null !== $profile && $config instanceof ApplePayExtraConfig
+            && $this->merchantValidator->isConfigured($config, $profile->getId());
     }
 }

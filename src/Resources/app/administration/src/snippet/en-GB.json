@@ -24,17 +24,38 @@
                 "discover": "Discover",
                 "jcb": "JCB"
             },
-            "labelMerchantCertificatePath": "Merchant certificate (private file path)",
-            "helpMerchantCertificatePath": "Absolute path to the Apple Pay merchant identity certificate. The file must be outside the public directory and readable by the shop.",
-            "labelMerchantPrivateKeyPath": "Private key (private file path)",
-            "helpMerchantPrivateKeyPath": "Absolute path to the private key for the Apple Pay merchant identity certificate. The file must be outside the public directory and readable by the shop.",
-            "labelMerchantPrivateKeyPassphrase": "Private key passphrase",
-            "helpMerchantPrivateKeyPassphrase": "Passphrase for the private key. Leave empty if the key is not protected by a passphrase.",
             "labelDomainAssociation": "Domain verification file",
             "helpDomainAssociation": "Content of the apple-developer-merchantid-domain-association file that Apple provides when you add the shop domain to the merchant ID (with Mass Enablement, PAYONE provides it). The shop serves it on every domain of this sales channel.",
             "hintDomainAssociation": "Apple checks the file at:",
             "buttonDomainAssociationFile": "Upload file",
-            "errorDomainAssociation": "The file may only contain text and must not exceed 64 KB."
+            "errorDomainAssociation": "The file may only contain text and must not exceed 64 KB.",
+            "certificate": {
+                "title": "Merchant identity certificate",
+                "help": "Certificate and private key the shop uses to identify itself to Apple. Both are only stored in the shop's private filesystem and cannot be downloaded again.",
+                "saveFirst": "Save the profile to upload certificate and key.",
+                "labelCertificate": "Certificate (.cer or .pem)",
+                "labelPrivateKey": "Private key (.key or .pem)",
+                "labelPassphrase": "Key passphrase",
+                "helpPassphrase": "Only needed for the upload if the key is protected. The passphrase is not stored.",
+                "missing": "Not uploaded",
+                "stored": "Uploaded",
+                "validTo": "Valid until {date}",
+                "expiredOn": "Expired on {date}",
+                "buttonUpload": "Upload",
+                "buttonReplace": "Replace",
+                "buttonRemove": "Remove",
+                "notMatching": "The private key does not match the certificate. Upload the matching pair.",
+                "merchantMismatch": "The certificate belongs to merchant ID {certificate}, but the profile contains a different one.",
+                "error": {
+                    "invalidFile": "The file is empty or larger than 64 KB.",
+                    "invalidCertificate": "The file is not a valid certificate.",
+                    "certificateExpired": "The certificate has expired.",
+                    "invalidPrivateKey": "The file is not a valid private key, or the key is protected by a passphrase.",
+                    "invalidPassphrase": "The key cannot be opened with this passphrase.",
+                    "notFound": "The payment profile was not found.",
+                    "unknown": "The action failed. Please try again."
+                }
+            }
         },
         "card-extra-config": {
             "generalCardTitle": "General",
