@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace NetInventors\PayoneCommercePlatform\Integration\Security;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
 use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use Shopware\Core\Framework\Context;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class AppleMerchantValidator
 {
+    private const DOMAIN_PATTERN = '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i';
+
     public function __construct(
-        private PaymentSettings $settings,
-        private string $projectDir,
+        private PaymentProfileResolver $profiles,
+        private ApplePayCertificateStore $certificates,
         private HttpClientInterface $httpClient,
         private JsonSerializer $json,
     ) {
@@ -26,29 +30,81 @@ final readonly class AppleMerchantValidator
         if (!self::allowedUrl($url)) {
             throw new \InvalidArgumentException('Invalid Apple merchant validation URL.');
         }
-        $extra = $this->settings->extra(
+        $profile = $this->profiles->resolveProfile(
             $context->getPaymentMethod()->getId(),
             $context->getSalesChannelId(),
             $context->getContext(),
         );
-        $cert        = $this->privateFile(ArrayData::string($extra, 'merchantCertificatePath'));
-        $key         = $this->privateFile(ArrayData::string($extra, 'merchantPrivateKeyPath'));
-        $domain      = ArrayData::string($extra, 'domainName');
-        $merchant    = ArrayData::string($extra, 'merchantIdentifier');
-        $displayName = ArrayData::string($extra, 'displayName');
-        $passphrase  = ArrayData::string($extra, 'merchantPrivateKeyPassphrase');
+        $config = null === $profile ? null : $this->config(
+            $context->getPaymentMethod()->getId(),
+            $context->getSalesChannelId(),
+            $context->getContext(),
+        );
 
-        if (!preg_match('/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i', $domain) || '' === $merchant
-            || '' === $displayName) {
+        if (null === $profile || null === $config || !$this->isConfigured($config, $profile->getId())) {
             throw new \InvalidArgumentException('Apple Pay merchant configuration is incomplete.');
         }
+
+        // The request goes out lazily, so the whole exchange has to happen while the local files exist.
+        return $this->certificates->withLocalFiles(
+            $profile->getId(),
+            fn (string $certificate, string $privateKey): array => $this->startSession(
+                $url,
+                $config,
+                $certificate,
+                $privateKey,
+            ),
+        );
+    }
+
+    /**
+     * Whether validate() can start a session with this configuration. PCP offers no session validation for mass
+     * enablement, so only the merchant's own certificate counts.
+     */
+    public function isConfigured(ApplePayExtraConfig $config, string $profileId): bool
+    {
+        return 'MERCHANT_CERTIFICATE' === $config->integrationType
+            && '' !== $config->merchantIdentifier
+            && '' !== $config->displayName
+            && preg_match(self::DOMAIN_PATTERN, $config->domainName)
+            && $this->certificates->isUsable($profileId);
+    }
+
+    public static function allowedUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+
+        return is_array($parts) && 'https' === ($parts['scheme'] ?? '')
+            && in_array(
+                $parts['host'] ?? '',
+                ['apple-pay-gateway.apple.com', 'apple-pay-gateway-cert.apple.com'],
+                true,
+            )
+            && (!isset($parts['port']) || 443 === $parts['port'])
+            && !isset($parts['user'])
+            && !isset($parts['pass'])
+            && !isset($parts['query'])
+            && !isset($parts['fragment'])
+            && '/paymentservices/startSession' === ($parts['path'] ?? '')
+            && !preg_match('/[\x00-\x20\x7f]/', $url);
+    }
+
+    private function config(string $paymentMethodId, string $salesChannelId, Context $context): ApplePayExtraConfig|null
+    {
+        $config = $this->profiles->resolveEffectiveConfig($paymentMethodId, $salesChannelId, $context)?->getExtraConfig();
+
+        return $config instanceof ApplePayExtraConfig ? $config : null;
+    }
+
+    /** @return array<array-key, mixed> */
+    private function startSession(string $url, ApplePayExtraConfig $config, string $certificate, string $privateKey): array
+    {
         $response = $this->httpClient->request(
             'POST',
             $url,
             [
-                'local_cert'    => $cert,
-                'local_pk'      => $key,
-                'passphrase'    => $passphrase,
+                'local_cert'    => $certificate,
+                'local_pk'      => $privateKey,
                 'timeout'       => 5.0,
                 'max_duration'  => 15.0,
                 'max_redirects' => 0,
@@ -58,10 +114,10 @@ final readonly class AppleMerchantValidator
                 'headers'       => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
                 'body'          => $this->json->encode(
                     [
-                        'merchantIdentifier' => $merchant,
-                        'displayName'        => $displayName,
+                        'merchantIdentifier' => $config->merchantIdentifier,
+                        'displayName'        => $config->displayName,
                         'initiative'         => 'web',
-                        'initiativeContext'  => $domain,
+                        'initiativeContext'  => $config->domainName,
                     ],
                 ),
             ],
@@ -87,39 +143,5 @@ final readonly class AppleMerchantValidator
         }
 
         return $this->json->decodeArray($body, 16);
-    }
-
-    public static function allowedUrl(string $url): bool
-    {
-        $parts = parse_url($url);
-
-        return is_array($parts) && 'https' === ($parts['scheme'] ?? '')
-            && in_array(
-                $parts['host'] ?? '',
-                ['apple-pay-gateway.apple.com', 'apple-pay-gateway-cert.apple.com'],
-                true,
-            )
-            && (!isset($parts['port']) || 443 === $parts['port'])
-            && !isset($parts['user'])
-            && !isset($parts['pass'])
-            && !isset($parts['query'])
-            && !isset($parts['fragment'])
-            && '/paymentservices/startSession' === ($parts['path'] ?? '')
-            && !preg_match('/[\x00-\x20\x7f]/', $url);
-    }
-
-    private function privateFile(string $path): string
-    {
-        $real   = realpath($path);
-        $public = realpath($this->projectDir . '/public');
-
-        if (false === $real || !is_file($real) || !is_readable($real)
-            || false !== $public && ($real === $public || str_starts_with($real, $public . DIRECTORY_SEPARATOR))) {
-            throw new \InvalidArgumentException(
-                'Apple merchant certificate/key must be a readable private file outside the public directory.',
-            );
-        }
-
-        return $real;
     }
 }

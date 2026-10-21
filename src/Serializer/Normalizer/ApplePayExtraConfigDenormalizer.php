@@ -34,9 +34,6 @@ final class ApplePayExtraConfigDenormalizer implements DenormalizerInterface
             integrationType: (string) ($data['integrationType'] ?? 'MERCHANT_CERTIFICATE'),
             domainName: (string) ($data['domainName'] ?? ''),
             supportedNetworks: $supportedNetworks,
-            merchantCertificatePath: (string) ($data['merchantCertificatePath'] ?? ''),
-            merchantPrivateKeyPath: (string) ($data['merchantPrivateKeyPath'] ?? ''),
-            merchantPrivateKeyPassphrase: (string) ($data['merchantPrivateKeyPassphrase'] ?? ''),
             domainAssociation: (string) ($data['domainAssociation'] ?? ''),
         );
     }

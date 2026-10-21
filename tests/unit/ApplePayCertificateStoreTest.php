@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+
+use League\Flysystem\Filesystem;
+use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateException;
+use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
+use PHPUnit\Framework\TestCase;
+
+class ApplePayCertificateStoreTest extends TestCase
+{
+    private const PROFILE = '0123456789abcdef0123456789abcdef';
+
+    private Filesystem $filesystem;
+
+    private ApplePayCertificateStore $store;
+
+    protected function setUp(): void
+    {
+        $this->filesystem = new Filesystem(new InMemoryFilesystemAdapter());
+        $this->store      = new ApplePayCertificateStore($this->filesystem);
+    }
+
+    public function testCertificateAsDownloadedFromAppleAndAMatchingKeyMakeTheProfileUsable(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        // Apple hands out the certificate as DER (.cer).
+        $this->store->saveCertificate(self::PROFILE, ApplePayCertificateFactory::der($certificate));
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+
+        $status = $this->store->status(self::PROFILE);
+        self::assertSame('merchant.de.example.shop', $status['certificate']['merchantIdentifier'] ?? null);
+        self::assertFalse($status['certificate']['expired'] ?? true);
+        self::assertTrue($status['privateKey']);
+        self::assertTrue($status['matching']);
+        self::assertTrue($this->store->isUsable(self::PROFILE));
+    }
+
+    public function testStatusNeverContainsCertificateOrKey(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+
+        $json = json_encode($this->store->status(self::PROFILE), \JSON_THROW_ON_ERROR);
+        self::assertStringNotContainsString('BEGIN', $json);
+        self::assertStringNotContainsString(substr(ApplePayCertificateFactory::body($key), 0, 40), $json);
+    }
+
+    public function testAPassphraseIsOnlyNeededForTheUploadAndNotKept(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+
+        try {
+            $this->store->savePrivateKey(self::PROFILE, $key, 'wrong');
+            self::fail('A wrong passphrase must be rejected.');
+        } catch (ApplePayCertificateException $error) {
+            self::assertSame('invalidPassphrase', $error->getMessage());
+        }
+        $this->store->savePrivateKey(self::PROFILE, $key, 'secret');
+
+        $stored = $this->filesystem->read('payone-commerce-platform/apple-pay/' . self::PROFILE . '/merchant_id.key');
+        self::assertStringNotContainsString('ENCRYPTED', $stored);
+        self::assertTrue($this->store->isUsable(self::PROFILE));
+    }
+
+    public function testMismatchedOrExpiredPairsAreNotUsable(): void
+    {
+        [$certificate] = ApplePayCertificateFactory::pair();
+        [, $otherKey]  = ApplePayCertificateFactory::pair();
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $otherKey, '');
+
+        self::assertFalse($this->store->status(self::PROFILE)['matching']);
+        self::assertFalse($this->store->isUsable(self::PROFILE));
+
+        // Valid for zero days, so it expires the moment it is issued.
+        [$expired] = ApplePayCertificateFactory::pair(days: 0);
+        $this->expectExceptionMessage('certificateExpired');
+        $this->store->saveCertificate(self::PROFILE, $expired);
+    }
+
+    public function testInvalidUploadsAreRejected(): void
+    {
+        foreach ([
+            ['certificate', 'not a certificate', 'invalidCertificate'],
+            ['certificate', '', 'invalidFile'],
+            ['certificate', str_repeat('A', 65537), 'invalidFile'],
+            ['privateKey', 'not a key', 'invalidPrivateKey'],
+        ] as [$type, $content, $error]) {
+            try {
+                'certificate' === $type
+                    ? $this->store->saveCertificate(self::PROFILE, $content)
+                    : $this->store->savePrivateKey(self::PROFILE, $content, '');
+                self::fail(sprintf('%s upload "%s" must be rejected.', $type, substr($content, 0, 20)));
+            } catch (ApplePayCertificateException $exception) {
+                self::assertSame($error, $exception->getMessage());
+            }
+        }
+        self::assertSame([], $this->filesystem->listContents('', true)->toArray());
+    }
+
+    public function testLocalCopiesAreOwnerOnlyAndRemovedAfterUse(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+
+        $paths = $this->store->withLocalFiles(self::PROFILE, static function (string $certificatePath, string $keyPath): array {
+            self::assertSame(0o600, fileperms($keyPath) & 0o777);
+            self::assertStringContainsString('BEGIN CERTIFICATE', (string) file_get_contents($certificatePath));
+
+            return [$certificatePath, $keyPath];
+        });
+
+        self::assertFileDoesNotExist($paths[0]);
+        self::assertFileDoesNotExist($paths[1]);
+    }
+
+    public function testDeletingAProfileRemovesBothFilesAndForeignIdsAreRejected(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+        $this->store->deleteAll(self::PROFILE);
+
+        self::assertSame(['certificate' => null, 'privateKey' => false, 'matching' => null], $this->store->status(self::PROFILE));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->store->status('../../etc');
+    }
+}

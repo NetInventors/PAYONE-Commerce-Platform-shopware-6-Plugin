@@ -52,6 +52,7 @@ final class IntegrationContainerTest extends TestCase
         $container->register('serializer', \Symfony\Component\Serializer\Serializer::class)->setSynthetic(true)->setPublic(true);
         $container->register('validator', \Symfony\Component\Validator\Validator\ValidatorInterface::class)->setSynthetic(true)->setPublic(true);
         $container->register('monolog.logger.payone_commerce_platform', LoggerInterface::class)->setSynthetic(true)->setPublic(true);
+        $container->register('shopware.filesystem.private', \League\Flysystem\FilesystemOperator::class)->setSynthetic(true)->setPublic(true);
         $container->register(
             'service_container',
             \Symfony\Component\DependencyInjection\ContainerInterface::class,

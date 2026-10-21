@@ -74,6 +74,27 @@ export default class PcpPaymentPlugin extends Plugin {
 
         this.ready = true;
         this.button.disabled = this.originalDisabled;
+
+        if (this.config.method === 'pcp_apple_pay') {
+            this.showAppleButton();
+        }
+    }
+
+    showAppleButton() {
+        const appleButton = document.querySelector('[data-pcp-apple-pay-button]');
+
+        if (!appleButton) {
+            return;
+        }
+
+        // The hidden submit button keeps its disabled state, so the Apple button follows the usual checkout rules.
+        this.button.hidden = true;
+        appleButton.hidden = false;
+        appleButton.addEventListener('click', () => {
+            if (!this.button.disabled) {
+                this.form.requestSubmit(this.button);
+            }
+        });
     }
 
     async post(url, payload = {}) {

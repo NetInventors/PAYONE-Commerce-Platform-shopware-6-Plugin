@@ -96,6 +96,7 @@
                 :is="extraConfigComponentName"
                 :extra-config="profile.extraConfig"
                 :extra-config-errors="extraConfigErrors"
+                :profile-id="profile.isNew() ? null : profile.id"
             ></component>
         {% endblock %}
 
