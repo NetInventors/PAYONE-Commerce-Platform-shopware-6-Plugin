@@ -115,7 +115,7 @@
             "labelCustomTextConfig": "Eigene Texte (rohes JSON)",
             "helpCustomTextConfig": "Optionale, sprachspezifische Label-/Platzhalter-/Aria-Label-/Fehlertext-Überschreibungen als rohes JSON gemäß dem customTextConfig-Format des Client SDK. Leer lassen, um die SDK-Standardwerte zu verwenden.",
             "ctpCardTitle": "Click to Pay",
-            "labelEnableCTP": "Click to Pay aktivieren",
+            "ctpInfo": "Click to Pay wird im Checkout angeboten, sobald der angezeigte Händlername und die Daten für Visa oder Mastercard vollständig eingetragen sind. Die Daten stammen aus dem Click-to-Pay-Onboarding bei PAYONE.",
             "labelEnableCustomerOnboarding": "Kunden-Onboarding aktivieren",
             "labelMerchantPresentationName": "Angezeigter Händlername",
             "helpMerchantPresentationName": "Der Shop-Name, der dem Kunden während des Click to Pay Checkouts angezeigt wird.",
@@ -124,14 +124,7 @@
             "labelVisaEncryptionKey": "Visa Verschlüsselungsschlüssel",
             "labelVisaNModulus": "Visa N-Modulus",
             "labelMastercardSrcInitiatorId": "Mastercard SRC Initiator-ID",
-            "labelMastercardSrcDpaId": "Mastercard SRC DPA-ID",
-            "labelCtpButtonStyle": "Button-Stil",
-            "labelCtpButtonTextCase": "Schreibweise Button-Text",
-            "labelCtpButtonAndBadgeColor": "Farbe Button/Badge",
-            "labelCtpButtonAndBadgeTextColor": "Textfarbe Button/Badge",
-            "labelCtpFontFamily": "Schriftart",
-            "labelCtpButtonAndInputRadius": "Eckenradius Button/Eingabe",
-            "labelCtpCardItemRadius": "Eckenradius Kartenelement"
+            "labelMastercardSrcDpaId": "Mastercard SRC DPA-ID"
         },
         "debit-extra-config": {
             "cardTitle": "PAYONE Lastschrift",

@@ -67,7 +67,6 @@ final readonly class CardExtraConfig implements PcpExtraConfigInterface
         public string $successIcon,
         public string $errorIcon,
         public string $customTextConfig,
-        public bool $enableCTP,
         public bool $enableCustomerOnboarding,
         public string $merchantPresentationName,
         public string $visaSrcInitiatorId,
@@ -76,13 +75,6 @@ final readonly class CardExtraConfig implements PcpExtraConfigInterface
         public string $visaNModulus,
         public string $mastercardSrcInitiatorId,
         public string $mastercardSrcDpaId,
-        public string $ctpButtonStyle,
-        public string $ctpButtonTextCase,
-        public string $ctpButtonAndBadgeColor,
-        public string $ctpButtonAndBadgeTextColor,
-        public string $ctpFontFamily,
-        public string $ctpButtonAndInputRadius,
-        public string $ctpCardItemRadius,
     ) {
     }
 }

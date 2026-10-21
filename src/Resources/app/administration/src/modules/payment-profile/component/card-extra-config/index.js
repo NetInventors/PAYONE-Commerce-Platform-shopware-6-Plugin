@@ -19,8 +19,12 @@ const STYLING_STRING_FIELDS = [
     'checkboxLabelStyleFontSize', 'checkboxLabelStyleFontWeight', 'checkboxLabelStyleFontSizeMobile',
     'termsTextStyleFontSize', 'termsTextStyleFontWeight', 'termsTextStyleFontSizeMobile',
     'successIcon', 'errorIcon', 'customTextConfig',
-    'ctpButtonTextCase', 'ctpButtonAndBadgeColor', 'ctpButtonAndBadgeTextColor', 'ctpFontFamily',
-    'ctpButtonAndInputRadius', 'ctpCardItemRadius',
+];
+
+// Click to Pay is offered once one of these blocks is complete, see Integration\Storefront\CheckoutOptions.
+const CTP_SCHEMES = [
+    ['visaSrcInitiatorId', 'visaSrcDpaId', 'visaEncryptionKey', 'visaNModulus'],
+    ['mastercardSrcInitiatorId', 'mastercardSrcDpaId'],
 ];
 
 Component.register('payone-commerce-platform-card-extra-config', {
@@ -48,19 +52,24 @@ Component.register('payone-commerce-platform-card-extra-config', {
     },
 
     validateExtraConfig(extraConfig) {
-        if (!extraConfig.enableCTP) {
-            return {};
+        const errors   = {};
+        const filled   = (field) => '' !== (extraConfig[field] || '').trim();
+        const required = () => new ShopwareError({
+            code: Shopware.Service('entityValidationService').constructor.ERROR_CODE_REQUIRED,
+        });
+
+        // A half-filled scheme block would hand the SDK an incomplete configuration.
+        CTP_SCHEMES.filter((fields) => fields.some(filled)).forEach((fields) => {
+            fields.filter((field) => !filled(field)).forEach((field) => {
+                errors[field] = required();
+            });
+        });
+
+        if (CTP_SCHEMES.flat().some(filled) && !filled('merchantPresentationName')) {
+            errors.merchantPresentationName = required();
         }
 
-        if (Shopware.Service('validationService').required(extraConfig.merchantPresentationName)) {
-            return {};
-        }
-
-        return {
-            merchantPresentationName: new ShopwareError({
-                code: Shopware.Service('entityValidationService').constructor.ERROR_CODE_REQUIRED,
-            }),
-        };
+        return errors;
     },
 
     computed: {
@@ -80,8 +89,7 @@ Component.register('payone-commerce-platform-card-extra-config', {
 
             return hasStringValue
                 || true === this.extraConfig.useCustomValidationIcons
-                || true === this.extraConfig.showCardBrandIcons
-                || ('' !== this.extraConfig.ctpButtonStyle && 'solid' !== this.extraConfig.ctpButtonStyle);
+                || true === this.extraConfig.showCardBrandIcons;
         },
     },
 });

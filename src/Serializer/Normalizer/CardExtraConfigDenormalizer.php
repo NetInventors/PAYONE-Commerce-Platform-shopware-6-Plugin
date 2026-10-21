@@ -84,7 +84,6 @@ final class CardExtraConfigDenormalizer implements DenormalizerInterface
             successIcon: (string) ($data['successIcon'] ?? ''),
             errorIcon: (string) ($data['errorIcon'] ?? ''),
             customTextConfig: (string) ($data['customTextConfig'] ?? ''),
-            enableCTP: (bool) ($data['enableCTP'] ?? false),
             enableCustomerOnboarding: (bool) ($data['enableCustomerOnboarding'] ?? false),
             merchantPresentationName: (string) ($data['merchantPresentationName'] ?? ''),
             visaSrcInitiatorId: (string) ($data['visaSrcInitiatorId'] ?? ''),
@@ -93,13 +92,6 @@ final class CardExtraConfigDenormalizer implements DenormalizerInterface
             visaNModulus: (string) ($data['visaNModulus'] ?? ''),
             mastercardSrcInitiatorId: (string) ($data['mastercardSrcInitiatorId'] ?? ''),
             mastercardSrcDpaId: (string) ($data['mastercardSrcDpaId'] ?? ''),
-            ctpButtonStyle: (string) ($data['ctpButtonStyle'] ?? 'solid'),
-            ctpButtonTextCase: (string) ($data['ctpButtonTextCase'] ?? ''),
-            ctpButtonAndBadgeColor: (string) ($data['ctpButtonAndBadgeColor'] ?? ''),
-            ctpButtonAndBadgeTextColor: (string) ($data['ctpButtonAndBadgeTextColor'] ?? ''),
-            ctpFontFamily: (string) ($data['ctpFontFamily'] ?? ''),
-            ctpButtonAndInputRadius: (string) ($data['ctpButtonAndInputRadius'] ?? ''),
-            ctpCardItemRadius: (string) ($data['ctpCardItemRadius'] ?? ''),
         );
     }
 

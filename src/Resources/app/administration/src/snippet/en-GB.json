@@ -115,7 +115,7 @@
             "labelCustomTextConfig": "Custom text (raw JSON)",
             "helpCustomTextConfig": "Optional per-locale label/placeholder/aria-label/error text overrides, as raw JSON matching the client SDK's customTextConfig shape. Leave empty to use the SDK defaults.",
             "ctpCardTitle": "Click to Pay",
-            "labelEnableCTP": "Enable Click to Pay",
+            "ctpInfo": "Click to Pay is offered in the checkout as soon as the merchant presentation name and the Visa or Mastercard data are complete. The data comes from the Click to Pay onboarding with PAYONE.",
             "labelEnableCustomerOnboarding": "Enable customer onboarding",
             "labelMerchantPresentationName": "Merchant presentation name",
             "helpMerchantPresentationName": "The shop name shown to the customer during Click to Pay checkout.",
@@ -124,14 +124,7 @@
             "labelVisaEncryptionKey": "Visa encryption key",
             "labelVisaNModulus": "Visa N modulus",
             "labelMastercardSrcInitiatorId": "Mastercard SRC initiator ID",
-            "labelMastercardSrcDpaId": "Mastercard SRC DPA ID",
-            "labelCtpButtonStyle": "Button style",
-            "labelCtpButtonTextCase": "Button text case",
-            "labelCtpButtonAndBadgeColor": "Button/badge color",
-            "labelCtpButtonAndBadgeTextColor": "Button/badge text color",
-            "labelCtpFontFamily": "Font family",
-            "labelCtpButtonAndInputRadius": "Button/input border radius",
-            "labelCtpCardItemRadius": "Card item border radius"
+            "labelMastercardSrcDpaId": "Mastercard SRC DPA ID"
         },
         "debit-extra-config": {
             "cardTitle": "PAYONE Direct Debit",

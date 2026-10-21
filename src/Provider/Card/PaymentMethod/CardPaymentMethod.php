@@ -93,8 +93,7 @@ final class CardPaymentMethod extends AbstractPcpPaymentMethod
                 // Raw JSON, mirrors the JS client SDK's per-locale customTextConfig shape
                 'customTextConfig'                        => '',
 
-                // Click to Pay
-                'enableCTP'                               => false,
+                // Click to Pay, active once the scheme data from the PAYONE onboarding is complete
                 'enableCustomerOnboarding'                => false,
                 'merchantPresentationName'                => '',
                 'visaSrcInitiatorId'                      => '',
@@ -103,13 +102,6 @@ final class CardPaymentMethod extends AbstractPcpPaymentMethod
                 'visaNModulus'                            => '',
                 'mastercardSrcInitiatorId'                => '',
                 'mastercardSrcDpaId'                      => '',
-                'ctpButtonStyle'                          => 'solid',
-                'ctpButtonTextCase'                       => '',
-                'ctpButtonAndBadgeColor'                  => '',
-                'ctpButtonAndBadgeTextColor'              => '',
-                'ctpFontFamily'                           => '',
-                'ctpButtonAndInputRadius'                 => '',
-                'ctpCardItemRadius'                       => '',
             ],
             CardExtraConfig::class,
             afterOrderEnabled: true,
