@@ -9,18 +9,6 @@ const MAX_DOMAIN_ASSOCIATION_LENGTH = 65536;
 Component.register('payone-commerce-platform-apple-pay-extra-config', {
     template,
 
-    directives: {
-        // Chrome otherwise fills a saved admin login into the key path and passphrase, and saving would store it.
-        // The meteor fields do not pass autocomplete on to their input.
-        noAutofill: {
-            mounted(el) {
-                el.querySelectorAll('input').forEach((input) => {
-                    input.setAttribute('autocomplete', 'password' === input.type ? 'new-password' : 'off');
-                });
-            },
-        },
-    },
-
     props: {
         extraConfig: {
             type: Object,
