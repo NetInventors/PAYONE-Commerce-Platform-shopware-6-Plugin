@@ -56,3 +56,48 @@
         font-size: inherit;
     }
 }
+
+.pcp-log-detail-exchange {
+    & + & {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-border-primary-default, #e5e7eb);
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    &__path {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: monospace;
+        font-size: 0.8125rem;
+    }
+
+    &__duration {
+        font-size: 0.8125rem;
+        color: var(--color-text-secondary-default, #6b7280);
+    }
+
+    &__title {
+        margin: 1rem 0 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    &__empty {
+        font-size: 0.8125rem;
+        color: var(--color-text-secondary-default, #6b7280);
+    }
+
+    .pcp-log-detail-json {
+        max-height: 32rem;
+        overflow-y: auto;
+    }
+}
