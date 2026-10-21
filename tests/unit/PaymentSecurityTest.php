@@ -125,6 +125,41 @@ final class PaymentSecurityTest extends TestCase
         self::assertSame('refund', $value['operation']);
     }
 
+    public function testLogsKeepTechnicalFieldsThatOnlyLookSensitive(): void
+    {
+        $value = (new SensitiveDataSanitizer())->sanitizeArray(
+            [
+                'mobilePaymentMethodSpecificInput' => [
+                    'authorizationMode'    => 'PRE_AUTHORIZATION',
+                    'encryptedPaymentData' => 'wallet-payload',
+                ],
+                'lineItems'                        => [['label' => 'Product set', 'quantity' => 1]],
+                'invoiceData'                      => ['description' => 'Product set'],
+                'mandate'                          => ['dateOfSignature' => '20261021'],
+                'headers'                          => ['Authorization' => 'Bearer secret'],
+                'customer'                         => ['name' => 'Max Mustermann', 'companyName' => 'Mustermann GmbH'],
+                'returnReason'                     => 'Max Mustermann did not like it',
+                'deviceToken'                      => 'fingerprint',
+            ],
+        );
+
+        self::assertSame('PRE_AUTHORIZATION', $value['mobilePaymentMethodSpecificInput']['authorizationMode']);
+        self::assertSame('Product set', $value['lineItems'][0]['label']);
+        self::assertSame('Product set', $value['invoiceData']['description']);
+        self::assertSame('20261021', $value['mandate']['dateOfSignature']);
+
+        foreach ([
+            $value['mobilePaymentMethodSpecificInput']['encryptedPaymentData'],
+            $value['headers']['Authorization'],
+            $value['customer']['name'],
+            $value['customer']['companyName'],
+            $value['returnReason'],
+            $value['deviceToken'],
+        ] as $redacted) {
+            self::assertSame('[redacted]', $redacted);
+        }
+    }
+
     #[DataProvider('appleUrls')]
     public function testAppleUrlPreventsSsrf(string $url, bool $allowed): void
     {
