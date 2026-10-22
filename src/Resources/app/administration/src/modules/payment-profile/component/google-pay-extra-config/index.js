@@ -1,7 +1,6 @@
 import template from './template.html.twig';
 
-const { Component }     = Shopware;
-const { ShopwareError } = Shopware.Classes;
+const { Component } = Shopware;
 
 Component.register('payone-commerce-platform-google-pay-extra-config', {
     template,
@@ -16,18 +15,6 @@ Component.register('payone-commerce-platform-google-pay-extra-config', {
             required: false,
             default: () => ({}),
         },
-    },
-
-    validateExtraConfig(extraConfig) {
-        if (Shopware.Service('validationService').required(extraConfig.merchantId)) {
-            return {};
-        }
-
-        return {
-            merchantId: new ShopwareError({
-                code: Shopware.Service('entityValidationService').constructor.ERROR_CODE_REQUIRED,
-            }),
-        };
     },
 
     computed: {

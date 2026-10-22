@@ -336,9 +336,10 @@ export default class PcpPaymentPlugin extends Plugin {
             apiVersion: 2,
             apiVersionMinor: 0,
             allowedPaymentMethods: [method],
+            // Google only needs its merchant ID in production, so an empty one is left out.
             merchantInfo: {
-                merchantId: this.config.extra.merchantId,
-                merchantName: this.config.extra.merchantName
+                ...(this.config.extra.merchantId ? { merchantId: this.config.extra.merchantId } : {}),
+                ...(this.config.extra.merchantName ? { merchantName: this.config.extra.merchantName } : {})
             },
             transactionInfo: {
                 totalPriceStatus: 'FINAL',
