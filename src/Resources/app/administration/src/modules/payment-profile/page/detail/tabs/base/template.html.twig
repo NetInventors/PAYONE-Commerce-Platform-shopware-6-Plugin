@@ -68,6 +68,17 @@
                     ></mt-text-field>
                 {% endblock %}
 
+                {% block payone_payment_profile_detail_base_merchant_id %}
+                    <div v-pcp-no-autofill>
+                        <mt-text-field
+                            v-model="merchantIdInput"
+                            :placeholder="pluginDefault('merchantId')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId')"
+                            :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpMerchantId', { value: credentialValueLabel('merchantId') })"
+                        ></mt-text-field>
+                    </div>
+                {% endblock %}
+
                 {% block payone_payment_profile_detail_base_authorization_row %}
                     <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
                         {% block payone_payment_profile_detail_base_authorization_method %}
@@ -124,7 +135,6 @@
 
                     {% block payone_payment_profile_detail_base_credentials_inherit_values %}
                         <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
-                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId') }}: {{ credentialValueLabel('merchantId') }}</li>
                             <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiKey') }}: {{ credentialValueLabel('apiKey') }}</li>
                             <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret') }}: {{ credentialValueLabel('apiSecret') }}</li>
                         </ul>
@@ -143,14 +153,6 @@
                 </mt-banner>
 
                 <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
-                    {% block payone_payment_profile_detail_base_merchant_id %}
-                        <mt-text-field
-                            v-model="merchantIdInput"
-                            :placeholder="pluginDefault('merchantId')"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId')"
-                        ></mt-text-field>
-                    {% endblock %}
-
                     {% block payone_payment_profile_detail_base_api_key %}
                         <mt-text-field
                             v-model="apiKeyInput"

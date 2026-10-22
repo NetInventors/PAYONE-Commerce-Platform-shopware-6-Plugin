@@ -155,7 +155,7 @@
         "google-pay-extra-config": {
             "cardTitle": "Google Pay",
             "labelMerchantId": "Google Merchant ID",
-            "helpMerchantId": "The Merchant ID assigned by the Google Pay & Wallet Console. Distinct from the PAYONE merchant ID above.",
+            "helpMerchantId": "The Merchant ID assigned by the Google Pay & Wallet Console. Only needed in live mode, leave empty for testing. Distinct from the PAYONE merchant ID above.",
             "labelMerchantName": "Google Merchant name",
             "helpMerchantName": "The name shown to the customer in the Google Pay payment sheet.",
             "labelButtonColor": "Button color",
@@ -315,6 +315,7 @@
                     "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
                     "credentialsInheritInfoLink": "Open plugin configuration",
                     "labelMerchantId": "Merchant ID",
+                    "helpMerchantId": "Applies to test and live. Leave empty to use the value from the plugin configuration (currently: {value}).",
                     "labelApiKey": "API key",
                     "labelApiSecret": "API secret",
                     "testCredentialsCardTitle": "PAYONE credentials (Test)",
