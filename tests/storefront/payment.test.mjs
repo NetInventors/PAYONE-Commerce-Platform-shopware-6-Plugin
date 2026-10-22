@@ -4,10 +4,21 @@ import { readFile } from 'node:fs/promises';
 import { compileFunction } from 'node:vm';
 import { Window } from 'happy-dom';
 
-const source = (await readFile(new URL('../../src/Resources/app/storefront/src/pcp-payment.plugin.js', import.meta.url), 'utf8'))
-    .replace(/^import [^;]*;\n/gm, '').replace('export default class', 'class');
+// The checkout core and its providers, concatenated the way the storefront bundle resolves the imports.
+const files = [
+    'providers/apple-pay.provider.js',
+    'providers/bnpl-fingerprint.provider.js',
+    'providers/card.provider.js',
+    'providers/google-pay.provider.js',
+    'pcp-payment.plugin.js'
+];
+const source = (await Promise.all(files.map((file) => readFile(new URL(`../../src/Resources/app/storefront/src/${file}`, import.meta.url), 'utf8'))))
+    .join('\n')
+    .replace(/^import [^;]*;\n/gm, '')
+    .replace(/export default class/g, 'class');
 
-async function fixture(t, method = 'pcp_card', overrides = {}) {
+// setup(window, document) prepares browser APIs such as ApplePaySession before the plugin starts.
+async function fixture(t, method = 'pcp_card', { setup, ...overrides } = {}) {
     const window = new Window({ url: 'https://shop.example/checkout/confirm' });
     t.after(() => window.happyDOM.close());
     const document = window.document;
@@ -31,6 +42,7 @@ async function fixture(t, method = 'pcp_card', overrides = {}) {
         options.submitButton.element.onclick = () => { tokenizations++; };
         return {};
     } };
+    setup?.(window, document);
     const Base = class { constructor(element) { this.el = element; } };
     const Factory = compileFunction(source + '\nreturn PcpPaymentPlugin;', ['Plugin', 'PCPCreditCardTokenizer', 'PCPFingerprintingTokenizer', 'window', 'document', 'fetch', 'AbortController']);
     const Plugin = Factory(Base, cardSdk, {}, window, document, fetch, AbortController);
@@ -99,9 +111,12 @@ test('failed token endpoint keeps the payment form unavailable', async (t) => {
 });
 
 test('an Apple Pay constructor error is handled without leaving checkout busy', async (t) => {
-    const f = await fixture(t, 'pcp_debit');
-    f.instance.config.method = 'pcp_apple_pay';
-    f.window.ApplePaySession = class { constructor() { throw new Error('Unavailable device'); } };
+    const f = await fixture(t, 'pcp_apple_pay', { setup: (window) => {
+        window.ApplePaySession = class {
+            static canMakePayments() { return true; }
+            constructor() { throw new Error('Unavailable device'); }
+        };
+    } });
     assert.equal(f.submit(), false);
     assert.equal(f.instance.busy, false);
     assert.equal(f.instance.button.disabled, false);
@@ -115,16 +130,17 @@ test('ordinary SEPA submissions are protected against repeated submits', async (
 });
 
 test('Apple Pay fails when legal fields change before authorization', async (t) => {
-    const f = await fixture(t, 'pcp_debit');
     let session;
-    f.instance.config.method = 'pcp_apple_pay';
-    f.window.ApplePaySession = class {
-        static STATUS_FAILURE = 0;
-        static STATUS_SUCCESS = 1;
-        constructor() { session = this; }
-        begin() {}
-        completePayment(result) { this.result = result; }
-    };
+    const f = await fixture(t, 'pcp_apple_pay', { setup: (window) => {
+        window.ApplePaySession = class {
+            static STATUS_FAILURE = 0;
+            static STATUS_SUCCESS = 1;
+            static canMakePayments() { return true; }
+            constructor() { session = this; }
+            begin() {}
+            completePayment(result) { this.result = result; }
+        };
+    } });
     f.submit();
     f.form.reportValidity = () => false;
     session.onpaymentauthorized({ payment: { token: { paymentData: {}, paymentMethod: { network: 'Visa' } } } });
@@ -144,20 +160,15 @@ test('Click to Pay receives the server amount and the configured presentation', 
 });
 
 test('Apple Pay replaces the submit button with Apple\'s button once it is ready', async (t) => {
-    const f = await fixture(t, 'pcp_debit');
     let begun = 0;
-    f.form.insertAdjacentHTML('beforeend', '<apple-pay-button data-pcp-apple-pay-button hidden></apple-pay-button>');
+    const f = await fixture(t, 'pcp_apple_pay', { setup: (window, document) => {
+        document.querySelector('form').insertAdjacentHTML('beforeend', '<apple-pay-button data-pcp-apple-pay-button hidden></apple-pay-button>');
+        window.ApplePaySession = class {
+            static canMakePayments() { return true; }
+            begin() { begun++; }
+        };
+    } });
     const appleButton = f.document.querySelector('[data-pcp-apple-pay-button]');
-    f.instance.config.method = 'pcp_apple_pay';
-    f.window.ApplePaySession = class {
-        static canMakePayments() { return true; }
-        begin() { begun++; }
-    };
-    f.instance.ready = false;
-    f.instance.button.disabled = true;
-    // Clicks before the plugin is ready must not start a session.
-    appleButton.click();
-    await f.instance.start();
     assert.equal(f.instance.button.hidden, true);
     assert.equal(appleButton.hidden, false);
     appleButton.click();
@@ -171,5 +182,56 @@ test('Apple\'s button stays hidden when Apple Pay is unavailable', async (t) => 
     f.form.insertAdjacentHTML('beforeend', '<apple-pay-button data-pcp-apple-pay-button hidden></apple-pay-button>');
     assert.equal(f.document.querySelector('[data-pcp-apple-pay-button]').hidden, true);
     assert.equal(f.instance.button.hidden, false);
+    assert.equal(f.el.querySelector('[data-pcp-error]').hidden, false);
+});
+
+function googlePay(window, { ready = true, token = '{"protocolVersion":"ECv2"}' } = {}) {
+    const google = { requests: [] };
+    window.google = { payments: { api: { PaymentsClient: class {
+        constructor(options) { google.environment = options.environment; }
+        async isReadyToPay() { return { result: ready }; }
+        loadPaymentData(request) {
+            google.requests.push(request);
+            return new Promise((resolve) => { google.approve = () => resolve({ paymentMethodData: { tokenizationData: { token } } }); });
+        }
+    } } } };
+
+    return google;
+}
+
+test('Google Pay tokenizes for PAYONE and leaves an empty Google merchant ID out', async (t) => {
+    let google;
+    const f = await fixture(t, 'pcp_google_pay', {
+        merchantId: 'P1_12345_1234567',
+        extra: { merchantId: '', merchantName: 'Test shop' },
+        setup: (window) => { google = googlePay(window); }
+    });
+    assert.equal(f.instance.ready, true);
+    assert.equal(google.environment, 'TEST');
+    assert.equal(f.submit(), false);
+    const [request] = google.requests;
+    assert.deepEqual(request.allowedPaymentMethods[0].tokenizationSpecification.parameters, { gateway: 'payonegmbh', gatewayMerchantId: 'P1_12345_1234567' });
+    assert.deepEqual(request.merchantInfo, { merchantName: 'Test shop' });
+    assert.equal(request.transactionInfo.totalPrice, '11.98');
+    google.approve();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.el.querySelector('[name="pcpPayment[walletToken]"]').value, '{"protocolVersion":"ECv2"}');
+    assert.equal(f.submissions, 1);
+});
+
+test('Google Pay sends the Google merchant ID once it is configured', async (t) => {
+    let google;
+    const f = await fixture(t, 'pcp_google_pay', {
+        extra: { merchantId: 'BCR2DN4T000000', merchantName: 'Test shop' },
+        setup: (window) => { google = googlePay(window); }
+    });
+    f.submit();
+    assert.deepEqual(google.requests[0].merchantInfo, { merchantId: 'BCR2DN4T000000', merchantName: 'Test shop' });
+});
+
+test('Google Pay stays unavailable when Google declines the device', async (t) => {
+    const f = await fixture(t, 'pcp_google_pay', { setup: (window) => { googlePay(window, { ready: false }); } });
+    assert.equal(f.instance.ready, false);
+    assert.equal(f.instance.button.disabled, true);
     assert.equal(f.el.querySelector('[data-pcp-error]').hidden, false);
 });
