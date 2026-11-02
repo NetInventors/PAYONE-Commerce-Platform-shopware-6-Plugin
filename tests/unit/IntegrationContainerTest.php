@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistryFactory;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistryFactory;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;

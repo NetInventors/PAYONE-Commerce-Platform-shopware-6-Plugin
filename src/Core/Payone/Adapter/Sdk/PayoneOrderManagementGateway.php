@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\OrderManagementGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\CancellationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\OrderResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\RefundResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CancelOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CreateOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\DeliverOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
 use PayoneCommercePlatform\Sdk\ApiClient\OrderManagementCheckoutActionsApiClient;
 use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
 use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\OrderManagementGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\CancellationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\OrderResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\RefundResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\OrderManagementSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PayoneErrorMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\CancelOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\CreateOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\DeliverOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
 
 final readonly class PayoneOrderManagementGateway implements OrderManagementGatewayInterface
 {

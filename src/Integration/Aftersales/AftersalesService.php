@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
+namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\GetCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\OperationStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Uuid\Uuid;
 
 /**
- * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
  */
 final readonly class AftersalesService
 {
@@ -115,7 +115,7 @@ final readonly class AftersalesService
                     static fn (GetCheckoutRequest $request) => $gateway->checkout()->get($request),
                     $this->payments->logContext($record),
                 );
-                $checkout = \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutBinding::bind($checkout, $record['snapshot']);
+                $checkout = \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutBinding::bind($checkout, $record['snapshot']);
                 $this->payments->saveCheckout(
                     $record,
                     $checkout,

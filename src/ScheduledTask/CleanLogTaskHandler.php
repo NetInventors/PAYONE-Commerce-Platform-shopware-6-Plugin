@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\ScheduledTask;
+namespace PayoneCommercePlatform\Shopware6\ScheduledTask;
 
-use NetInventors\PayoneCommercePlatform\Core\Content\Log\PayoneCommercePlatformLogCollection;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface;
+use PayoneCommercePlatform\Shopware6\Core\Content\Log\PayoneCommercePlatformLogCollection;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStructInterface;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;

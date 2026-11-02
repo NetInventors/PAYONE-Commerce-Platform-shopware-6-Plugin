@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
-use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
+use PayoneCommercePlatform\Shopware6\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
@@ -133,7 +133,7 @@ trait FinalizationFlowTests
         return new PayPalV2PaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             $logger,
@@ -147,7 +147,7 @@ trait FinalizationFlowTests
         $handler = new PayPalV2PaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             new \Psr\Log\NullLogger(),
@@ -173,7 +173,7 @@ trait FinalizationFlowTests
         $handler = new PayPalV2PaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             new \Psr\Log\NullLogger(),

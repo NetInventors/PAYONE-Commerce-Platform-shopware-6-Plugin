@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Service;
+namespace PayoneCommercePlatform\Shopware6\Service;
 
 use Doctrine\DBAL\Exception;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\PluginConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStruct;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\PluginConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStructInterface;
 use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;

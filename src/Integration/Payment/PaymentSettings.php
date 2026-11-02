@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
-use NetInventors\PayoneCommercePlatform\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiCredentialsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConfigurationException;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 

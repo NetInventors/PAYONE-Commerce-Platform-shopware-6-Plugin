@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Subscriber;
 
-use NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentMethod\WeroPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Wero\Struct\WeroExtraConfig;
-use NetInventors\PayoneCommercePlatform\Provider\Wero\WeroAvailability;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\PaymentMethod\WeroPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\WeroAvailability;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use Shopware\Core\Checkout\Gateway\Command\Event\CheckoutGatewayCommandsCollectedEvent;
 use Shopware\Core\Checkout\Gateway\Command\RemovePaymentMethodCommand;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

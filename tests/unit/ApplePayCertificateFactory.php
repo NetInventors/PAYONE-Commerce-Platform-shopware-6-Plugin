@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 /**
  * Self-signed stand-ins for Apple's merchant identity certificate, with the merchant ID where Apple puts it.

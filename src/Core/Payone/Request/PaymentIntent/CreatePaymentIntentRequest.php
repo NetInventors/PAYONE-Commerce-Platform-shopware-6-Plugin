@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentReferenceDto;
 
 final readonly class CreatePaymentIntentRequest
 {

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Service;
+namespace PayoneCommercePlatform\Shopware6\Service;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\ApiCredentialsProviderInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\ApiCredentialsProviderInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiCredentialsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConfigurationException;
 
 final readonly class PayoneApiCredentialsProvider implements ApiCredentialsProviderInterface
 {

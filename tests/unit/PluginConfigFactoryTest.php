@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use Doctrine\DBAL\Exception as DBALException;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStruct;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStruct;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\System\SystemConfig\SystemConfigService;

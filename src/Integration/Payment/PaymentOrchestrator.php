@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
 use Shopware\Core\Framework\Context;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
- * @psalm-import-type Snapshot from \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
+ * @psalm-import-type Snapshot from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
  */
 final readonly class PaymentOrchestrator
 {

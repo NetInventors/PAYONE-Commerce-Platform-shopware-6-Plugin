@@ -2,12 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\HttpExchangeRecorder;
 use PayoneCommercePlatform\Sdk\ApiClient\AuthenticationApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\CheckoutApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\CommerceCaseApiClient;
@@ -16,6 +12,10 @@ use PayoneCommercePlatform\Sdk\ApiClient\PaymentExecutionApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\PaymentInformationApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\PaymentIntentApiClient;
 use PayoneCommercePlatform\Sdk\CommunicatorConfiguration;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiCredentialsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConfigurationException;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\HttpExchangeRecorder;
 
 final readonly class SdkApiClientFactory
 {

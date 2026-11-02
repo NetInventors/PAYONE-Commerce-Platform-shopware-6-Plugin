@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Subscriber;
 
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileDefinition;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileDefinition;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
 use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityDeletedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CommerceCaseGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommerceCaseSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkQueryMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\GetCommerceCaseRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\GetCommerceCasesRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\UpdateCommerceCaseRequest;
 use PayoneCommercePlatform\Sdk\ApiClient\CommerceCaseApiClient;
 use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
 use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CommerceCaseGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommerceCaseSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PayoneErrorMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkQueryMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\GetCommerceCaseRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\GetCommerceCasesRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\UpdateCommerceCaseRequest;
 
 final readonly class PayoneCommerceCaseGateway implements CommerceCaseGatewayInterface
 {

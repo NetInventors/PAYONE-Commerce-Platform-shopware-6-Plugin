@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
+namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 
 /** @psalm-type Plan = array{items?: array<string, positive-int>, refundAmount?: positive-int} */
 final class OperationPlan

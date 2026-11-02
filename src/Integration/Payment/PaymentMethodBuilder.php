@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\CardPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\PaymentMethodHandlerInterface;
-use NetInventors\PayoneCommercePlatform\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\CardPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\PaymentMethodHandlerInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class PaymentMethodBuilder

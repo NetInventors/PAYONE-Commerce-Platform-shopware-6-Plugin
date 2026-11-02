@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionDefinition;
 use Shopware\Core\Framework\Context;
@@ -15,8 +15,8 @@ use Shopware\Core\System\StateMachine\StateMachineRegistry;
 use Shopware\Core\System\StateMachine\Transition;
 
 /**
- * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
- * @psalm-import-type Snapshot from \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
+ * @psalm-import-type Snapshot from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
  */
 final readonly class TransactionStateSynchronizer
 {

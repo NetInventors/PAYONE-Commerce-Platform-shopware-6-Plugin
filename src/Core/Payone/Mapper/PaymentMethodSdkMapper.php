@@ -2,21 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CompletePaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\InstallmentCompletionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PayPalCompletionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\BankAccountDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\FinancingPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\MobilePaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PayPalPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\SepaDirectDebitPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
 use PayoneCommercePlatform\Sdk\Models\AuthorizationMode as SdkAuthorizationMode;
 use PayoneCommercePlatform\Sdk\Models\BankAccountInformation;
 use PayoneCommercePlatform\Sdk\Models\CardPaymentMethodSpecificInput;
@@ -36,6 +23,19 @@ use PayoneCommercePlatform\Sdk\Models\RedirectPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentProduct840SpecificInput;
 use PayoneCommercePlatform\Sdk\Models\SepaDirectDebitPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\SepaDirectDebitPaymentProduct771SpecificInput;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CompletePaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\InstallmentCompletionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\PayPalCompletionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\BankAccountDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\FinancingPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\MobilePaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PayPalPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\SepaDirectDebitPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneMappingException;
 
 final readonly class PaymentMethodSdkMapper
 {

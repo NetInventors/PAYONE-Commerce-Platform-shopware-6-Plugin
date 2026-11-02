@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Controller;
+namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use NetInventors\PayoneCommercePlatform\Integration\Webhook\WebhookProcessor;
+use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookProcessor;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

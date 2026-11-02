@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentHandler;
+namespace PayoneCommercePlatform\Shopware6\Provider\GooglePay\PaymentHandler;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\AbstractPcpPaymentHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\AbstractPcpPaymentHandler;
 
 final class GooglePayPaymentHandler extends AbstractPcpPaymentHandler
 {

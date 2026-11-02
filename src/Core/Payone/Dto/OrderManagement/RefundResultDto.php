@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentStatusDetailsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentStatusDetailsDto;
 
 final readonly class RefundResultDto
 {

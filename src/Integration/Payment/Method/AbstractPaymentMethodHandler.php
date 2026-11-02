@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment\Method;
 
 abstract readonly class AbstractPaymentMethodHandler implements PaymentMethodHandlerInterface
 {

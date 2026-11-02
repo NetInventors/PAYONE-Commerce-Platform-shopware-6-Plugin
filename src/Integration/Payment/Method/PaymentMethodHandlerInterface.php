@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment\Method;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext;
 
 interface PaymentMethodHandlerInterface
 {

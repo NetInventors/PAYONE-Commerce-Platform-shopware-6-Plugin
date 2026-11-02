@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\Authentication;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\Authentication;
 
 final readonly class GetAuthenticationTokensRequest
 {

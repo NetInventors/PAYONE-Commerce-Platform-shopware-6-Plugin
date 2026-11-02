@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\DeliveryAftersalesResolver;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\DeliveryAftersalesResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Uuid\Uuid;
 
@@ -82,7 +82,7 @@ trait PickupFlowTests
             ['state_id' => $this->stateIds['shipped']],
             ['id' => Uuid::fromHexToBytes($deliveryId)],
         );
-        $subscriber = new \NetInventors\PayoneCommercePlatform\Subscriber\AftersalesSubscriber(
+        $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\AftersalesSubscriber(
             $this->store,
             $this->queue,
             new DeliveryAftersalesResolver($this->deliveryRepository),
@@ -99,7 +99,7 @@ trait PickupFlowTests
         self::assertSame('capture', $row['operation']);
         self::assertSame(
             [],
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->decodeArray($row['selection']),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->decodeArray($row['selection']),
         );
         self::assertSame(
             1,

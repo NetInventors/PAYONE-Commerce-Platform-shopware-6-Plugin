@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
 
 final readonly class UpdateCommerceCaseCustomerDto
 {

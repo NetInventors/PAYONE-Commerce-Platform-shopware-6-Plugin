@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
+namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\QuantityItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\QuantityItemDto;
 
 final readonly class AftersalesItemSelector
 {

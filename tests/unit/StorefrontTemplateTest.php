@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Struct\ArrayStruct;
@@ -47,7 +47,7 @@ final class StorefrontTemplateTest extends TestCase
         $element = $xpath->query('//*[@data-pcp-payment]')->item(0);
         self::assertSame(
             $options,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->decodeArray($element->getAttribute('data-pcp-payment-options')),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->decodeArray($element->getAttribute('data-pcp-payment-options')),
         );
     }
 

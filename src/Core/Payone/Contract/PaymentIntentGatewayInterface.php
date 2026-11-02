@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Contract;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Contract;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent\CreatePaymentIntentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent\GetPaymentIntentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent\CreatePaymentIntentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent\GetPaymentIntentRequest;
 
 interface PaymentIntentGatewayInterface
 {

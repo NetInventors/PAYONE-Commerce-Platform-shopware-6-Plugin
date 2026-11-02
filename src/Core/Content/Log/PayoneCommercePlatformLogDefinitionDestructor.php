@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Content\Log;
+namespace PayoneCommercePlatform\Shopware6\Core\Content\Log;
 
 use NetInventors\Shopware6PluginInstaller\Database\AbstractEntityDefinitionDestructor;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityDefinition;

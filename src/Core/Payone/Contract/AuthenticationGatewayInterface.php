@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Contract;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Contract;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Authentication\AuthenticationTokenResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Authentication\AuthenticationTokenResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
 
 interface AuthenticationGatewayInterface
 {

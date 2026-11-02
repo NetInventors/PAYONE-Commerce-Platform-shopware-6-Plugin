@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Wero;
+namespace PayoneCommercePlatform\Shopware6\Provider\Wero;
 
-use NetInventors\PayoneCommercePlatform\Provider\Wero\Struct\WeroExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;
 
 /**
  * PAYONE rejects Wero without a reason outside its supported countries, and Wero only supports euro.

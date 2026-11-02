@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
-use NetInventors\PayoneCommercePlatform\Controller\PaymentReturnController;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Migration\Migration1785159649InitialRelease;
+use PayoneCommercePlatform\Shopware6\Controller\PaymentReturnController;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneCommunicationException;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Migration\Migration1785159649InitialRelease;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
@@ -208,12 +208,12 @@ trait PaymentCreationFlowTests
         $context->method('getLanguageInfo')->willReturn(new \Shopware\Core\System\SalesChannel\Context\LanguageInfo('English', 'en-GB'));
         $router = $this->createMock(\Symfony\Component\Routing\RouterInterface::class);
         $router->method('generate')->willReturn('/pcp/test');
-        $subscriber = new \NetInventors\PayoneCommercePlatform\Subscriber\CheckoutSubscriber(
-            new \NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions(
+        $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\CheckoutSubscriber(
+            new \PayoneCommercePlatform\Shopware6\Integration\Storefront\CheckoutOptions(
                 $this->settings,
                 $this->guard,
                 $router,
-                \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+                \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
             ),
             new NullLogger(),
         );
@@ -246,13 +246,13 @@ trait PaymentCreationFlowTests
         $context->method('getLanguageInfo')->willReturn(new \Shopware\Core\System\SalesChannel\Context\LanguageInfo('English', 'en-GB'));
         $router = $this->createMock(\Symfony\Component\Routing\RouterInterface::class);
         $router->method('generate')->willReturn('/pcp/test');
-        $options = new \NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions(
+        $options = new \PayoneCommercePlatform\Shopware6\Integration\Storefront\CheckoutOptions(
             $this->settings,
             $this->guard,
             $router,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
         );
-        $subscriber = new \NetInventors\PayoneCommercePlatform\Subscriber\CheckoutSubscriber($options, new NullLogger());
+        $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\CheckoutSubscriber($options, new NullLogger());
         $criteria   = new Criteria();
         $subscriber->orderCriteria(
             new \Shopware\Storefront\Event\RouteRequest\OrderRouteRequestEvent(

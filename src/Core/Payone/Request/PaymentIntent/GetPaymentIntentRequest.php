@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent;
 
 final readonly class GetPaymentIntentRequest
 {

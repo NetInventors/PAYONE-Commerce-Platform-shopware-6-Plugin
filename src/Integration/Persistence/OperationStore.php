@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Persistence;
+namespace PayoneCommercePlatform\Shopware6\Integration\Persistence;
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\OperationPlan;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\OperationPlan;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Framework\Uuid\Uuid;
 
 /**

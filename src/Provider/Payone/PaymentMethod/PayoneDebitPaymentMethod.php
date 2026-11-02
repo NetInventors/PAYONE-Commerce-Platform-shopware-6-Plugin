@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\PayoneDebitPaymentHandler;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\Struct\DebitExtraConfig;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentHandler\PayoneDebitPaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\Struct\DebitExtraConfig;
 
 final class PayoneDebitPaymentMethod extends AbstractPcpPaymentMethod
 {

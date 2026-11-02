@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Migration;
+namespace PayoneCommercePlatform\Shopware6\Migration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;

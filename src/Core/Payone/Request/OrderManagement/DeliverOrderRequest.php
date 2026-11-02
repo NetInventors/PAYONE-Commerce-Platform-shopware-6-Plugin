@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\QuantityItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\CancellationReason;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\QuantityItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\CancellationReason;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\OperationType;
 
 final readonly class DeliverOrderRequest
 {

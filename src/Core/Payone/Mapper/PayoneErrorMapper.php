@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiErrorDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConflictException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneNotFoundException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayonePaymentRejectedException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneUnauthorizedException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneValidationException;
 use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
 use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiErrorDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneCommunicationException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConflictException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneNotFoundException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayonePaymentRejectedException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneUnauthorizedException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneValidationException;
 
 final readonly class PayoneErrorMapper
 {

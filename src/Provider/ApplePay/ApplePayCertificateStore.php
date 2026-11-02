@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
 use League\Flysystem\FilesystemOperator;
 

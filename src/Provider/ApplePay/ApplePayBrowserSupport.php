@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
 /**
  * Safari offers Apple Pay natively; Chrome and Firefox get it through Apple's JS SDK (payment on the iPhone via

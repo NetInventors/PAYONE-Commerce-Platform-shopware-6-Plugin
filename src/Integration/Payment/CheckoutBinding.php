@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType;
 
 /**
- * @psalm-import-type Snapshot from \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot
- * @psalm-import-type RequestedItem from \NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type Snapshot from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type RequestedItem from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
  */
 final class CheckoutBinding
 {

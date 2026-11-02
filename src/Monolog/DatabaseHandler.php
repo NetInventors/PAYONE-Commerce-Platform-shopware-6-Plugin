@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Monolog;
+namespace PayoneCommercePlatform\Shopware6\Monolog;
 
 use Doctrine\DBAL\Connection;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
-use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Component\HttpFoundation\Request;

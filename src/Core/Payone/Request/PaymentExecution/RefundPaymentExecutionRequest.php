@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\FundSplitDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\RefundPaymentReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\FundSplitDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\RefundPaymentReferenceDto;
 
 final readonly class RefundPaymentExecutionRequest
 {

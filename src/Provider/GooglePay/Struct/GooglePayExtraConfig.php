@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\GooglePay\Struct;
+namespace PayoneCommercePlatform\Shopware6\Provider\GooglePay\Struct;
 
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 
 final readonly class GooglePayExtraConfig implements PcpExtraConfigInterface
 {

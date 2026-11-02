@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Storefront;
+namespace PayoneCommercePlatform\Shopware6\Integration\Storefront;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\MinorUnits;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
-use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
-use NetInventors\PayoneCommercePlatform\Provider\Card\ClickToPay;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\MinorUnits;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
+use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Provider\Card\ClickToPay;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\Request;
@@ -208,10 +208,10 @@ final readonly class CheckoutOptions
             $options['extra']['allowedCardSchemes'] = array_values(
                 array_intersect(
                     isset($extra['allowedCardSchemes']) ? ArrayData::strings($extra, 'allowedCardSchemes') : array_keys(
-                        \NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodBuilder::CARD_PRODUCTS,
+                        \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder::CARD_PRODUCTS,
                     ),
                     array_keys(
-                        \NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodBuilder::CARD_PRODUCTS,
+                        \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder::CARD_PRODUCTS,
                     ),
                 ),
             );

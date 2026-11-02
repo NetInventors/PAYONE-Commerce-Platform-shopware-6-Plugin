@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Security;
+namespace PayoneCommercePlatform\Shopware6\Integration\Security;
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
 use Shopware\Core\Framework\Uuid\Uuid;
 
 /** @psalm-type Candidate = array{secret: string, merchant: string, environment: 'live'|'test'} */

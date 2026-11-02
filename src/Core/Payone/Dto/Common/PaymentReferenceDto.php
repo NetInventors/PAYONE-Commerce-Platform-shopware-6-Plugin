@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common;
 
 final readonly class PaymentReferenceDto
 {

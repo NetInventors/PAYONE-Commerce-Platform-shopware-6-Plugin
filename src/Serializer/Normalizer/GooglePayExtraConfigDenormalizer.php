@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
 
-use NetInventors\PayoneCommercePlatform\Provider\GooglePay\Struct\GooglePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\GooglePay\Struct\GooglePayExtraConfig;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 

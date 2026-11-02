@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Subscriber;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
-use NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConfigurationException;
+use PayoneCommercePlatform\Shopware6\Integration\Storefront\CheckoutOptions;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Framework\Struct\ArrayStruct;

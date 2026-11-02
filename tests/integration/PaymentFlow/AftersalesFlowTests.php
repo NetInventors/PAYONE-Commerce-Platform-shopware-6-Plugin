@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
-use NetInventors\PayoneCommercePlatform\Controller\OrderPaymentController;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
-use NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory;
+use PayoneCommercePlatform\Shopware6\Controller\OrderPaymentController;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneCommunicationException;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory;
 use Psr\Log\NullLogger;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -434,13 +434,13 @@ trait AftersalesFlowTests
         $this->orders->expects(self::once())->method('deliver')->willReturnCallback(
             static function ($request): DeliveryResultDto {
                 self::assertSame(
-                    \NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType::Full,
+                    \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\OperationType::Full,
                     $request->type,
                 );
                 self::assertSame([], $request->items);
-                $mapper = new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper(
-                    new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper(),
-                    new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper(new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper()),
+                $mapper = new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\OrderManagementSdkMapper(
+                    new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper(),
+                    new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper(new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper()),
                 );
                 $sdk = $mapper->mapDeliverRequest($request);
                 self::assertSame('FULL', $sdk->getDeliverType()->value);
@@ -529,7 +529,7 @@ trait AftersalesFlowTests
             'capture',
             [self::ITEM => 1],
         );
-        (new \NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesQueue(
+        (new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue(
             $this->queue,
             $this->operations,
             $this->aftersales(),
@@ -575,7 +575,7 @@ trait AftersalesFlowTests
             'capture',
             [self::ITEM => 1],
         );
-        (new \NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesQueue(
+        (new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue(
             $this->queue,
             $this->operations,
             $this->aftersales(),

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
 
 use Monolog\Level;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStruct;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 

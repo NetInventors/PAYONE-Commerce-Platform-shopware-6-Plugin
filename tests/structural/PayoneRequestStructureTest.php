@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Structural;
+namespace PayoneCommercePlatform\Shopware6\Tests\Structural;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\AuthenticationGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CheckoutGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CommerceCaseGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\OrderManagementGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentExecutionGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentInformationGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentIntentGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\AuthenticationGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CheckoutGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CommerceCaseGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\OrderManagementGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentExecutionGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentInformationGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentIntentGatewayInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -37,7 +37,7 @@ final class PayoneRequestStructureTest extends TestCase
 
                 $requestClass = $type->getName();
                 self::assertStringStartsWith(
-                    'NetInventors\\PayoneCommercePlatform\\Core\\Payone\\Request\\',
+                    'PayoneCommercePlatform\\Shopware6\\Core\\Payone\\Request\\',
                     $requestClass,
                 );
                 self::assertNotContains(
