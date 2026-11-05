@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use NetInventors\PayoneCommercePlatform\Provider;
+use PayoneCommercePlatform\Shopware6\Provider;
 
 return [
     Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod::class,

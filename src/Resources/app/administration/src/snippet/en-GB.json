@@ -23,6 +23,38 @@
                 "girocard": "girocard",
                 "discover": "Discover",
                 "jcb": "JCB"
+            },
+            "labelDomainAssociation": "Domain verification file",
+            "helpDomainAssociation": "Content of the apple-developer-merchantid-domain-association file that Apple provides when you add the shop domain to the merchant ID (with Mass Enablement, PAYONE provides it). The shop serves it on every domain of this sales channel.",
+            "hintDomainAssociation": "Apple checks the file at:",
+            "buttonDomainAssociationFile": "Upload file",
+            "errorDomainAssociation": "The file may only contain text and must not exceed 64 KB.",
+            "certificate": {
+                "title": "Merchant identity certificate",
+                "help": "Certificate and private key the shop uses to identify itself to Apple. Both are only stored in the shop's private filesystem and cannot be downloaded again.",
+                "saveFirst": "Save the profile to upload certificate and key.",
+                "labelCertificate": "Certificate (.cer or .pem)",
+                "labelPrivateKey": "Private key (.key or .pem)",
+                "labelPassphrase": "Key passphrase",
+                "helpPassphrase": "Only needed for the upload if the key is protected. The passphrase is not stored.",
+                "missing": "Not uploaded",
+                "stored": "Uploaded",
+                "validTo": "Valid until {date}",
+                "expiredOn": "Expired on {date}",
+                "buttonUpload": "Upload",
+                "buttonReplace": "Replace",
+                "buttonRemove": "Remove",
+                "notMatching": "The private key does not match the certificate. Upload the matching pair.",
+                "merchantMismatch": "The certificate belongs to merchant ID {certificate}, but the profile contains a different one.",
+                "error": {
+                    "invalidFile": "The file is empty or larger than 64 KB.",
+                    "invalidCertificate": "The file is not a valid certificate.",
+                    "certificateExpired": "The certificate has expired.",
+                    "invalidPrivateKey": "The file is not a valid private key, or the key is protected by a passphrase.",
+                    "invalidPassphrase": "The key cannot be opened with this passphrase.",
+                    "notFound": "The payment profile was not found.",
+                    "unknown": "The action failed. Please try again."
+                }
             }
         },
         "card-extra-config": {
@@ -104,7 +136,7 @@
             "labelCustomTextConfig": "Custom text (raw JSON)",
             "helpCustomTextConfig": "Optional per-locale label/placeholder/aria-label/error text overrides, as raw JSON matching the client SDK's customTextConfig shape. Leave empty to use the SDK defaults.",
             "ctpCardTitle": "Click to Pay",
-            "labelEnableCTP": "Enable Click to Pay",
+            "ctpInfo": "Click to Pay is offered in the checkout as soon as the merchant presentation name and the Visa or Mastercard data are complete. The data comes from the Click to Pay onboarding with PAYONE.",
             "labelEnableCustomerOnboarding": "Enable customer onboarding",
             "labelMerchantPresentationName": "Merchant presentation name",
             "helpMerchantPresentationName": "The shop name shown to the customer during Click to Pay checkout.",
@@ -113,14 +145,7 @@
             "labelVisaEncryptionKey": "Visa encryption key",
             "labelVisaNModulus": "Visa N modulus",
             "labelMastercardSrcInitiatorId": "Mastercard SRC initiator ID",
-            "labelMastercardSrcDpaId": "Mastercard SRC DPA ID",
-            "labelCtpButtonStyle": "Button style",
-            "labelCtpButtonTextCase": "Button text case",
-            "labelCtpButtonAndBadgeColor": "Button/badge color",
-            "labelCtpButtonAndBadgeTextColor": "Button/badge text color",
-            "labelCtpFontFamily": "Font family",
-            "labelCtpButtonAndInputRadius": "Button/input border radius",
-            "labelCtpCardItemRadius": "Card item border radius"
+            "labelMastercardSrcDpaId": "Mastercard SRC DPA ID"
         },
         "debit-extra-config": {
             "cardTitle": "PAYONE Direct Debit",
@@ -130,7 +155,7 @@
         "google-pay-extra-config": {
             "cardTitle": "Google Pay",
             "labelMerchantId": "Google Merchant ID",
-            "helpMerchantId": "The Merchant ID assigned by the Google Pay & Wallet Console. Distinct from the PAYONE merchant ID above.",
+            "helpMerchantId": "The Merchant ID assigned by the Google Pay & Wallet Console. Only needed in live mode, leave empty for testing. Distinct from the PAYONE merchant ID above.",
             "labelMerchantName": "Google Merchant name",
             "helpMerchantName": "The name shown to the customer in the Google Pay payment sheet.",
             "labelButtonColor": "Button color",
@@ -158,13 +183,22 @@
         "wero-extra-config": {
             "cardTitle": "Wero",
             "labelCaptureTrigger": "Capture trigger",
-            "helpCaptureTrigger": "The event upon which the payment should be captured. Shown to customers in the Wero portal.",
+            "helpCaptureTrigger": "Not yet supported by PAYONE: Wero is currently only available as direct sale, so the payment is captured immediately. Will inform customers in the Wero portal when you capture once PAYONE supports pre-authorisation.",
             "capture-trigger": {
                 "shipping": "Upon shipping the order",
                 "delivery": "Upon delivering the order",
                 "availability": "As soon as the order is available",
                 "serviceFulfillment": "Upon fulfilling the service",
                 "other": "Other"
+            },
+            "labelAllowedCountries": "Allowed billing countries",
+            "helpAllowedCountries": "Wero is only offered to customers with a billing address in one of these countries and only in euro. PAYONE currently accepts Wero for Germany and Belgium; add further countries once PAYONE supports them.",
+            "country": {
+                "DE": "Germany",
+                "BE": "Belgium",
+                "FR": "France",
+                "LU": "Luxembourg",
+                "NL": "Netherlands"
             }
         },
         "settings-item": {
@@ -281,6 +315,7 @@
                     "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
                     "credentialsInheritInfoLink": "Open plugin configuration",
                     "labelMerchantId": "Merchant ID",
+                    "helpMerchantId": "Applies to test and live. Leave empty to use the value from the plugin configuration (currently: {value}).",
                     "labelApiKey": "API key",
                     "labelApiSecret": "API secret",
                     "testCredentialsCardTitle": "PAYONE credentials (Test)",
@@ -378,6 +413,7 @@
                 "cardTitle": "Log details",
                 "level": "Level",
                 "message": "Message",
+                "operation": "Operation",
                 "channel": "Channel",
                 "environment": "Environment",
                 "processId": "Process ID",
@@ -385,7 +421,12 @@
                 "order": "Order",
                 "createdAt": "Created at",
                 "contextCardTitle": "Context",
-                "extraCardTitle": "Extra"
+                "extraCardTitle": "Extra",
+                "httpCardTitle": "API communication",
+                "request": "Request",
+                "response": "Response",
+                "noBody": "No content",
+                "noResponse": "No response"
             },
             "sidebar-filter": {
                 "title": "Filter",
@@ -406,6 +447,138 @@
         "entities": {
             "payone_commerce_platform_log": "Logs",
             "payone_commerce_platform_payment_profile": "PAYONE profiles"
+        }
+    },
+    "pcpAdmin": {
+        "title": "PAYONE payment",
+        "loadFailed": "Could not load payment data.",
+        "noPayments": "No PAYONE payment exists for this order.",
+        "case": "Commerce Case",
+        "checkout": "Checkout",
+        "profile": "Open payment profile",
+        "refresh": "Reconcile status",
+        "capture": "Capture / deliver",
+        "refund": "Refund / return",
+        "cancel": "Cancel",
+        "pause": "Pause payment",
+        "executionFlow": "This checkout uses Payment Execution. Refunds use amounts; PCP item statuses are not changed.",
+        "pauseWarning": "Pause defers the next dunning step for an announced return. PAYONE disables Order Management for this checkout afterwards. Further refunds use Payment Execution with amounts.",
+        "acceptExecutionFlow": "I confirm switching to Payment Execution.",
+        "discountFullOnly": "PAYONE only allows full captures, cancellations and returns for carts containing discount items. Partial operations are unavailable for these carts.",
+        "finalCapture": "Final delivery; cancel remaining undelivered quantities",
+        "reason": "Reason",
+        "execute": "Execute operation",
+        "dialog": {
+            "columns": {
+                "product": "Product",
+                "quantity": "Quantity",
+                "price": "Price"
+            },
+            "productNumber": "Product number",
+            "orderAmount": "Order amount",
+            "done": {
+                "capture": "Already captured",
+                "refund": "Already refunded",
+                "cancel": "Already cancelled"
+            },
+            "remaining": "Remaining amount",
+            "amount": {
+                "capture": "Amount to capture",
+                "refund": "Refund amount",
+                "cancel": "Amount to cancel"
+            },
+            "submit": {
+                "capture": "Capture selection",
+                "refund": "Refund selection",
+                "cancel": "Cancel selection"
+            },
+            "submitFull": {
+                "capture": "Capture all",
+                "refund": "Refund all",
+                "cancel": "Cancel all"
+            }
+        },
+        "operationAccepted": "PAYONE accepted the operation. Its status is being reconciled.",
+        "operationUnresolved": "The outcome is unresolved. Reconcile first. An ambiguous operation is not retried automatically.",
+        "operationInvalid": "The operation is not possible for the selected items. Nothing was sent to PAYONE.",
+        "operationRejected": "PAYONE rejected the operation. Nothing was changed; check the selection and try again.",
+        "refreshFailed": "The payment status could not be retrieved from PAYONE. Please try again later.",
+        "automatic": "Automatic",
+        "logType": "Log type",
+        "logTypes": {
+            "none": "All types",
+            "api_request": "API Request",
+            "webhook": "Webhook",
+            "status_sync": "Status sync",
+            "aftersales": "Aftersales",
+            "configuration": "Configuration",
+            "general": "General"
+        },
+        "paylaPartnerId": "PAYLA partner ID",
+        "paylaMerchantId": "PAYLA merchant ID",
+        "bnplTermsUrl": "BNPL terms URL (HTTPS)",
+        "bnplPrivacyUrl": "BNPL privacy URL (HTTPS)",
+        "general": "General",
+        "paymentMethod": "Payment method",
+        "amount": "Amount",
+        "environment": "Environment",
+        "status": "Status",
+        "states": {
+            "new": "New",
+            "creating": "Being created",
+            "pending": "Pending",
+            "in_progress": "In progress",
+            "invoice": "Invoice open",
+            "authorized": "Authorized",
+            "paid": "Paid",
+            "paid_partially": "Partially paid",
+            "refunded": "Refunded",
+            "refunded_partially": "Partially refunded",
+            "cancelled": "Cancelled",
+            "failed": "Failed",
+            "rejected": "Rejected",
+            "chargeback": "Chargeback"
+        },
+        "paymentFlow": "Payment flow",
+        "profileLabel": "Payment profile",
+        "paymentMethods": {
+            "paypal": "PAYONE PayPal",
+            "googlePay": "PAYONE Google Pay",
+            "applePay": "PAYONE Apple Pay",
+            "debit": "PAYONE Direct Debit",
+            "securedDirectDebit": "PAYONE Secured Direct Debit",
+            "securedInvoice": "PAYONE Secured Invoice",
+            "card": "PAYONE Credit Card",
+            "wero": "PAYONE Wero"
+        },
+        "environments": {
+            "live": "Live",
+            "test": "Test"
+        },
+        "flows": {
+            "order": "Order Management",
+            "execution": "Payment Execution"
+        },
+        "logs": {
+            "apiTitle": "API log",
+            "statusTitle": "Transaction status log",
+            "message": "Message",
+            "type": "Type",
+            "date": "Date",
+            "open": "Open log entry",
+            "apiEmpty": "No API logs found",
+            "apiEmptySubline": "No PAYONE API calls have been logged for this order yet.",
+            "statusEmpty": "No transaction status logs found",
+            "statusEmptySubline": "No webhook or status reconciliation logs have been recorded for this order yet."
+        },
+        "operations": {
+            "title": "Aftersales operations",
+            "operation": "Operation",
+            "source": "Execution",
+            "sources": {
+                "manual": "Manual",
+                "automatic": "Automatic"
+            }
         }
     }
 }

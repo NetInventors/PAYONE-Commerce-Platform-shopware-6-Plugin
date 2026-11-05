@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Contract;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Contract;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\CompleteCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\CreateCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\DeleteCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\GetCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\GetCheckoutsRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\UpdateCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\CompleteCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\CreateCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\DeleteCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutsRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\UpdateCheckoutRequest;
 
 interface CheckoutGatewayInterface
 {

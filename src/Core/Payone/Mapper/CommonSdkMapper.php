@@ -2,15 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\AddressDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDeviceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemPatchDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\TransactionReferenceDto;
 use PayoneCommercePlatform\Sdk\Models\Address;
 use PayoneCommercePlatform\Sdk\Models\AddressPersonal;
 use PayoneCommercePlatform\Sdk\Models\AmountOfMoney;
@@ -28,6 +21,13 @@ use PayoneCommercePlatform\Sdk\Models\PersonalName;
 use PayoneCommercePlatform\Sdk\Models\ProductType;
 use PayoneCommercePlatform\Sdk\Models\References;
 use PayoneCommercePlatform\Sdk\Models\Shipping;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\AddressDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDeviceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemPatchDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\TransactionReferenceDto;
 
 final readonly class CommonSdkMapper
 {

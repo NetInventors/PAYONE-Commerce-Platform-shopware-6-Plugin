@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentIntent;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentIntent;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
 
 final readonly class PaymentIntentResultDto
 {

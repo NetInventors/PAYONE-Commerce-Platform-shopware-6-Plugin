@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\GooglePay\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\GooglePay\PaymentHandler\GooglePayPaymentHandler;
-use NetInventors\PayoneCommercePlatform\Provider\GooglePay\Struct\GooglePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\GooglePay\PaymentHandler\GooglePayPaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\GooglePay\Struct\GooglePayExtraConfig;
 
 final class GooglePayPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -36,6 +36,7 @@ final class GooglePayPaymentMethod extends AbstractPcpPaymentMethod
                 'buttonType'   => 'pay',
             ],
             GooglePayExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

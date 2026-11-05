@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\Wero\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Wero\PaymentHandler\WeroPaymentHandler;
-use NetInventors\PayoneCommercePlatform\Provider\Wero\Struct\WeroExtraConfig;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\PaymentHandler\WeroPaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;
 
 final class WeroPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -30,9 +30,11 @@ final class WeroPaymentMethod extends AbstractPcpPaymentMethod
             ],
             900,
             [
-                'captureTrigger' => 'shipping',
+                'captureTrigger'   => 'shipping',
+                'allowedCountries' => WeroExtraConfig::DEFAULT_ALLOWED_COUNTRIES,
             ],
             WeroExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

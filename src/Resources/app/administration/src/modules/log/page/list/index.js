@@ -87,6 +87,11 @@ Component.register('payone-commerce-platform-log-list', {
                     allowResize: true,
                 },
                 {
+                    property: 'type',
+                    label: this.$t('pcpAdmin.logType'),
+                    allowResize: true,
+                },
+                {
                     property: 'environment',
                     label: this.$t('payone-commerce-platform.log.list.column.environment'),
                     allowResize: true,

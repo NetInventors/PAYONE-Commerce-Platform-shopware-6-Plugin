@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
 
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
@@ -34,6 +34,7 @@ final class ApplePayExtraConfigDenormalizer implements DenormalizerInterface
             integrationType: (string) ($data['integrationType'] ?? 'MERCHANT_CERTIFICATE'),
             domainName: (string) ($data['domainName'] ?? ''),
             supportedNetworks: $supportedNetworks,
+            domainAssociation: (string) ($data['domainAssociation'] ?? ''),
         );
     }
 

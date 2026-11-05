@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Service;
+namespace PayoneCommercePlatform\Shopware6\Service;
 
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileCollection;
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
-use NetInventors\PayoneCommercePlatform\Enum\PaymentProfileFieldValue;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\CardExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\DebitExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\GooglePayExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\PayPalV2ExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\WeroExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Struct\PaymentProfileConfigStruct;
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileCollection;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileEntity;
+use PayoneCommercePlatform\Shopware6\Enum\PaymentProfileFieldValue;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\CardExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\DebitExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\GooglePayExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\PayPalV2ExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\WeroExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -34,14 +34,16 @@ final class PaymentProfileResolver
         private readonly PluginConfigFactory $pluginConfigFactory,
         private readonly PcpPaymentMethodRegistry $paymentMethodRegistry,
     ) {
-        $this->extraConfigSerializer = new Serializer([
-            new ApplePayExtraConfigDenormalizer(),
-            new CardExtraConfigDenormalizer(),
-            new DebitExtraConfigDenormalizer(),
-            new GooglePayExtraConfigDenormalizer(),
-            new PayPalV2ExtraConfigDenormalizer(),
-            new WeroExtraConfigDenormalizer(),
-        ]);
+        $this->extraConfigSerializer = new Serializer(
+            [
+                new ApplePayExtraConfigDenormalizer(),
+                new CardExtraConfigDenormalizer(),
+                new DebitExtraConfigDenormalizer(),
+                new GooglePayExtraConfigDenormalizer(),
+                new PayPalV2ExtraConfigDenormalizer(),
+                new WeroExtraConfigDenormalizer(),
+            ],
+        );
     }
 
     /**
@@ -54,14 +56,22 @@ final class PaymentProfileResolver
         Context $context,
     ): PaymentProfileEntity|null {
         if (null !== $salesChannelId) {
-            $specificProfile = $this->findProfile($paymentMethodId, $salesChannelId, $context);
+            $specificProfile = $this->findProfile(
+                $paymentMethodId,
+                $salesChannelId,
+                $context,
+            );
 
             if (null !== $specificProfile) {
                 return $specificProfile;
             }
         }
 
-        return $this->findProfile($paymentMethodId, null, $context);
+        return $this->findProfile(
+            $paymentMethodId,
+            null,
+            $context,
+        );
     }
 
     /**
@@ -74,12 +84,15 @@ final class PaymentProfileResolver
         string|null $salesChannelId,
         Context $context,
     ): PaymentProfileConfigStruct|null {
-        $profile = $this->resolveProfile($paymentMethodId, $salesChannelId, $context);
+        $profile = $this->resolveProfile(
+            $paymentMethodId,
+            $salesChannelId,
+            $context,
+        );
 
         if (null === $profile) {
             return null;
         }
-
         $pluginConfig = $this->pluginConfigFactory->create($salesChannelId);
 
         return new PaymentProfileConfigStruct(
@@ -113,14 +126,12 @@ final class PaymentProfileResolver
 
     private function hydrateExtraConfig(PaymentProfileEntity $profile): PcpExtraConfigInterface|null
     {
-        $paymentMethod = $this->paymentMethodRegistry->getByTechnicalName($profile->getTechnicalName());
-
+        $paymentMethod    = $this->paymentMethodRegistry->getByTechnicalName($profile->getTechnicalName());
         $extraConfigClass = $paymentMethod?->getExtraConfigClass();
 
         if (null === $extraConfigClass) {
             return null;
         }
-
         /** @var PcpExtraConfigInterface $extraConfig */
         $extraConfig = $this->extraConfigSerializer->denormalize($profile->getExtraConfig() ?? [], $extraConfigClass);
 
@@ -133,13 +144,11 @@ final class PaymentProfileResolver
         Context $context,
     ): PaymentProfileEntity|null {
         $criteria = new Criteria();
-
         $criteria->addFilter(new EqualsFilter('paymentMethodId', $paymentMethodId));
         $criteria->addFilter(new EqualsFilter('salesChannelId', $salesChannelId));
         $criteria->setLimit(1);
-
         /** @var PaymentProfileEntity|null $profile */
-        $profile = $this->paymentProfileRepository->search($criteria, $context)->first();
+        $profile = $this->paymentProfileRepository->search($criteria, $context)->getEntities()->first();
 
         return $profile;
     }

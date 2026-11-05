@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\ApiCredentialsProviderInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\AuthenticationGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CheckoutGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CommerceCaseGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\OrderManagementGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentExecutionGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentInformationGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentIntentGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommerceCaseSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentExecutionSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentInformationSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentIntentSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkQueryMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\ApiCredentialsProviderInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\AuthenticationGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CheckoutGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CommerceCaseGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\OrderManagementGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentExecutionGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentInformationGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentIntentGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiCredentialsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CheckoutSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommerceCaseSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\OrderManagementSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentExecutionSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentInformationSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentIntentSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PayoneErrorMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkQueryMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
 
 final readonly class PayoneGatewayFactory implements PayoneGatewayFactoryInterface
 {
@@ -39,6 +39,35 @@ final readonly class PayoneGatewayFactory implements PayoneGatewayFactoryInterfa
         private SdkResponseMapper $responseMapper,
         private PayoneErrorMapper $errorMapper,
     ) {
+    }
+
+    #[\Override]
+    public function forCredentials(ApiCredentialsDto $credentials): PayoneGatewayFactoryInterface
+    {
+        return new self(
+            $this->clientFactory,
+            new class($credentials) implements ApiCredentialsProviderInterface {
+                public function __construct(
+                    private readonly ApiCredentialsDto $credentials,
+                ) {
+                }
+
+                #[\Override]
+                public function get(string|null $salesChannelId = null): ApiCredentialsDto
+                {
+                    return $this->credentials;
+                }
+            },
+            $this->commerceCaseMapper,
+            $this->checkoutMapper,
+            $this->orderManagementMapper,
+            $this->paymentExecutionMapper,
+            $this->paymentInformationMapper,
+            $this->paymentIntentMapper,
+            $this->queryMapper,
+            $this->responseMapper,
+            $this->errorMapper,
+        );
     }
 
     #[\Override]

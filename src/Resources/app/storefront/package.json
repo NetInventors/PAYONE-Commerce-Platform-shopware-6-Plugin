@@ -1,5 +1,5 @@
 {
     "dependencies": {
-        "pcp-server-nodejs-sdk": "^1.13.0"
+        "pcp-client-javascript-sdk": "1.4.0"
     }
 }

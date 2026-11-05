@@ -2,15 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\QuantityItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CancelOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CreateOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\DeliverOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
 use PayoneCommercePlatform\Sdk\Models\CancelItem;
 use PayoneCommercePlatform\Sdk\Models\CancellationReason;
 use PayoneCommercePlatform\Sdk\Models\CancelRequest;
@@ -24,6 +17,13 @@ use PayoneCommercePlatform\Sdk\Models\OrderType;
 use PayoneCommercePlatform\Sdk\Models\ReturnItem;
 use PayoneCommercePlatform\Sdk\Models\ReturnRequest;
 use PayoneCommercePlatform\Sdk\Models\ReturnType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\QuantityItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\OperationType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneMappingException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\CancelOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\CreateOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\DeliverOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
 
 final readonly class OrderManagementSdkMapper
 {

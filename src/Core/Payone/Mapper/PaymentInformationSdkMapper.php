@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation\CreatePaymentInformationRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation\RefundPaymentInformationRequest;
 use PayoneCommercePlatform\Sdk\Models\AmountOfMoney;
 use PayoneCommercePlatform\Sdk\Models\PaymentChannel as SdkPaymentChannel;
 use PayoneCommercePlatform\Sdk\Models\PaymentInformationRefundRequest as SdkPaymentInformationRefundRequest;
@@ -13,6 +11,8 @@ use PayoneCommercePlatform\Sdk\Models\PaymentInformationRequest as SdkPaymentInf
 use PayoneCommercePlatform\Sdk\Models\PaymentReferences;
 use PayoneCommercePlatform\Sdk\Models\PaymentType as SdkPaymentType;
 use PayoneCommercePlatform\Sdk\Models\PositiveAmountOfMoney;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation\CreatePaymentInformationRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation\RefundPaymentInformationRequest;
 
 final readonly class PaymentInformationSdkMapper
 {

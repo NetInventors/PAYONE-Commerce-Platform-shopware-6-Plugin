@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutInputDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutInputDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
 
 final readonly class CreateCommerceCaseRequest
 {

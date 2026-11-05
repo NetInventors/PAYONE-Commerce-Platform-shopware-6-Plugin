@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 
 abstract class AbstractPcpPaymentMethod implements PcpPaymentMethodInterface
@@ -21,6 +21,7 @@ abstract class AbstractPcpPaymentMethod implements PcpPaymentMethodInterface
         private readonly int $position,
         private readonly array|null $defaultExtraConfig = null,
         private readonly string|null $extraConfigClass = null,
+        private readonly bool $afterOrderEnabled = false,
     ) {
     }
 
@@ -40,6 +41,12 @@ abstract class AbstractPcpPaymentMethod implements PcpPaymentMethodInterface
     final public function getPosition(): int
     {
         return $this->position;
+    }
+
+    #[\Override]
+    final public function isAfterOrderEnabled(): bool
+    {
+        return $this->afterOrderEnabled;
     }
 
     #[\Override]

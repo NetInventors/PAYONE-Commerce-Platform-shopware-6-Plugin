@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution;
 
 final readonly class PausePaymentRequest
 {

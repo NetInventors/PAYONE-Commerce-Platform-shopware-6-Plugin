@@ -2,21 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\InstallmentCompletionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PayPalCompletionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\FundSplitDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CancelPaymentExecutionRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CapturePaymentExecutionRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CompletePaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CreateFundSplitRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CreatePaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\RefreshPaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
 use PayoneCommercePlatform\Sdk\Models\CancellationReason as SdkCancellationReason;
 use PayoneCommercePlatform\Sdk\Models\CancelPaymentRequest as SdkCancelPaymentRequest;
 use PayoneCommercePlatform\Sdk\Models\CapturePaymentRequest as SdkCapturePaymentRequest;
@@ -41,6 +28,19 @@ use PayoneCommercePlatform\Sdk\Models\RefreshType as SdkRefreshType;
 use PayoneCommercePlatform\Sdk\Models\RefundRequest as SdkRefundRequest;
 use PayoneCommercePlatform\Sdk\Models\ReturnInformation;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartInput;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\InstallmentCompletionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\PayPalCompletionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\FundSplitDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneMappingException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CancelPaymentExecutionRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CapturePaymentExecutionRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CompletePaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CreateFundSplitRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CreatePaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\RefreshPaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
 
 final readonly class PaymentExecutionSdkMapper
 {

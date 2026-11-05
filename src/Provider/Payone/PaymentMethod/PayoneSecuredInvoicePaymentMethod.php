@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentHandler\PayoneSecuredInvoicePaymentHandler;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentHandler\PayoneSecuredInvoicePaymentHandler;
 
 final class PayoneSecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -28,6 +28,12 @@ final class PayoneSecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
                 ],
             ],
             600,
+            [
+                'paylaPartnerId'  => '',
+                'paylaMerchantId' => '',
+                'bnplTermsUrl'    => '',
+                'bnplPrivacyUrl'  => '',
+            ],
         );
     }
 

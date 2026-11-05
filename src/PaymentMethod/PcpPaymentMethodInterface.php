@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 
 interface PcpPaymentMethodInterface
@@ -24,6 +24,11 @@ interface PcpPaymentMethodInterface
     public function getTranslations(): array;
 
     public function getPosition(): int;
+
+    /**
+     * Whether the method is offered on Shopware's order edit page, e.g. to retry after a failed payment.
+     */
+    public function isAfterOrderEnabled(): bool;
 
     /**
      * Default `extraConfig` payload for this payment method's initial payment profile.

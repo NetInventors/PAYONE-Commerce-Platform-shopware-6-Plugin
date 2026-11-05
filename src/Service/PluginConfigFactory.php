@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Service;
+namespace PayoneCommercePlatform\Shopware6\Service;
 
 use Doctrine\DBAL\Exception;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\PluginConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStruct;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\PluginConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStructInterface;
 use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Serializer\Exception\ExceptionInterface;
 use Symfony\Component\Serializer\Serializer;
 
-final class PluginConfigFactory
+final class PluginConfigFactory implements \Symfony\Contracts\Service\ResetInterface
 {
     public const CONFIG_DOMAIN = 'PayoneCommercePlatform.config';
 
@@ -31,7 +31,7 @@ final class PluginConfigFactory
         private readonly SystemConfigService $systemConfig,
         private readonly RequestStack $requestStack,
     ) {
-        $this->serializer = new Serializer([ new PluginConfigDenormalizer() ]);
+        $this->serializer = new Serializer([new PluginConfigDenormalizer()]);
     }
 
     /**
@@ -59,6 +59,13 @@ final class PluginConfigFactory
         }
     }
 
+    #[\Override]
+    public function reset(): void
+    {
+        $this->configs         = [];
+        $this->withoutDatabase = null;
+    }
+
     /**
      * @throws ExceptionInterface
      */
@@ -70,13 +77,11 @@ final class PluginConfigFactory
         if (isset($this->configs[$cacheKey])) {
             return $this->configs[$cacheKey];
         }
-
         /** @var PluginConfigStructInterface $denormalizedObject */
         $denormalizedObject = $this->serializer->denormalize(
             (array) $this->systemConfig->get(self::CONFIG_DOMAIN, $salesChannelId),
             PluginConfigStruct::class,
         );
-
         $this->configs[$cacheKey] = $denormalizedObject;
 
         return $denormalizedObject;

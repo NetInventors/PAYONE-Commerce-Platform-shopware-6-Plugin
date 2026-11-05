@@ -318,4 +318,22 @@
             <defaultValue>cancel</defaultValue>
         </component>
     </card>
+    <card>
+        <title>Aftersales &amp; Click &amp; Collect</title>
+        <title lang="de-DE">Aftersales &amp; Click &amp; Collect</title>
+
+        <input-field type="bool">
+            <name>automaticAftersales</name>
+            <label>Synchronize delivery, cancellation and returns</label>
+            <label lang="de-DE">Versand, Storno und Retouren übertragen</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <component name="sw-entity-multi-id-select">
+            <name>pickupShippingMethodIds</name>
+            <entity>shipping_method</entity>
+            <label>Click &amp; Collect shipping methods</label>
+            <label lang="de-DE">Versandarten für Click &amp; Collect</label>
+        </component>
+    </card>
 </config>

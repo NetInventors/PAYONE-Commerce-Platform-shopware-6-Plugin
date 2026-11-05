@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\PaymentMethod;
 
 use Symfony\Component\Filesystem\Path;
 

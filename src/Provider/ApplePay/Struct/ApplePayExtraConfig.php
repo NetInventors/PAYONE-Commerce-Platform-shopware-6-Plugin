@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct;
 
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 
 final readonly class ApplePayExtraConfig implements PcpExtraConfigInterface
 {
@@ -17,6 +17,7 @@ final readonly class ApplePayExtraConfig implements PcpExtraConfigInterface
         public string $integrationType,
         public string $domainName,
         public array $supportedNetworks,
+        public string $domainAssociation = '',
     ) {
     }
 }

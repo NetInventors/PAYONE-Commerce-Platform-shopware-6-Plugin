@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentReferenceDto;
 
 final readonly class RefundPaymentInformationRequest
 {

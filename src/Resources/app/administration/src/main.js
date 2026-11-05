@@ -1,3 +1,4 @@
+import './directives';
 import './services';
 import './store';
 import './modules';

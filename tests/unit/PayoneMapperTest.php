@@ -2,20 +2,21 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutInputDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\TransactionReferenceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CreateOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutInputDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\TransactionReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\CreateOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\OperationType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneMappingException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CheckoutSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\OrderManagementSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper;
 use PHPUnit\Framework\TestCase;
 use PayoneCommercePlatform\Sdk\Models\OrderType;
 
@@ -71,6 +72,17 @@ final class PayoneMapperTest extends TestCase
 
         $this->expectException(PayoneMappingException::class);
         $mapper->mapCreateOrderRequest($request);
+    }
+
+    public function testWeroIsAlwaysSentAsDirectSaleWithoutCaptureTrigger(): void
+    {
+        // PAYONE only supports Wero as direct sale and ignores a requested pre-authorisation (sandbox: SALE CAPTURED).
+        $input = (new PaymentMethodSdkMapper(new CommonSdkMapper()))
+            ->map(new WeroPaymentMethodDto(900, 'https://shop.example/return'))
+            ->getRedirectPaymentMethodSpecificInput();
+
+        self::assertFalse($input?->getRequiresApproval());
+        self::assertNull($input?->getPaymentProduct900SpecificInput());
     }
 
     private function createCheckoutMapper(): CheckoutSdkMapper

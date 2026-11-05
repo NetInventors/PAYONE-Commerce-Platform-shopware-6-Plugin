@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use Doctrine\DBAL\Exception as DBALException;
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileDefinition;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileEntity;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
@@ -33,72 +34,74 @@ class PaymentProfileResolverTest extends TestCase
 
             return;
         }
-
         $this->systemConfigMock = $this->createMock(SystemConfigService::class);
         $this->requestStackMock = $this->createMock(RequestStack::class);
         $this->context          = Context::createDefaultContext();
-
         // Forces PluginConfigFactory into its "without database" fallback, so create() always
         // returns a fresh PluginConfigStruct with its plain default values (see PluginConfigFactoryTest).
-        $this->systemConfigMock
-            ->method('get')
-            ->willThrowException($this->createMock(DBALException::class))
-        ;
+        $this->systemConfigMock->method('get')->willThrowException($this->createMock(DBALException::class));
     }
 
     public function testResolveProfilePrefersChannelSpecificProfile(): void
     {
         $specificProfile = $this->createProfile('specific-profile-id');
-
-        $repository = new StaticEntityRepository([[$specificProfile]]);
-        $resolver   = $this->createResolver($repository);
-
-        $resolvedProfile = $resolver->resolveProfile('payment-method-id', 'sales-channel-id', $this->context);
-
+        $repository      = new StaticEntityRepository([[$specificProfile]], new PaymentProfileDefinition());
+        $resolver        = $this->createResolver($repository);
+        $resolvedProfile = $resolver->resolveProfile(
+            'payment-method-id',
+            'sales-channel-id',
+            $this->context,
+        );
         $this->assertSame($specificProfile, $resolvedProfile);
     }
 
     public function testResolveProfileFallsBackToGlobalProfile(): void
     {
-        $globalProfile = $this->createProfile('global-profile-id');
-
-        $repository = new StaticEntityRepository([[], [$globalProfile]]);
-        $resolver   = $this->createResolver($repository);
-
-        $resolvedProfile = $resolver->resolveProfile('payment-method-id', 'sales-channel-id', $this->context);
-
+        $globalProfile   = $this->createProfile('global-profile-id');
+        $repository      = new StaticEntityRepository([[], [$globalProfile]], new PaymentProfileDefinition());
+        $resolver        = $this->createResolver($repository);
+        $resolvedProfile = $resolver->resolveProfile(
+            'payment-method-id',
+            'sales-channel-id',
+            $this->context,
+        );
         $this->assertSame($globalProfile, $resolvedProfile);
     }
 
     public function testResolveProfileReturnsNullWhenNeitherProfileExists(): void
     {
-        $repository = new StaticEntityRepository([[], []]);
-        $resolver   = $this->createResolver($repository);
-
-        $resolvedProfile = $resolver->resolveProfile('payment-method-id', 'sales-channel-id', $this->context);
-
+        $repository      = new StaticEntityRepository([[], []], new PaymentProfileDefinition());
+        $resolver        = $this->createResolver($repository);
+        $resolvedProfile = $resolver->resolveProfile(
+            'payment-method-id',
+            'sales-channel-id',
+            $this->context,
+        );
         $this->assertNull($resolvedProfile);
     }
 
     public function testResolveProfileWithoutSalesChannelOnlyLooksUpTheGlobalProfile(): void
     {
-        $globalProfile = $this->createProfile('global-profile-id');
-
-        $repository = new StaticEntityRepository([[$globalProfile]]);
-        $resolver   = $this->createResolver($repository);
-
-        $resolvedProfile = $resolver->resolveProfile('payment-method-id', null, $this->context);
-
+        $globalProfile   = $this->createProfile('global-profile-id');
+        $repository      = new StaticEntityRepository([[$globalProfile]], new PaymentProfileDefinition());
+        $resolver        = $this->createResolver($repository);
+        $resolvedProfile = $resolver->resolveProfile(
+            'payment-method-id',
+            null,
+            $this->context,
+        );
         $this->assertSame($globalProfile, $resolvedProfile);
     }
 
     public function testResolveEffectiveConfigReturnsNullWhenNoProfileExists(): void
     {
-        $repository = new StaticEntityRepository([[], []]);
-        $resolver   = $this->createResolver($repository);
-
-        $effectiveConfig = $resolver->resolveEffectiveConfig('payment-method-id', 'sales-channel-id', $this->context);
-
+        $repository      = new StaticEntityRepository([[], []], new PaymentProfileDefinition());
+        $resolver        = $this->createResolver($repository);
+        $effectiveConfig = $resolver->resolveEffectiveConfig(
+            'payment-method-id',
+            'sales-channel-id',
+            $this->context,
+        );
         $this->assertNull($effectiveConfig);
     }
 
@@ -109,12 +112,13 @@ class PaymentProfileResolverTest extends TestCase
         $profile->setApiKey('overridden-api-key');
         $profile->setStatusCapture('inherit');
         $profile->setStatusRefund('overridden-refund-transition');
-
-        $repository = new StaticEntityRepository([[$profile]]);
-        $resolver   = $this->createResolver($repository);
-
-        $effectiveConfig = $resolver->resolveEffectiveConfig('payment-method-id', 'sales-channel-id', $this->context);
-
+        $repository      = new StaticEntityRepository([[$profile]], new PaymentProfileDefinition());
+        $resolver        = $this->createResolver($repository);
+        $effectiveConfig = $resolver->resolveEffectiveConfig(
+            'payment-method-id',
+            'sales-channel-id',
+            $this->context,
+        );
         $this->assertNotNull($effectiveConfig);
         // PluginConfigStruct's default authorizationMethod is 'preauthorization'.
         $this->assertSame('preauthorization', $effectiveConfig->getAuthorizationMethod());
@@ -130,7 +134,11 @@ class PaymentProfileResolverTest extends TestCase
     {
         $pluginConfigFactory = new PluginConfigFactory($this->systemConfigMock, $this->requestStackMock);
 
-        return new PaymentProfileResolver($repository, $pluginConfigFactory, new PcpPaymentMethodRegistry());
+        return new PaymentProfileResolver(
+            $repository,
+            $pluginConfigFactory,
+            new PcpPaymentMethodRegistry(),
+        );
     }
 
     private function createProfile(string $id): PaymentProfileEntity

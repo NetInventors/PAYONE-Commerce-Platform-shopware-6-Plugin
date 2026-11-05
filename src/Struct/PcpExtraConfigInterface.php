@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Struct;
+namespace PayoneCommercePlatform\Shopware6\Struct;
 
 /**
  * Marker interface for a payment method's typed `extraConfig` read-model. Instances are built by

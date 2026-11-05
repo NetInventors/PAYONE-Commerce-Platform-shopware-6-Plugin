@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDeviceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDeviceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
 
 final readonly class MobilePaymentMethodDto implements PaymentMethodDto
 {
@@ -16,6 +16,8 @@ final readonly class MobilePaymentMethodDto implements PaymentMethodDto
         public string|null $publicKeyHash = null,
         public string|null $ephemeralKey = null,
         public CustomerDeviceDto|null $customerDevice = null,
+        public string|null $returnUrl = null,
+        public ApplePayTokenDto|null $applePayToken = null,
     ) {
     }
 

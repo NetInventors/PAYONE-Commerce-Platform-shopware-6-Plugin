@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-use NetInventors\PayoneCommercePlatform\ScheduledTask\CleanLogTask;
-use NetInventors\PayoneCommercePlatform\ScheduledTask\CleanLogTaskHandler;
+use PayoneCommercePlatform\Shopware6\ScheduledTask\CleanLogTask;
+use PayoneCommercePlatform\Shopware6\ScheduledTask\CleanLogTaskHandler;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $container): void {
-    $services = $container->services();
+    // autoconfigure() is required for #[AsMessageHandler] on the task handlers to be picked up.
+    $services = $container->services()->defaults()->autoconfigure();
 
     $services->set(CleanLogTask::class)
         ->tag('shopware.scheduled.task');

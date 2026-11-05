@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Enum;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Enum;
 
 enum RefreshType: string
 {

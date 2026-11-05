@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentHandler\ApplePayPaymentHandler;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentHandler\ApplePayPaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
 
 final class ApplePayPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -35,8 +35,10 @@ final class ApplePayPaymentMethod extends AbstractPcpPaymentMethod
                 'integrationType'    => 'MERCHANT_CERTIFICATE',
                 'domainName'         => '',
                 'supportedNetworks'  => ['visa', 'masterCard', 'girocard'],
+                'domainAssociation'  => '',
             ],
             ApplePayExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

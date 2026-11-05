@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use NetInventors\PayoneCommercePlatform\Core\Content\Log\PayoneCommercePlatformLogDefinition;
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileDefinition;
+use PayoneCommercePlatform\Shopware6\Core\Content\Log\PayoneCommercePlatformLogDefinition;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileDefinition;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container): void {

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Installer;
+namespace PayoneCommercePlatform\Shopware6\Installer;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistryFactory;
 use NetInventors\Shopware6PluginInstaller\InstallerInterface;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistryFactory;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -64,11 +64,16 @@ final readonly class PaymentMethodInstaller implements InstallerInterface
     public function upsertPaymentMethods(InstallContext $context): void
     {
         $payloads = [];
+        $ids      = [];
+
+        foreach ($this->paymentMethodRegistry as $paymentMethod) {
+            $ids[] = $paymentMethod::getId();
+        }
+        $existing = [] === $ids ? [] : $this->paymentMethodRepository->searchIds(new Criteria($ids), $context->getContext())->getIds();
 
         foreach ($this->paymentMethodRegistry as $paymentMethod) {
             $translations = $paymentMethod->getTranslations();
-
-            $payloads[] = [
+            $payload      = [
                 'id'                => $paymentMethod::getId(),
                 'technicalName'     => $paymentMethod::getTechnicalName(),
                 'handlerIdentifier' => $paymentMethod->getPaymentHandlerClassName(),
@@ -77,6 +82,12 @@ final readonly class PaymentMethodInstaller implements InstallerInterface
                 'position'          => $paymentMethod->getPosition(),
                 'translations'      => $translations,
             ];
+
+            // Only a default for new payment methods; afterwards it is the merchant's setting in the administration.
+            if (!in_array($paymentMethod::getId(), $existing, true)) {
+                $payload['afterOrderEnabled'] = $paymentMethod->isAfterOrderEnabled();
+            }
+            $payloads[] = $payload;
         }
 
         if ([] !== $payloads) {

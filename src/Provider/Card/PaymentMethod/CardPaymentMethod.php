@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Card\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\Card\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentHandler\CardPaymentHandler;
-use NetInventors\PayoneCommercePlatform\Provider\Card\Struct\CardExtraConfig;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\Card\PaymentHandler\CardPaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\Card\Struct\CardExtraConfig;
 
 final class CardPaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -93,8 +93,7 @@ final class CardPaymentMethod extends AbstractPcpPaymentMethod
                 // Raw JSON, mirrors the JS client SDK's per-locale customTextConfig shape
                 'customTextConfig'                        => '',
 
-                // Click to Pay
-                'enableCTP'                               => false,
+                // Click to Pay, active once the scheme data from the PAYONE onboarding is complete
                 'enableCustomerOnboarding'                => false,
                 'merchantPresentationName'                => '',
                 'visaSrcInitiatorId'                      => '',
@@ -103,15 +102,9 @@ final class CardPaymentMethod extends AbstractPcpPaymentMethod
                 'visaNModulus'                            => '',
                 'mastercardSrcInitiatorId'                => '',
                 'mastercardSrcDpaId'                      => '',
-                'ctpButtonStyle'                          => 'solid',
-                'ctpButtonTextCase'                       => '',
-                'ctpButtonAndBadgeColor'                  => '',
-                'ctpButtonAndBadgeTextColor'              => '',
-                'ctpFontFamily'                           => '',
-                'ctpButtonAndInputRadius'                 => '',
-                'ctpCardItemRadius'                       => '',
             ],
             CardExtraConfig::class,
+            afterOrderEnabled: true,
         );
     }
 

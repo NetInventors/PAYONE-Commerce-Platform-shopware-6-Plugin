@@ -2,12 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform;
+namespace PayoneCommercePlatform\Shopware6;
 
 use Composer\Autoload\ClassLoader;
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUninstaller;
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUpdater;
 use NetInventors\Shopware6PluginInstaller\Database\DatabaseUninstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderInstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderUninstaller;
@@ -18,6 +15,9 @@ use NetInventors\Shopware6PluginInstaller\MailTemplate\MailTemplateUpdater;
 use NetInventors\Shopware6PluginInstaller\PluginInstaller;
 use NetInventors\Shopware6PluginInstaller\PluginUninstaller;
 use NetInventors\Shopware6PluginInstaller\PluginUpdater;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodInstaller;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodUninstaller;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodUpdater;
 use Shopware\Core\Framework\Plugin;
 use Shopware\Core\Framework\Plugin\Context\ActivateContext;
 use Shopware\Core\Framework\Plugin\Context\DeactivateContext;
@@ -44,12 +44,10 @@ final class PayoneCommercePlatform extends Plugin
     public function install(InstallContext $installContext): void
     {
         parent::install($installContext);
-
         $this->injectAutoloader(
             'netinventors/shopware6-plugin-installer',
-            'NetInventors\\Shopware6PluginInstaller\\',
+            'NetInventors\Shopware6PluginInstaller\\',
         );
-
         $this->getPluginInstaller()->install($installContext);
     }
 
@@ -57,12 +55,10 @@ final class PayoneCommercePlatform extends Plugin
     public function postInstall(InstallContext $installContext): void
     {
         parent::postInstall($installContext);
-
         $this->injectAutoloader(
             'netinventors/shopware6-plugin-installer',
-            'NetInventors\\Shopware6PluginInstaller\\',
+            'NetInventors\Shopware6PluginInstaller\\',
         );
-
         $this->getPluginInstaller()->postInstall($installContext);
     }
 
@@ -70,12 +66,10 @@ final class PayoneCommercePlatform extends Plugin
     public function update(UpdateContext $updateContext): void
     {
         parent::update($updateContext);
-
         $this->injectAutoloader(
             'netinventors/shopware6-plugin-installer',
-            'NetInventors\\Shopware6PluginInstaller\\',
+            'NetInventors\Shopware6PluginInstaller\\',
         );
-
         $this->getPluginUpdater()->update($updateContext);
     }
 
@@ -83,12 +77,10 @@ final class PayoneCommercePlatform extends Plugin
     public function postUpdate(UpdateContext $updateContext): void
     {
         parent::postUpdate($updateContext);
-
         $this->injectAutoloader(
             'netinventors/shopware6-plugin-installer',
-            'NetInventors\\Shopware6PluginInstaller\\',
+            'NetInventors\Shopware6PluginInstaller\\',
         );
-
         $this->getPluginUpdater()->postUpdate($updateContext);
     }
 
@@ -97,6 +89,22 @@ final class PayoneCommercePlatform extends Plugin
     {
         parent::uninstall($uninstallContext);
 
+        if (!$uninstallContext->keepUserData()) {
+            $connection = $this->getContainer()->get(\Doctrine\DBAL\Connection::class);
+
+            if (!$connection instanceof \Doctrine\DBAL\Connection) {
+                throw new \RuntimeException('Missing database connection.');
+            }
+
+            foreach ([
+                'aftersales_queue',
+                'operation',
+                'webhook',
+                'transaction',
+            ] as $table) {
+                $connection->executeStatement('DROP TABLE IF EXISTS `payone_commerce_platform_' . $table . '`');
+            }
+        }
         $this->getPluginUninstaller()->uninstall($uninstallContext);
     }
 
@@ -104,7 +112,6 @@ final class PayoneCommercePlatform extends Plugin
     public function activate(ActivateContext $activateContext): void
     {
         parent::activate($activateContext);
-
         $this->getPluginInstaller()->activate($activateContext);
     }
 
@@ -112,7 +119,6 @@ final class PayoneCommercePlatform extends Plugin
     public function deactivate(DeactivateContext $deactivateContext): void
     {
         parent::deactivate($deactivateContext);
-
         $this->getPluginUninstaller()->deactivate($deactivateContext);
     }
 
@@ -132,14 +138,23 @@ final class PayoneCommercePlatform extends Plugin
         if (null !== $this->installer) {
             return $this->installer;
         }
-
         $this->installer = new PluginInstaller();
-
-        $container = $this->getContainer();
-
-        $this->installer->registerInstaller(new MailTemplateInstaller($container, __DIR__, self::FALLBACK_ISO_CODE));
+        $container       = $this->getContainer();
+        $this->installer->registerInstaller(
+            new MailTemplateInstaller(
+                $container,
+                __DIR__,
+                self::FALLBACK_ISO_CODE,
+            ),
+        );
         $this->installer->registerInstaller(new FlowBuilderInstaller($container, __DIR__));
-        $this->installer->registerInstaller(new PaymentMethodInstaller($container, __DIR__, self::FALLBACK_ISO_CODE));
+        $this->installer->registerInstaller(
+            new PaymentMethodInstaller(
+                $container,
+                __DIR__,
+                self::FALLBACK_ISO_CODE,
+            ),
+        );
 
         return $this->installer;
     }
@@ -149,14 +164,23 @@ final class PayoneCommercePlatform extends Plugin
         if (null !== $this->updater) {
             return $this->updater;
         }
-
         $this->updater = new PluginUpdater();
-
-        $container = $this->getContainer();
-
-        $this->updater->registerUpdater(new MailTemplateUpdater($container, __DIR__, self::FALLBACK_ISO_CODE));
+        $container     = $this->getContainer();
+        $this->updater->registerUpdater(
+            new MailTemplateUpdater(
+                $container,
+                __DIR__,
+                self::FALLBACK_ISO_CODE,
+            ),
+        );
         $this->updater->registerUpdater(new FlowBuilderUpdater($container, __DIR__));
-        $this->updater->registerUpdater(new PaymentMethodUpdater($container, __DIR__, self::FALLBACK_ISO_CODE));
+        $this->updater->registerUpdater(
+            new PaymentMethodUpdater(
+                $container,
+                __DIR__,
+                self::FALLBACK_ISO_CODE,
+            ),
+        );
 
         return $this->updater;
     }
@@ -166,12 +190,15 @@ final class PayoneCommercePlatform extends Plugin
         if (null !== $this->uninstaller) {
             return $this->uninstaller;
         }
-
         $this->uninstaller = new PluginUninstaller();
-
-        $container = $this->getContainer();
-
-        $this->uninstaller->registerUninstaller(new DatabaseUninstaller($container, __NAMESPACE__, __DIR__));
+        $container         = $this->getContainer();
+        $this->uninstaller->registerUninstaller(
+            new DatabaseUninstaller(
+                $container,
+                __NAMESPACE__,
+                __DIR__,
+            ),
+        );
         $this->uninstaller->registerUninstaller(new FlowBuilderUninstaller($container, __DIR__));
         $this->uninstaller->registerUninstaller(new MailTemplateUninstaller($container, __DIR__));
         $this->uninstaller->registerUninstaller(new PaymentMethodUninstaller($container, __DIR__));
@@ -179,21 +206,30 @@ final class PayoneCommercePlatform extends Plugin
         return $this->uninstaller;
     }
 
-    private function injectAutoloader(string $packageName, string $psr4Prefix, string $path = 'src'): void
-    {
+    private function injectAutoloader(
+        string $packageName,
+        string $psr4Prefix,
+        string $path = 'src',
+    ): void {
         $classLoader = $this->getClassLoader();
 
         if (isset($classLoader->getPrefixesPsr4()[$psr4Prefix])) {
             return;
         }
-
         $projectDir = $this->getContainer()->getParameter('kernel.project_dir');
 
         if (!\is_string($projectDir)) {
             throw new \RuntimeException('Container parameter kernel.project_dir is not a string.');
         }
-
-        $classLoader->addPsr4($psr4Prefix, Path::join($projectDir, 'vendor', $packageName, $path));
+        $classLoader->addPsr4(
+            $psr4Prefix,
+            Path::join(
+                $projectDir,
+                'vendor',
+                $packageName,
+                $path,
+            ),
+        );
     }
 
     private function getClassLoader(): ClassLoader
@@ -201,7 +237,6 @@ final class PayoneCommercePlatform extends Plugin
         if (null !== $this->classLoader) {
             return $this->classLoader;
         }
-
         /** @var KernelPluginLoader $pluginLoader */
         $pluginLoader = $this->getContainer()->get(KernelPluginLoader::class);
 

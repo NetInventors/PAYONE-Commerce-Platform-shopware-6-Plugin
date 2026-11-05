@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\GetCheckoutsRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\GetCommerceCasesRequest;
 use PayoneCommercePlatform\Sdk\Models\ExtendedCheckoutStatus;
 use PayoneCommercePlatform\Sdk\Models\PaymentChannel;
 use PayoneCommercePlatform\Sdk\Models\StatusCheckout;
 use PayoneCommercePlatform\Sdk\Queries\GetCheckoutsQuery;
 use PayoneCommercePlatform\Sdk\Queries\GetCommerceCasesQuery;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutsRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\GetCommerceCasesRequest;
 
 final readonly class SdkQueryMapper
 {
