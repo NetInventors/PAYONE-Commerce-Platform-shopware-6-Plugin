@@ -118,8 +118,7 @@
                 </mt-button>
 
                 <mt-button
-                    v-if="['pcp_secured_invoice', 'pcp_secured_direct_debit'].includes(transaction.method)
-                        && transaction.state === 'paid'"
+                    v-if="transaction.pausable && transaction.state === 'paid'"
                     variant="secondary"
                     :disabled="loading || unresolved(transaction)"
                     @click="open(transaction, 'pause')"

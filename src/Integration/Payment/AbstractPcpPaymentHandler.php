@@ -55,6 +55,24 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         return [];
     }
 
+    /**
+     * Twig partials of the provider's fields in the storefront payment form, rendered in this order.
+     *
+     * @return list<string>
+     */
+    public function storefrontFormTemplates(): array
+    {
+        return [];
+    }
+
+    /**
+     * Twig partial rendered next to the order submit button, e.g. a wallet button.
+     */
+    public function storefrontSubmitTemplate(): string|null
+    {
+        return null;
+    }
+
     #[\Override]
     public function supports(
         PaymentHandlerType $type,

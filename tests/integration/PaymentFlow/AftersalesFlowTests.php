@@ -133,6 +133,7 @@ trait AftersalesFlowTests
             $this->queue,
             new PaymentProfileResolver($this->createMock(EntityRepository::class), $this->config, \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::registry(), \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::denormalizers()),
             JsonSerializerFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::registry(),
         );
         $controller->setContainer(new Container());
         $call = fn (string $action, array $items): int => $controller->action(

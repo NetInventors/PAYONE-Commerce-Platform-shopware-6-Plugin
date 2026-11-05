@@ -68,6 +68,15 @@ final class PayoneSecuredDirectDebitPaymentHandler extends AbstractPcpPaymentHan
     }
 
     #[\Override]
+    public function storefrontFormTemplates(): array
+    {
+        return [
+            '@PayoneCommercePlatform/storefront/component/payment/provider/payone/sepa-mandate.html.twig',
+            '@PayoneCommercePlatform/storefront/component/payment/provider/payone/bnpl.html.twig',
+        ];
+    }
+
+    #[\Override]
     protected function inputFields(): array
     {
         return ['iban', 'accountHolder', 'mandateAccepted', ...BnplInputValidator::INPUT_FIELDS];

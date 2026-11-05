@@ -50,6 +50,14 @@ final class PayoneSecuredInvoicePaymentHandler extends AbstractPcpPaymentHandler
     }
 
     #[\Override]
+    public function storefrontFormTemplates(): array
+    {
+        return [
+            '@PayoneCommercePlatform/storefront/component/payment/provider/payone/bnpl.html.twig',
+        ];
+    }
+
+    #[\Override]
     protected function inputFields(): array
     {
         return BnplInputValidator::INPUT_FIELDS;

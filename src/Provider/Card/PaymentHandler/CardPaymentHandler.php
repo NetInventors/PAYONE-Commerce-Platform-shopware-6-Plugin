@@ -151,6 +151,14 @@ final class CardPaymentHandler extends AbstractPcpPaymentHandler
     }
 
     #[\Override]
+    public function storefrontFormTemplates(): array
+    {
+        return [
+            '@PayoneCommercePlatform/storefront/component/payment/provider/card/form.html.twig',
+        ];
+    }
+
+    #[\Override]
     protected function inputFields(): array
     {
         return ['paymentProcessingToken', 'cardScheme'];

@@ -76,6 +76,9 @@ final readonly class CheckoutOptions
         // Only public presentation/SDK values, never API credentials: everything here is sent to the browser.
         $options               = array_replace($options, $handler->storefrontOptions($profile));
         $options['serialized'] = $this->json->encode($options);
+        // Template names are for Twig only and stay out of the serialized browser options.
+        $options['formTemplates']  = $handler->storefrontFormTemplates();
+        $options['submitTemplate'] = $handler->storefrontSubmitTemplate();
 
         return $options;
     }

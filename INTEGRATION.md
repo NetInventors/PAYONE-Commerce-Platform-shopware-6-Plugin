@@ -156,11 +156,11 @@ Für die Datenbanktests eine separate, entbehrliche Datenbank mit Präfix `pcp_t
 Alles, was zu einem Provider gehört, liegt in `src/Provider/<Provider>/`:
 
 - `PaymentMethod/`: Definition der Zahlungsart (UUID, technischer Name, Übersetzungen, Default-Config, Config-Klasse, Fähigkeiten wie `pausable`).
-- `PaymentHandler/`: Shopware-Handler, abgeleitet von `AbstractPcpPaymentHandler`. Er deklariert die Formularfelder (`inputFields()`), prüft sie (`validateInput()`), baut die PAYONE-Zahlungsart (`buildPaymentMethod()`) und liefert die öffentlichen Storefront-Optionen (`storefrontOptions()`).
+- `PaymentHandler/`: Shopware-Handler, abgeleitet von `AbstractPcpPaymentHandler`. Er deklariert die Formularfelder (`inputFields()`), prüft sie (`validateInput()`), baut die PAYONE-Zahlungsart (`buildPaymentMethod()`), liefert die öffentlichen Storefront-Optionen (`storefrontOptions()`) und nennt seine Twig-Partials für das Zahlungsformular und den Bestell-Button (`storefrontFormTemplates()`, `storefrontSubmitTemplate()`). Die Partials liegen unter `Resources/views/storefront/component/payment/provider/<provider>/`.
 - `Struct/` und `Serializer/`: typisierte Profil-Config und ihr Denormalizer (`PcpExtraConfigDenormalizerInterface`).
 - Optional `Subscriber/`, `Controller/` und weitere Services des Providers.
 
-Die Services eines Providers registriert `Resources/config/services/provider.php` automatisch nach Typ, die Routen kommen über `routes.xml`. Für einen neuen Provider reichen der Ordner, ein Eintrag in `Resources/config/payment_methods.php` und, falls er Browser-Code braucht, ein Eintrag in der `PROVIDERS`-Map von `pcp-payment.plugin.js`. Zum Entfernen werden diese Stellen wieder gelöscht. UUIDs und technische Namen bestehender Zahlungsarten dürfen sich nicht ändern, weil sie in der Datenbank stehen.
+Die Services eines Providers registriert `Resources/config/services/provider.php` automatisch nach Typ, die Routen kommen über `routes.xml`. Für einen neuen Provider reichen der Ordner, ein Eintrag in `Resources/config/payment_methods.php` und, falls er Browser-Code braucht, ein Eintrag in der `PROVIDERS`-Map von `pcp-payment.plugin.js`. Im Admin braucht die Zahlungsart noch die Bezeichnung `pcpAdmin.paymentMethods.<technischer Name>` in den Snippets und, falls sie Einstellungen hat, die Komponente `payone-commerce-platform-<name>-extra-config`. Zum Entfernen werden diese Stellen wieder gelöscht. UUIDs und technische Namen bestehender Zahlungsarten dürfen sich nicht ändern, weil sie in der Datenbank stehen.
 
 ## Quellen und Einstiegspunkte
 

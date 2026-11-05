@@ -91,6 +91,12 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
     }
 
     #[\Override]
+    public function storefrontSubmitTemplate(): string
+    {
+        return '@PayoneCommercePlatform/storefront/component/payment/provider/apple-pay/button.html.twig';
+    }
+
+    #[\Override]
     protected function inputFields(): array
     {
         return ['walletToken', 'walletNetwork'];

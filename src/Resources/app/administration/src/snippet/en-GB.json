@@ -542,14 +542,14 @@
         "paymentFlow": "Payment flow",
         "profileLabel": "Payment profile",
         "paymentMethods": {
-            "paypal": "PAYONE PayPal",
-            "googlePay": "PAYONE Google Pay",
-            "applePay": "PAYONE Apple Pay",
-            "debit": "PAYONE Direct Debit",
-            "securedDirectDebit": "PAYONE Secured Direct Debit",
-            "securedInvoice": "PAYONE Secured Invoice",
-            "card": "PAYONE Credit Card",
-            "wero": "PAYONE Wero"
+            "pcp_paypal_v2": "PAYONE PayPal",
+            "pcp_google_pay": "PAYONE Google Pay",
+            "pcp_apple_pay": "PAYONE Apple Pay",
+            "pcp_debit": "PAYONE Direct Debit",
+            "pcp_secured_direct_debit": "PAYONE Secured Direct Debit",
+            "pcp_secured_invoice": "PAYONE Secured Invoice",
+            "pcp_card": "PAYONE Credit Card",
+            "pcp_wero": "PAYONE Wero"
         },
         "environments": {
             "live": "Live",

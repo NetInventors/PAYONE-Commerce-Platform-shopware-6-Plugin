@@ -542,14 +542,14 @@
         "paymentFlow": "Zahlungsablauf",
         "profileLabel": "Zahlungsprofil",
         "paymentMethods": {
-            "paypal": "PAYONE PayPal",
-            "googlePay": "PAYONE Google Pay",
-            "applePay": "PAYONE Apple Pay",
-            "debit": "PAYONE Lastschrift",
-            "securedDirectDebit": "PAYONE Gesicherte Lastschrift",
-            "securedInvoice": "PAYONE Gesicherter Rechnungskauf",
-            "card": "PAYONE Kreditkarte",
-            "wero": "PAYONE Wero"
+            "pcp_paypal_v2": "PAYONE PayPal",
+            "pcp_google_pay": "PAYONE Google Pay",
+            "pcp_apple_pay": "PAYONE Apple Pay",
+            "pcp_debit": "PAYONE Lastschrift",
+            "pcp_secured_direct_debit": "PAYONE Gesicherte Lastschrift",
+            "pcp_secured_invoice": "PAYONE Gesicherter Rechnungskauf",
+            "pcp_card": "PAYONE Kreditkarte",
+            "pcp_wero": "PAYONE Wero"
         },
         "environments": {
             "live": "Live",

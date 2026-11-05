@@ -71,6 +71,14 @@ final class PayoneDebitPaymentHandler extends AbstractPcpPaymentHandler
     }
 
     #[\Override]
+    public function storefrontFormTemplates(): array
+    {
+        return [
+            '@PayoneCommercePlatform/storefront/component/payment/provider/payone/sepa-mandate.html.twig',
+        ];
+    }
+
+    #[\Override]
     protected function inputFields(): array
     {
         return ['iban', 'accountHolder', 'mandateAccepted'];

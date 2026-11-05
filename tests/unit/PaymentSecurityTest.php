@@ -308,6 +308,19 @@ final class PaymentSecurityTest extends TestCase
         );
     }
 
+    public function testOnlyTheSecuredPaymentMethodsCanBePaused(): void
+    {
+        $pausable = [];
+
+        foreach (PaymentHandlerFactory::registry() as $method) {
+            if ($method->isPausable()) {
+                $pausable[] = $method::getTechnicalName();
+            }
+        }
+
+        self::assertEqualsCanonicalizing(['pcp_secured_direct_debit', 'pcp_secured_invoice'], $pausable);
+    }
+
     public function testPartialRefundAndPauseHaveCorrectFinancialStates(): void
     {
         self::assertSame(
