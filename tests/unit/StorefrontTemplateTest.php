@@ -72,6 +72,17 @@ final class StorefrontTemplateTest extends TestCase
         self::assertSame('', trim($render(['submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate()])));
     }
 
+    public function testCardFormOpensTheConnectionsToTheTokenizerOfItsEnvironment(): void
+    {
+        $twig      = self::twig();
+        $templates = PaymentHandlerFactory::create('pcp_card')->storefrontFormTemplates();
+        $render    = static fn (string $mode): string => $twig->render($templates[0], ['pcp' => ['mode' => $mode]]);
+
+        self::assertStringContainsString('href="https://sdk.preprod.tokenization.secure.payone.com" crossorigin', $render('test'));
+        self::assertStringContainsString('href="https://iframe.tokenization.secure.payone.com"', $render('live'));
+        self::assertStringNotContainsString('preprod', $render('live'));
+    }
+
     /**
      * Shopware's sw_include works like include here; the plugin's templates are addressed by its Twig namespace.
      */
