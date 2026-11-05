@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Security;
+namespace PayoneCommercePlatform\Shopware6\Integration\Security;
 
 final class SensitiveDataSanitizer
 {

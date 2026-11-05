@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Webhook;
+namespace PayoneCommercePlatform\Shopware6\Integration\Webhook;
 
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 
 /**
  * @psalm-type References = array{merchantReference: string|null}

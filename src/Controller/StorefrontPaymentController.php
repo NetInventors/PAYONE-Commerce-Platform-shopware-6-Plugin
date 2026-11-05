@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Controller;
+namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\OrderSnapshotBuilder;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Security\AppleMerchantValidator;
-use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\OrderSnapshotBuilder;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

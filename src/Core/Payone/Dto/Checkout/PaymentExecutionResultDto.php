@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\FundSplitDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentEventDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\FundSplitDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentEventDto;
 
 final readonly class PaymentExecutionResultDto
 {

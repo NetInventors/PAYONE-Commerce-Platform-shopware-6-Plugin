@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
-use NetInventors\PayoneCommercePlatform\Provider\Card\PaymentMethod\CardPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\Payone\PaymentMethod\PayoneSecuredInvoicePaymentMethod;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodInstaller;
+use PayoneCommercePlatform\Shopware6\Provider\Card\PaymentMethod\CardPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentMethod\PayoneSecuredInvoicePaymentMethod;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;

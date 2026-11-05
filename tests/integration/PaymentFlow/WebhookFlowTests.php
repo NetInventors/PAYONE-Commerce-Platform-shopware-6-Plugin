@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
 use Shopware\Core\Framework\Context;
 
@@ -81,7 +81,7 @@ trait WebhookFlowTests
     public function testPaymentOnlyWebhookResolvesByReferenceAndReadsAggregate(): void
     {
         $this->mapped();
-        $body = \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->encode(
+        $body = \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode(
             [
                 'id'         => 'payment-only',
                 'merchantId' => 'merchant-test',

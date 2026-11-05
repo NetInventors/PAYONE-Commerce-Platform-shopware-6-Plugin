@@ -2,39 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Authentication\AuthenticationTokenResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\AmountSummaryDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\AddressDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\FundDistributionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\FundSplitDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MerchantActionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentEventDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentStatusDetailsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\CancellationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\OrderResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\RefundResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\FundSplitResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\CardPaymentDetailsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationRefundResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\FundDistributionType;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType;
 use PayoneCommercePlatform\Sdk\Models\AmountOfMoney;
 use PayoneCommercePlatform\Sdk\Models\AuthenticationToken;
 use PayoneCommercePlatform\Sdk\Models\CancelPaymentResponse;
@@ -66,6 +35,37 @@ use PayoneCommercePlatform\Sdk\Models\RefundPaymentResponse;
 use PayoneCommercePlatform\Sdk\Models\ReturnResponse;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartData;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartResult;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Authentication\AuthenticationTokenResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\AmountSummaryDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\AddressDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\FundDistributionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\FundSplitDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MerchantActionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentEventDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentStatusDetailsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\CancellationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\OrderResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\RefundResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\FundSplitResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentInformation\CardPaymentDetailsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentInformation\PaymentInformationRefundResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentInformation\PaymentInformationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\FundDistributionType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType;
 
 final readonly class SdkResponseMapper
 {

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\Provider\PayPal\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\PaymentMethod\AbstractPcpPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
-use NetInventors\PayoneCommercePlatform\Provider\PayPal\Struct\PayPalV2ExtraConfig;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\PayPal\Struct\PayPalV2ExtraConfig;
 
 final class PayPalV2PaymentMethod extends AbstractPcpPaymentMethod
 {

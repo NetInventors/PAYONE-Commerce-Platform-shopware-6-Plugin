@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Subscriber;
 
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\DeliveryAftersalesResolver;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\AftersalesQueueStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\DeliveryAftersalesResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\AftersalesQueueStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Shopware\Core\Defaults;
 use Shopware\Core\System\StateMachine\Event\StateMachineTransitionEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
  */
 final readonly class AftersalesSubscriber implements EventSubscriberInterface
 {

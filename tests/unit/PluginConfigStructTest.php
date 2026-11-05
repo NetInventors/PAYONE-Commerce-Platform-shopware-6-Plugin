@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStruct;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStructInterface;
 use PHPUnit\Framework\TestCase;
 
 class PluginConfigStructTest extends TestCase

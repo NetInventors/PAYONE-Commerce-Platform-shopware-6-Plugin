@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\PaymentMethod;
+namespace PayoneCommercePlatform\Shopware6\PaymentMethod;
 
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 
 interface PcpPaymentMethodInterface

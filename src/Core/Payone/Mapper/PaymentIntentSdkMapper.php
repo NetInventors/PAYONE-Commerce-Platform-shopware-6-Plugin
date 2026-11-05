@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent\CreatePaymentIntentRequest;
 use PayoneCommercePlatform\Sdk\Models\CartItemData;
 use PayoneCommercePlatform\Sdk\Models\CreatePaymentIntentRequest as SdkCreatePaymentIntentRequest;
 use PayoneCommercePlatform\Sdk\Models\PaymentMethodSpecificInputForIntent;
@@ -13,6 +12,7 @@ use PayoneCommercePlatform\Sdk\Models\RedirectionData;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentMethodSpecificInputForIntent;
 use PayoneCommercePlatform\Sdk\Models\RedirectPaymentProduct840SpecificInputData;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartData;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent\CreatePaymentIntentRequest;
 
 final readonly class PaymentIntentSdkMapper
 {

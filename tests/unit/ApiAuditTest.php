@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
@@ -12,12 +12,12 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\SdkApiClientFactory;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiCredentialsDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\HttpExchangeRecorder;
-use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk\SdkApiClientFactory;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiCredentialsDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\HttpExchangeRecorder;
+use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use PHPUnit\Framework\TestCase;
 
 final class ApiAuditTest extends TestCase

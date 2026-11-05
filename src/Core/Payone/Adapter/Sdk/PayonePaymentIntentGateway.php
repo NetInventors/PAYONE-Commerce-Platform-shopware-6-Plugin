@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentIntentGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentIntentSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent\CreatePaymentIntentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentIntent\GetPaymentIntentRequest;
 use PayoneCommercePlatform\Sdk\ApiClient\PaymentIntentApiClient;
 use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
 use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentIntentGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentIntent\PaymentIntentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentIntentSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PayoneErrorMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent\CreatePaymentIntentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentIntent\GetPaymentIntentRequest;
 
 final readonly class PayonePaymentIntentGateway implements PaymentIntentGatewayInterface
 {

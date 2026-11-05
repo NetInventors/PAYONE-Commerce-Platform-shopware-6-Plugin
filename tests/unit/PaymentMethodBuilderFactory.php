@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\BnplInputValidator;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\ApplePayPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\CardPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\GooglePayPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\PayPalPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\SecuredDirectDebitPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\SecuredInvoicePaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\SepaDebitPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\Method\WeroPaymentMethodHandler;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputValidator;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodBuilder;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\BnplInputValidator;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\ApplePayPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\CardPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\GooglePayPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\PayPalPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\SecuredDirectDebitPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\SecuredInvoicePaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\SepaDebitPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\Method\WeroPaymentMethodHandler;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputValidator;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder;
 use Symfony\Component\Validator\Validation;
 
 final class PaymentMethodBuilderFactory

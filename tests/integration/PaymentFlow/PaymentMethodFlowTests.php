@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
-use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
 use Shopware\Core\Checkout\Payment\PaymentException;
@@ -54,7 +54,7 @@ trait PaymentMethodFlowTests
         $handler = new PayPalV2PaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             new Logger('pcp', [$log]),
@@ -82,7 +82,7 @@ trait PaymentMethodFlowTests
         $handler = new PayPalV2PaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             new Logger('pcp', [$log]),
@@ -107,7 +107,7 @@ trait PaymentMethodFlowTests
         $handler = new PayPalV2PaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             new Logger('pcp', [$log]),
@@ -140,10 +140,10 @@ trait PaymentMethodFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $this->profile->setTechnicalName('pcp_card');
-        $handler = new \NetInventors\PayoneCommercePlatform\Provider\Card\PaymentHandler\CardPaymentHandler(
+        $handler = new \PayoneCommercePlatform\Shopware6\Provider\Card\PaymentHandler\CardPaymentHandler(
             $this->payments,
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $this->guard,
             $this->requests,
             new \Psr\Log\NullLogger(),
@@ -177,7 +177,7 @@ trait PaymentMethodFlowTests
             Context::createDefaultContext(),
         );
         $token  = '{"protocolVersion":"ECv2","signedMessage":"encrypted-test-data"}';
-        $method = (\NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create())->build(
+        $method = (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->build(
             $profile,
             [],
             ['walletToken' => $token],
@@ -185,7 +185,7 @@ trait PaymentMethodFlowTests
             'https://shop.example/return',
             'reference',
         );
-        $sdk = (new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper(new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper()))->map($method);
+        $sdk = (new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper(new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper()))->map($method);
         self::assertSame(
             $token,
             base64_decode($sdk->getMobilePaymentMethodSpecificInput()->getEncryptedPaymentData(), true),
@@ -202,7 +202,7 @@ trait PaymentMethodFlowTests
         );
         $input = [
             'walletNetwork' => 'MasterCard',
-            'walletToken'   => \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->encode(
+            'walletToken'   => \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode(
                 [
                     'data'      => base64_encode('encrypted-test-data'),
                     'signature' => base64_encode('signature-test-data'),
@@ -215,7 +215,7 @@ trait PaymentMethodFlowTests
                 ],
             ),
         ];
-        $method = (\NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create())->build(
+        $method = (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->build(
             $profile,
             [
                 'integrationType' => 'MASS_ENABLEMENT',
@@ -227,7 +227,7 @@ trait PaymentMethodFlowTests
             'https://shop.example/return',
             'reference',
         );
-        $sdk = (new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper(new \NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper()))->map($method)->getMobilePaymentMethodSpecificInput();
+        $sdk = (new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper(new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper()))->map($method)->getMobilePaymentMethodSpecificInput();
         self::assertSame(
             'MASS_ENABLEMENT',
             $sdk->getPaymentProduct302SpecificInput()->getIntegrationType(),

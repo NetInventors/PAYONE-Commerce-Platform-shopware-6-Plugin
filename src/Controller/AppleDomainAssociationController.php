@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Controller;
+namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayDomainAssociation;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayDomainAssociation;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;

@@ -2,12 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform;
+namespace PayoneCommercePlatform\Shopware6;
 
 use Composer\Autoload\ClassLoader;
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodInstaller;
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUninstaller;
-use NetInventors\PayoneCommercePlatform\Installer\PaymentMethodUpdater;
 use NetInventors\Shopware6PluginInstaller\Database\DatabaseUninstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderInstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderUninstaller;
@@ -18,6 +15,9 @@ use NetInventors\Shopware6PluginInstaller\MailTemplate\MailTemplateUpdater;
 use NetInventors\Shopware6PluginInstaller\PluginInstaller;
 use NetInventors\Shopware6PluginInstaller\PluginUninstaller;
 use NetInventors\Shopware6PluginInstaller\PluginUpdater;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodInstaller;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodUninstaller;
+use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodUpdater;
 use Shopware\Core\Framework\Plugin;
 use Shopware\Core\Framework\Plugin\Context\ActivateContext;
 use Shopware\Core\Framework\Plugin\Context\DeactivateContext;

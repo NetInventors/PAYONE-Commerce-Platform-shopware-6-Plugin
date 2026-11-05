@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
 
-use NetInventors\PayoneCommercePlatform\Provider\Card\Struct\CardExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\Card\Struct\CardExtraConfig;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 

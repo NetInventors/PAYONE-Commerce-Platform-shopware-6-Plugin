@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Contract;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Contract;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationRefundResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentInformation\PaymentInformationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation\CreatePaymentInformationRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation\GetPaymentInformationRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation\RefundPaymentInformationRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentInformation\PaymentInformationRefundResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentInformation\PaymentInformationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation\CreatePaymentInformationRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation\GetPaymentInformationRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation\RefundPaymentInformationRequest;
 
 interface PaymentInformationGatewayInterface
 {

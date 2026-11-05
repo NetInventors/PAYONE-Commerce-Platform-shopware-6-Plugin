@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\ScheduledTask;
+namespace PayoneCommercePlatform\Shopware6\ScheduledTask;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -21,7 +21,7 @@ final class SyncPaymentsTaskHandler extends ScheduledTaskHandler
         private readonly LoggerInterface $logger,
         private readonly TransactionStore $store,
         private readonly PaymentOrchestrator $payments,
-        private readonly \NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesQueue $aftersales,
+        private readonly \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue $aftersales,
     ) {
         parent::__construct($scheduledTasks, $logger);
     }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneConfigurationException;
-use NetInventors\PayoneCommercePlatform\Service\PayoneApiCredentialsProvider;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConfigurationException;
+use PayoneCommercePlatform\Shopware6\Service\PayoneApiCredentialsProvider;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;

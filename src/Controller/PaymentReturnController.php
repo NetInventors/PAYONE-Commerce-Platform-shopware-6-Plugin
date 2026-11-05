@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Controller;
+namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

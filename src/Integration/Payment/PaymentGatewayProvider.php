@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
 use Shopware\Core\Framework\Context;
 
 /**
- * @psalm-import-type TransactionRecord from \NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
  */
 final readonly class PaymentGatewayProvider
 {

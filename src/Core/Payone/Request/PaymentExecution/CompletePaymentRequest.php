@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CompletePaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\AddressDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDeviceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\TransactionReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CompletePaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\AddressDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDeviceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\TransactionReferenceDto;
 
 final readonly class CompletePaymentRequest
 {

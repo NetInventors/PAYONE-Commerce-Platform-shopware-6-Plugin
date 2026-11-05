@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\CommerceCase\UpdateCommerceCaseRequest;
 use PayoneCommercePlatform\Sdk\Models\CreateCommerceCaseRequest as SdkCreateCommerceCaseRequest;
 use PayoneCommercePlatform\Sdk\Models\PatchCommerceCaseRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\UpdateCommerceCaseRequest;
 
 final readonly class CommerceCaseSdkMapper
 {

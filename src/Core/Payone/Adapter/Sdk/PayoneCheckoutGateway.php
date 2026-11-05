@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CheckoutGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkQueryMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\CompleteCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\CreateCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\DeleteCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\GetCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\GetCheckoutsRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\UpdateCheckoutRequest;
 use PayoneCommercePlatform\Sdk\ApiClient\CheckoutApiClient;
 use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
 use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CheckoutGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CheckoutSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PayoneErrorMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkQueryMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\CompleteCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\CreateCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\DeleteCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutsRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\UpdateCheckoutRequest;
 
 final readonly class PayoneCheckoutGateway implements CheckoutGatewayInterface
 {

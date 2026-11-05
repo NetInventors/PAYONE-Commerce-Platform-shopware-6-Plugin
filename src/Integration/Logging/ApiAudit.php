@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Logging;
+namespace PayoneCommercePlatform\Shopware6\Integration\Logging;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\ApiErrorDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneApiException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
-use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\ApiErrorDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneCommunicationException;
+use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use Psr\Log\LoggerInterface;
 
 final readonly class ApiAudit

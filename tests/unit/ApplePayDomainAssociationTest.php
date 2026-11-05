@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayDomainAssociation;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayDomainAssociation;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
 use PHPUnit\Framework\TestCase;
 
 class ApplePayDomainAssociationTest extends TestCase

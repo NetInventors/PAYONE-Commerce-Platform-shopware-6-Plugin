@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateException;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateException;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
 use PHPUnit\Framework\TestCase;
 
 class ApplePayCertificateStoreTest extends TestCase

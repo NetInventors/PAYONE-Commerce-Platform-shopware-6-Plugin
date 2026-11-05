@@ -2,64 +2,64 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileDefinition;
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CheckoutGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\CommerceCaseGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\OrderManagementGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentExecutionGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\AmountSummaryDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MerchantActionDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentEventDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneCommunicationException;
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesService;
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\DeliveryAftersalesResolver;
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\OperationReconciler;
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\PickupStateSynchronizer;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSynchronizer;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\OrderSnapshotBuilder;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentGatewayProvider;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodBuilder;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentSettings;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\TransactionStateSynchronizer;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\AftersalesQueueStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\OperationStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
-use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
-use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookKeyResolver;
-use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookSignature;
-use NetInventors\PayoneCommercePlatform\Integration\Webhook\WebhookProcessor;
-use NetInventors\PayoneCommercePlatform\Migration\Migration1785159649InitialRelease;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\AftersalesFlowTests;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\FinalizationFlowTests;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\LoggingFlowTests;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\PaymentCreationFlowTests;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\PaymentMethodFlowTests;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\PickupFlowTests;
-use NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow\WebhookFlowTests;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileDefinition;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileEntity;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CheckoutGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\CommerceCaseGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\OrderManagementGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentExecutionGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\AmountSummaryDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseCollectionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\CommerceCase\CommerceCaseResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MerchantActionDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentEventDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement\DeliveryResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneCommunicationException;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesService;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\DeliveryAftersalesResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\OperationReconciler;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\PickupStateSynchronizer;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSynchronizer;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\OrderSnapshotBuilder;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentGatewayProvider;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\TransactionStateSynchronizer;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\AftersalesQueueStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
+use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
+use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
+use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookProcessor;
+use PayoneCommercePlatform\Shopware6\Migration\Migration1785159649InitialRelease;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\AftersalesFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\FinalizationFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\LoggingFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PaymentCreationFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PaymentMethodFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PickupFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\WebhookFlowTests;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -246,7 +246,7 @@ final class PaymentFlowTest extends TestCase
                 $context,
             ),
         );
-        $json = \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create();
+        $json = \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create();
         $this->operations = new OperationStore($this->db, $json);
         $this->queue = new AftersalesQueueStore($this->db, $json);
         $this->store = new TransactionStore(
@@ -317,7 +317,7 @@ final class PaymentFlowTest extends TestCase
             $this->store,
             new OrderSnapshotBuilder($transactions),
             $this->settings,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $gatewayProvider,
             $checkoutSynchronizer,
             new ApiAudit($logger, new SensitiveDataSanitizer()),
@@ -525,7 +525,7 @@ final class PaymentFlowTest extends TestCase
                 'id'                  => Uuid::randomBytes(),
                 'sales_channel_id'    => null,
                 'configuration_key'   => 'PayoneCommercePlatform.config.testApiKey',
-                'configuration_value' => \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->encode(['_value' => 'test-key']),
+                'configuration_value' => \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode(['_value' => 'test-key']),
             ],
         );
     }
@@ -689,7 +689,7 @@ final class PaymentFlowTest extends TestCase
                 'id'                   => $id,
                 'order_transaction_id' => Uuid::fromHexToBytes(self::TX),
                 'operation'            => $operation,
-                'selection'            => \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->encode($selection),
+                'selection'            => \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode($selection),
                 'next_attempt_at'      => TransactionStore::now(),
                 'created_at'           => TransactionStore::now(),
             ],
@@ -723,7 +723,7 @@ final class PaymentFlowTest extends TestCase
                     2,
                     0,
                     [['status' => $status, 'quantity' => 2]],
-                    \NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType::Goods,
+                    \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Goods,
                 ),
                 new LineItemResultDto(
                     'shipping',
@@ -734,7 +734,7 @@ final class PaymentFlowTest extends TestCase
                     1,
                     0,
                     [['status' => $status, 'quantity' => 1]],
-                    \NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType::Shipment,
+                    \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Shipment,
                 ),
                 new LineItemResultDto(
                     'discount',
@@ -745,7 +745,7 @@ final class PaymentFlowTest extends TestCase
                     1,
                     0,
                     [['status' => $status, 'quantity' => 1]],
-                    \NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType::Discount,
+                    \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Discount,
                 ),
             ],
             [],
@@ -795,7 +795,7 @@ final class PaymentFlowTest extends TestCase
     {
         $registry   = $this->createMock(StateMachineRegistry::class);
         $actions    = [];
-        $subscriber = new \NetInventors\PayoneCommercePlatform\Subscriber\AftersalesSubscriber(
+        $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\AftersalesSubscriber(
             $this->store,
             $this->queue,
             new DeliveryAftersalesResolver($this->deliveryRepository),
@@ -995,11 +995,11 @@ final class PaymentFlowTest extends TestCase
             $this->store,
             $this->operations,
             $this->payments,
-            new \NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesOperationFactory(
-                new \NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesItemSelector(),
+            new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesOperationFactory(
+                new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesItemSelector(),
             ),
             new ApiAudit(new NullLogger(), new SensitiveDataSanitizer()),
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
         );
     }
 
@@ -1013,7 +1013,7 @@ final class PaymentFlowTest extends TestCase
             $this->states,
             new NullLogger(),
             new SensitiveDataSanitizer(),
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
         );
     }
 
@@ -1034,7 +1034,7 @@ final class PaymentFlowTest extends TestCase
         string $created,
         int $collected,
     ): string {
-        return \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->encode(
+        return \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode(
             [
                 'id'           => $id,
                 'merchantId'   => 'merchant-test',

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Persistence;
+namespace PayoneCommercePlatform\Shopware6\Integration\Persistence;
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Uuid\Uuid;
 

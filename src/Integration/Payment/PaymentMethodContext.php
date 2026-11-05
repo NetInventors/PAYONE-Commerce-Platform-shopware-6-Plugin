@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CustomerDeviceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
-use NetInventors\PayoneCommercePlatform\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDeviceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
+use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class PaymentMethodContext

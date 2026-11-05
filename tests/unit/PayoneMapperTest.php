@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutInputDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\LineItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\TransactionReferenceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\OrderManagement\CreateOrderRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\AuthorizationMode;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CheckoutSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\CommonSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\OrderManagementSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentMethodSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutInputDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\TransactionReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\CreateOrderRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\CardPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\WeroPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\OperationType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneMappingException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CheckoutSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\OrderManagementSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper;
 use PHPUnit\Framework\TestCase;
 use PayoneCommercePlatform\Sdk\Models\OrderType;
 

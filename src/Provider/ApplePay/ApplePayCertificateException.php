@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
 /**
  * The message is a snippet key below payone-commerce-platform.apple-pay-extra-config.certificate.error, so the

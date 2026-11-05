@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Structural;
+namespace PayoneCommercePlatform\Shopware6\Tests\Structural;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk\SdkApiClientFactory;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Sdk\ApiClient\BaseApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\PayByLinkApiClient;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk\SdkApiClientFactory;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;

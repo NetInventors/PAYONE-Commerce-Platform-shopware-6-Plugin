@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment\Method;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment\Method;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\BankAccountDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\SepaDirectDebitPaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputException;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentInputValidator;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodContext;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\BankAccountDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\SepaDirectDebitPaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputException;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputValidator;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 
 final readonly class SepaDebitPaymentMethodHandler extends AbstractPaymentMethodHandler
 {

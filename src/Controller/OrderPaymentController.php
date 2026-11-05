@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Controller;
+namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales\AftersalesService;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\AftersalesQueueStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\OperationStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesService;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\AftersalesQueueStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

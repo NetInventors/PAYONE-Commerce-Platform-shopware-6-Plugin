@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
-use NetInventors\PayoneCommercePlatform\Monolog\DatabaseHandler;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistryServiceFactory;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
-use NetInventors\PayoneCommercePlatform\Service\PluginConfigFactory;
-use NetInventors\PayoneCommercePlatform\Struct\PluginConfigStructInterface;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Monolog\DatabaseHandler;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistryServiceFactory;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
+use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStructInterface;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -41,7 +41,7 @@ return static function (ContainerConfigurator $container): void {
             service(Connection::class),
             service(PluginConfigFactory::class),
             service(JsonSerializer::class),
-            service(\NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer::class),
+            service(\PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer::class),
             param('payone_commerce_platform_log_level'),
         ],
     );

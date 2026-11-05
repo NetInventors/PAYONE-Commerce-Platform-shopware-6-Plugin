@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Serialization;
+namespace PayoneCommercePlatform\Shopware6\Integration\Serialization;
 
 final class ArrayData
 {

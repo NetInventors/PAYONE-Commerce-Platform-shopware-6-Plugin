@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Provider\Wero\Struct\WeroExtraConfig;
-use NetInventors\PayoneCommercePlatform\Provider\Wero\WeroAvailability;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\WeroExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\WeroAvailability;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\WeroExtraConfigDenormalizer;
 use PHPUnit\Framework\TestCase;
 
 class WeroAvailabilityTest extends TestCase

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\MinorUnits;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentMethodBuilder;
-use NetInventors\PayoneCommercePlatform\Integration\Security\AppleMerchantValidator;
-use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
-use NetInventors\PayoneCommercePlatform\Integration\Security\StorefrontGuard;
-use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookSignature;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\MinorUnits;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder;
+use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
+use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
+use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -109,7 +109,7 @@ final class PaymentSecurityTest extends TestCase
                 'note'      => 'DE89370400440532013000 4111111111111111',
             ],
         );
-        $json = \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create()->encode($value);
+        $json = \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode($value);
 
         foreach ([
             'sensitive-key',
@@ -264,7 +264,7 @@ final class PaymentSecurityTest extends TestCase
 
     public function testIbanChecksumAndLengthAreValidated(): void
     {
-        $builder = \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create();
+        $builder = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create();
         self::assertTrue($builder->validIban('DE89 3704 0044 0532 0130 00'));
         self::assertFalse($builder->validIban('DE88 3704 0044 0532 0130 00'));
         self::assertFalse($builder->validIban('DE893704004405320130000'));
@@ -274,7 +274,7 @@ final class PaymentSecurityTest extends TestCase
     public function testMissingCreditorIdIsRejectedBeforeOrderCreation(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (\NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create())->validate(
+        (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->validate(
             'pcp_debit',
             [
                 'iban'            => 'DE89370400440532013000',
@@ -287,7 +287,7 @@ final class PaymentSecurityTest extends TestCase
 
     public function testSepaValidationIncludesTheNewerEpcCountries(): void
     {
-        $builder = \NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create();
+        $builder = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create();
         self::assertTrue($builder->validIban('AL47212110090000000235698741'));
         self::assertTrue($builder->validIban('ME25505000012345678951'));
         self::assertTrue($builder->validIban('MD24AG000225100013104168'));
@@ -297,7 +297,7 @@ final class PaymentSecurityTest extends TestCase
     public function testCardProductCannotBeChangedToAnotherPaymentMethod(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (\NetInventors\PayoneCommercePlatform\Tests\Unit\PaymentMethodBuilderFactory::create())->validate(
+        (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->validate(
             'pcp_card',
             ['paymentProcessingToken' => 'transient', 'cardScheme' => 'paypal'],
             [],

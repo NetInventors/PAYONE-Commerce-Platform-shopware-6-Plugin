@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Payone\Struct;
+namespace PayoneCommercePlatform\Shopware6\Provider\Payone\Struct;
 
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 
 final readonly class DebitExtraConfig implements PcpExtraConfigInterface
 {

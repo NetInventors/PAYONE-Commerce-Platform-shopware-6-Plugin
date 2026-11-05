@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Subscriber;
 
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Storefront\Page\Checkout\Finish\CheckoutFinishPageLoadedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

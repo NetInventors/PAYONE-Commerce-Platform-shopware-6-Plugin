@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\Card;
+namespace PayoneCommercePlatform\Shopware6\Provider\Card;
 
 /**
  * Click to Pay has no switch of its own: it is offered once the scheme data from the PAYONE onboarding is complete

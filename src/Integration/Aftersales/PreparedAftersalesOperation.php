@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
+namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
 final readonly class PreparedAftersalesOperation
 {

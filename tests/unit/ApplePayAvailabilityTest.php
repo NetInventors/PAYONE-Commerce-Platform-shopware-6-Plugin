@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
-use NetInventors\PayoneCommercePlatform\Integration\Security\AppleMerchantValidator;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayBrowserSupport;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayBrowserSupport;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;

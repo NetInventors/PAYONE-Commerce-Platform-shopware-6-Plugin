@@ -1,5 +1,5 @@
 {
-  "name": "netinventors/payone-commerce-platform",
+  "name": "payone-gmbh/pcp-shopware6",
   "description": "",
   "version": "7.0.0",
   "type": "shopware-platform-plugin",
@@ -47,7 +47,7 @@
       "forward-command": true,
       "target-directory": "dev-ops"
     },
-    "shopware-plugin-class": "NetInventors\\PayoneCommercePlatform\\PayoneCommercePlatform",
+    "shopware-plugin-class": "PayoneCommercePlatform\\Shopware6\\PayoneCommercePlatform",
     "copyright": "Net Inventors GmbH",
     "label": {
       "de-DE": "PayoneCommercePlatform",
@@ -64,14 +64,14 @@
   },
   "autoload": {
     "psr-4": {
-      "NetInventors\\PayoneCommercePlatform\\": "src/"
+      "PayoneCommercePlatform\\Shopware6\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "NetInventors\\PayoneCommercePlatform\\Tests\\Unit\\": "tests/unit/",
-      "NetInventors\\PayoneCommercePlatform\\Tests\\Structural\\": "tests/structural/",
-      "NetInventors\\PayoneCommercePlatform\\Tests\\Integration\\": "tests/integration/"
+      "PayoneCommercePlatform\\Shopware6\\Tests\\Unit\\": "tests/unit/",
+      "PayoneCommercePlatform\\Shopware6\\Tests\\Structural\\": "tests/structural/",
+      "PayoneCommercePlatform\\Shopware6\\Tests\\Integration\\": "tests/integration/"
     }
   },
   "scripts": {

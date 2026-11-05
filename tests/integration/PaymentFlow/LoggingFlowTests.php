@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Integration\PaymentFlow;
+namespace PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow;
 
 use Shopware\Core\Framework\Uuid\Uuid;
 
@@ -10,12 +10,12 @@ trait LoggingFlowTests
 {
     public function testDatabaseLogsKeepOperationalIdsAndRemoveSecrets(): void
     {
-        $handler = new \NetInventors\PayoneCommercePlatform\Monolog\DatabaseHandler(
+        $handler = new \PayoneCommercePlatform\Shopware6\Monolog\DatabaseHandler(
             $this->requests,
             $this->db,
             $this->config,
-            \NetInventors\PayoneCommercePlatform\Tests\Unit\JsonSerializerFactory::create(),
-            new \NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
+            new \PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer(),
         );
         $handler->handle(
             new \Monolog\LogRecord(

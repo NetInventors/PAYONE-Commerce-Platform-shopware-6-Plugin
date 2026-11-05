@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use NetInventors\PayoneCommercePlatform\Monolog\DatabaseHandler;
+use PayoneCommercePlatform\Shopware6\Monolog\DatabaseHandler;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container): void {

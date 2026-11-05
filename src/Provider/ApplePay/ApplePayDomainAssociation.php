@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Provider\ApplePay;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
 
 /**
  * Apple verifies a shop domain by fetching the file it handed out for the merchant ID from

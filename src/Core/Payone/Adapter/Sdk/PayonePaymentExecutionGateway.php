@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Adapter\Sdk;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Contract\PaymentExecutionGatewayInterface;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\PaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\FundSplitResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PaymentExecutionSdkMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\PayoneErrorMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CancelPaymentExecutionRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CapturePaymentExecutionRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CompletePaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CreateFundSplitRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\CreatePaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\RefreshPaymentRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
 use PayoneCommercePlatform\Sdk\ApiClient\PaymentExecutionApiClient;
 use PayoneCommercePlatform\Sdk\Errors\ApiErrorResponseException;
 use PayoneCommercePlatform\Sdk\Errors\ApiResponseRetrievalException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PaymentExecutionGatewayInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\PaymentExecutionResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\PaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\FundSplitResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PausePaymentResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PaymentOperationResultDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentExecutionSdkMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PayoneErrorMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CancelPaymentExecutionRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CapturePaymentExecutionRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CompletePaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CreateFundSplitRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\CreatePaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\RefreshPaymentRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
 
 final readonly class PayonePaymentExecutionGateway implements PaymentExecutionGatewayInterface
 {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\BankAccountDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\BankAccountDto;
 
 final readonly class InstallmentCompletionDto implements CompletePaymentMethodDto
 {

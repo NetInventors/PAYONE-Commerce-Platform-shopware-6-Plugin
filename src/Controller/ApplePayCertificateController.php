@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Controller;
+namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileCollection;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateException;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileCollection;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateException;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Service;
+namespace PayoneCommercePlatform\Shopware6\Service;
 
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileCollection;
-use NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile\PaymentProfileEntity;
-use NetInventors\PayoneCommercePlatform\Enum\PaymentProfileFieldValue;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistry;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\CardExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\DebitExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\GooglePayExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\PayPalV2ExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Serializer\Normalizer\WeroExtraConfigDenormalizer;
-use NetInventors\PayoneCommercePlatform\Struct\PaymentProfileConfigStruct;
-use NetInventors\PayoneCommercePlatform\Struct\PcpExtraConfigInterface;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileCollection;
+use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileEntity;
+use PayoneCommercePlatform\Shopware6\Enum\PaymentProfileFieldValue;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\CardExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\DebitExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\GooglePayExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\PayPalV2ExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\WeroExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Provider\Card\ClickToPay;
+use PayoneCommercePlatform\Shopware6\Provider\Card\ClickToPay;
 use PHPUnit\Framework\TestCase;
 
 class ClickToPayTest extends TestCase

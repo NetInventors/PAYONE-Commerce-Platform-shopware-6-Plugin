@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Request\PaymentInformation;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentInformation;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\MoneyDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\PaymentChannel;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\PaymentType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\PaymentChannel;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\PaymentType;
 
 final readonly class CreatePaymentInformationRequest
 {

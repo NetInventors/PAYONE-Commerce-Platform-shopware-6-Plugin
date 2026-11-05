@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Tests\Unit;
+namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Mapper\SdkResponseMapper;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutBinding;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
 use PayoneCommercePlatform\Sdk\Models\CartItemInvoiceData;
 use PayoneCommercePlatform\Sdk\Models\CartItemResult;
 use PayoneCommercePlatform\Sdk\Models\CheckoutResponse;
 use PayoneCommercePlatform\Sdk\Models\OrderLineDetailsResult;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartResult;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\SdkResponseMapper;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutBinding;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use PHPUnit\Framework\TestCase;
 
 final class CheckoutBindingTest extends TestCase
@@ -125,13 +125,13 @@ final class CheckoutBindingTest extends TestCase
             ],
         );
         self::assertSame(
-            \NetInventors\PayoneCommercePlatform\Core\Payone\Enum\ProductType::Discount,
+            \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Discount,
             $bound->lineItems[0]->type,
         );
         self::assertSame('DISCOUNT', CheckoutSnapshot::fromDto($bound)['items'][0]['type']);
     }
 
-    private function remote(): \NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutResultDto
+    private function remote(): \PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto
     {
         $response = new CheckoutResponse(
             checkoutId: 'checkout',

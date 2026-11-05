@@ -2,13 +2,8 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Mapper;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Checkout\CheckoutInputDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Exception\PayoneMappingException;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\CompleteCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\CreateCheckoutRequest;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Request\Checkout\UpdateCheckoutRequest;
 use PayoneCommercePlatform\Sdk\Models\CheckoutReferences;
 use PayoneCommercePlatform\Sdk\Models\CompleteOrderRequest;
 use PayoneCommercePlatform\Sdk\Models\CreateCheckoutRequest as SdkCreateCheckoutRequest;
@@ -17,6 +12,11 @@ use PayoneCommercePlatform\Sdk\Models\OrderType;
 use PayoneCommercePlatform\Sdk\Models\PatchCheckoutRequest;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartInput;
 use PayoneCommercePlatform\Sdk\Models\ShoppingCartPatch;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutInputDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneMappingException;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\CompleteCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\CreateCheckoutRequest;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\UpdateCheckoutRequest;
 
 final readonly class CheckoutSdkMapper
 {

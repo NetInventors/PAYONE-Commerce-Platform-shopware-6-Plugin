@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-use NetInventors\PayoneCommercePlatform\Controller\AppleDomainAssociationController;
-use NetInventors\PayoneCommercePlatform\Controller\OrderPaymentController;
-use NetInventors\PayoneCommercePlatform\Controller\PaymentReturnController;
-use NetInventors\PayoneCommercePlatform\Controller\StorefrontPaymentController;
-use NetInventors\PayoneCommercePlatform\Controller\WebhookController;
-use NetInventors\PayoneCommercePlatform\Integration\Aftersales;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\ApiAudit;
-use NetInventors\PayoneCommercePlatform\Integration\Logging\HttpExchangeRecorder;
-use NetInventors\PayoneCommercePlatform\Integration\Payment;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\AftersalesQueueStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\OperationStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Security;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
-use NetInventors\PayoneCommercePlatform\Integration\Storefront\CheckoutOptions;
-use NetInventors\PayoneCommercePlatform\Integration\Webhook\WebhookProcessor;
-use NetInventors\PayoneCommercePlatform\PaymentMethod\PcpPaymentMethodRegistryFactory;
-use NetInventors\PayoneCommercePlatform\ScheduledTask\SyncPaymentsTask;
-use NetInventors\PayoneCommercePlatform\ScheduledTask\SyncPaymentsTaskHandler;
-use NetInventors\PayoneCommercePlatform\Subscriber\AftersalesSubscriber;
-use NetInventors\PayoneCommercePlatform\Subscriber\CheckoutSubscriber;
+use PayoneCommercePlatform\Shopware6\Controller\AppleDomainAssociationController;
+use PayoneCommercePlatform\Shopware6\Controller\OrderPaymentController;
+use PayoneCommercePlatform\Shopware6\Controller\PaymentReturnController;
+use PayoneCommercePlatform\Shopware6\Controller\StorefrontPaymentController;
+use PayoneCommercePlatform\Shopware6\Controller\WebhookController;
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Logging\HttpExchangeRecorder;
+use PayoneCommercePlatform\Shopware6\Integration\Payment;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\AftersalesQueueStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Security;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Integration\Storefront\CheckoutOptions;
+use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookProcessor;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistryFactory;
+use PayoneCommercePlatform\Shopware6\ScheduledTask\SyncPaymentsTask;
+use PayoneCommercePlatform\Shopware6\ScheduledTask\SyncPaymentsTaskHandler;
+use PayoneCommercePlatform\Shopware6\Subscriber\AftersalesSubscriber;
+use PayoneCommercePlatform\Shopware6\Subscriber\CheckoutSubscriber;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -38,7 +38,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Security\WebhookSignature::class);
     $services->set(Security\StorefrontGuard::class);
     $services->set(Security\WebhookKeyResolver::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayCertificateStore::class)
+    $services->set(\PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore::class)
         ->arg('$privateFilesystem', service('shopware.filesystem.private'));
     $services->set(Security\AppleMerchantValidator::class);
     // Shared by the SDK HTTP middleware and ApiAudit, so both must use this one instance.
@@ -82,14 +82,14 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Aftersales\AftersalesQueue::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
     $services->set(CheckoutOptions::class);
     $services->set(CheckoutSubscriber::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
-    $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\PaymentStatusSubscriber::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Subscriber\PaymentStatusSubscriber::class);
     $services->set(AftersalesSubscriber::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayDomainAssociation::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayBrowserSupport::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\ApplePayAvailabilitySubscriber::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\ApplePayCertificateCleanupSubscriber::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Provider\Wero\WeroAvailability::class);
-    $services->set(\NetInventors\PayoneCommercePlatform\Subscriber\WeroAvailabilitySubscriber::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayDomainAssociation::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayBrowserSupport::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Subscriber\ApplePayAvailabilitySubscriber::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Subscriber\ApplePayCertificateCleanupSubscriber::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Provider\Wero\WeroAvailability::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Subscriber\WeroAvailabilitySubscriber::class);
     $services->set(WebhookProcessor::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
 
     foreach ([

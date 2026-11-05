@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\FundDistributionType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\FundDistributionType;
 
 final readonly class FundDistributionDto
 {

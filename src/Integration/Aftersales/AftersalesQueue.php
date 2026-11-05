@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Aftersales;
+namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use NetInventors\PayoneCommercePlatform\Integration\Payment\PaymentOrchestrator;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\AftersalesQueueStore;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\OperationStore;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\AftersalesQueueStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
 

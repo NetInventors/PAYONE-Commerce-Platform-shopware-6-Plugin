@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Struct;
+namespace PayoneCommercePlatform\Shopware6\Struct;
 
 interface PluginConfigStructInterface
 {

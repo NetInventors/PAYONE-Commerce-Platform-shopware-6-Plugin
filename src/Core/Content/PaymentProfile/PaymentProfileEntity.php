@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Content\PaymentProfile;
+namespace PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile;
 
-use NetInventors\PayoneCommercePlatform\Enum\PaymentProfileFieldValue;
+use PayoneCommercePlatform\Shopware6\Enum\PaymentProfileFieldValue;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\DataAbstractionLayer\Entity;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityIdTrait;

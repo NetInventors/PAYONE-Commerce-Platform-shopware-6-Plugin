@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Subscriber;
 
-use NetInventors\PayoneCommercePlatform\Integration\Security\AppleMerchantValidator;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\ApplePayBrowserSupport;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
-use NetInventors\PayoneCommercePlatform\Provider\ApplePay\Struct\ApplePayExtraConfig;
-use NetInventors\PayoneCommercePlatform\Service\PaymentProfileResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayBrowserSupport;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPageLoadedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

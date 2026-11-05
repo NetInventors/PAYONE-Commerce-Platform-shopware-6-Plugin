@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Core\Payone\Dto\OrderManagement;
+namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\OrderManagement;
 
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\CommerceContextDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\QuantityItemDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\Common\TransactionReferenceDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
-use NetInventors\PayoneCommercePlatform\Core\Payone\Enum\OperationType;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CommerceContextDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\QuantityItemDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\TransactionReferenceDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\OperationType;
 
 final readonly class CreateOrderDto
 {

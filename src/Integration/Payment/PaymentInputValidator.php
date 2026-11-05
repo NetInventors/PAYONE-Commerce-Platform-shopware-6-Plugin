@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
 use Symfony\Component\Validator\Constraints\Iban;
 use Symfony\Component\Validator\Validator\ValidatorInterface;

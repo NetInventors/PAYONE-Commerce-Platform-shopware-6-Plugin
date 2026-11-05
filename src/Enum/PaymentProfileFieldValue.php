@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Enum;
+namespace PayoneCommercePlatform\Shopware6\Enum;
 
 /**
  * Sentinel stored in an "inheritable" `PaymentProfile` field (credentials, status mappings, ...) to mean

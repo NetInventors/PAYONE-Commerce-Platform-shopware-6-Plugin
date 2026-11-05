@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Integration\Webhook;
+namespace PayoneCommercePlatform\Shopware6\Integration\Webhook;
 
 use Doctrine\DBAL\Connection;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\CheckoutSnapshot;
-use NetInventors\PayoneCommercePlatform\Integration\Payment\TransactionStateSynchronizer;
-use NetInventors\PayoneCommercePlatform\Integration\Persistence\TransactionStore;
-use NetInventors\PayoneCommercePlatform\Integration\Security\SensitiveDataSanitizer;
-use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookKeyResolver;
-use NetInventors\PayoneCommercePlatform\Integration\Security\WebhookSignature;
-use NetInventors\PayoneCommercePlatform\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\TransactionStateSynchronizer;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
+use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
+use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
+use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
 

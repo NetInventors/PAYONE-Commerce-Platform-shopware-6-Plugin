@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NetInventors\PayoneCommercePlatform\Installer;
+namespace PayoneCommercePlatform\Shopware6\Installer;
 
 use NetInventors\Shopware6PluginInstaller\UpdaterInterface;
 use Shopware\Core\Framework\Plugin\Context\UpdateContext;
