@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct;
 
 final readonly class AppleWalletHeader
 {

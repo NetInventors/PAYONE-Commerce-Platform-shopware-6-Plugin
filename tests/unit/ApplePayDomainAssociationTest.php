@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayDomainAssociation;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Serializer\ApplePayExtraConfigDenormalizer;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
 use PHPUnit\Framework\TestCase;
 
 class ApplePayDomainAssociationTest extends TestCase

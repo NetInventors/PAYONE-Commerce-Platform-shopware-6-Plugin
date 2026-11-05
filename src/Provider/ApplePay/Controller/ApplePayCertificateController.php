@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Controller;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\Controller;
 
 use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileCollection;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateException;

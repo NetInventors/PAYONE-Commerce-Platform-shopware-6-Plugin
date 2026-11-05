@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\Subscriber;
 
 use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileDefinition;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;

@@ -6,6 +6,7 @@ namespace PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentMethod;
 
 use PayoneCommercePlatform\Shopware6\PaymentMethod\AbstractPcpPaymentMethod;
 use PayoneCommercePlatform\Shopware6\Provider\Payone\PaymentHandler\PayoneSecuredInvoicePaymentHandler;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\Struct\BnplExtraConfig;
 
 final class PayoneSecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
 {
@@ -34,6 +35,8 @@ final class PayoneSecuredInvoicePaymentMethod extends AbstractPcpPaymentMethod
                 'bnplTermsUrl'    => '',
                 'bnplPrivacyUrl'  => '',
             ],
+            BnplExtraConfig::class,
+            pausable: true,
         );
     }
 

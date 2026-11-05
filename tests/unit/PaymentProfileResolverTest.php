@@ -138,6 +138,7 @@ class PaymentProfileResolverTest extends TestCase
             $repository,
             $pluginConfigFactory,
             new PcpPaymentMethodRegistry(),
+            PaymentHandlerFactory::denormalizers(),
         );
     }
 

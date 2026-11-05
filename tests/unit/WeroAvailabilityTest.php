@@ -6,7 +6,7 @@ namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;
 use PayoneCommercePlatform\Shopware6\Provider\Wero\WeroAvailability;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\WeroExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Provider\Wero\Serializer\WeroExtraConfigDenormalizer;
 use PHPUnit\Framework\TestCase;
 
 class WeroAvailabilityTest extends TestCase

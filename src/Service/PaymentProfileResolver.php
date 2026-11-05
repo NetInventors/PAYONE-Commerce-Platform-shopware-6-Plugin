@@ -8,13 +8,8 @@ use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileC
 use PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileEntity;
 use PayoneCommercePlatform\Shopware6\Enum\PaymentProfileFieldValue;
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\ApplePayExtraConfigDenormalizer;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\CardExtraConfigDenormalizer;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\DebitExtraConfigDenormalizer;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\GooglePayExtraConfigDenormalizer;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\PayPalV2ExtraConfigDenormalizer;
-use PayoneCommercePlatform\Shopware6\Serializer\Normalizer\WeroExtraConfigDenormalizer;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigDenormalizerInterface;
 use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -28,21 +23,18 @@ final class PaymentProfileResolver
 
     /**
      * @param EntityRepository<PaymentProfileCollection> $paymentProfileRepository
+     * @param iterable<PcpExtraConfigDenormalizerInterface> $extraConfigDenormalizers one per provider config struct
      */
     public function __construct(
         private readonly EntityRepository $paymentProfileRepository,
         private readonly PluginConfigFactory $pluginConfigFactory,
         private readonly PcpPaymentMethodRegistry $paymentMethodRegistry,
+        iterable $extraConfigDenormalizers,
     ) {
         $this->extraConfigSerializer = new Serializer(
-            [
-                new ApplePayExtraConfigDenormalizer(),
-                new CardExtraConfigDenormalizer(),
-                new DebitExtraConfigDenormalizer(),
-                new GooglePayExtraConfigDenormalizer(),
-                new PayPalV2ExtraConfigDenormalizer(),
-                new WeroExtraConfigDenormalizer(),
-            ],
+            is_array($extraConfigDenormalizers)
+                ? array_values($extraConfigDenormalizers)
+                : iterator_to_array($extraConfigDenormalizers, false),
         );
     }
 

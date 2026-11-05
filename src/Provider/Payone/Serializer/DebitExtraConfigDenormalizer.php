@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Provider\Payone\Serializer;
 
-use PayoneCommercePlatform\Shopware6\Provider\PayPal\Struct\PayPalV2ExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\Struct\DebitExtraConfig;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigDenormalizerInterface;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
-final class PayPalV2ExtraConfigDenormalizer implements DenormalizerInterface
+final class DebitExtraConfigDenormalizer implements PcpExtraConfigDenormalizerInterface
 {
     #[\Override]
     public function denormalize(
@@ -16,30 +16,29 @@ final class PayPalV2ExtraConfigDenormalizer implements DenormalizerInterface
         string $type,
         string|null $format = null,
         array $context = [],
-    ): PayPalV2ExtraConfig {
+    ): DebitExtraConfig {
         if (!\is_array($data)) {
             throw new NotNormalizableValueException(\sprintf(
                 'Expected an array to denormalize "%s", got "%s".',
-                PayPalV2ExtraConfig::class,
+                DebitExtraConfig::class,
                 \get_debug_type($data),
             ));
         }
 
-        return new PayPalV2ExtraConfig(
-            addressSelectionAtPayPal: (bool) ($data['addressSelectionAtPayPal'] ?? false),
-            javaScriptSdkFlow: (bool) ($data['javaScriptSdkFlow'] ?? false),
+        return new DebitExtraConfig(
+            creditorId: (string) ($data['creditorId'] ?? ''),
         );
     }
 
     #[\Override]
     public function supportsDenormalization($data, string $type, string|null $format = null, array $context = []): bool
     {
-        return PayPalV2ExtraConfig::class === $type;
+        return DebitExtraConfig::class === $type;
     }
 
     #[\Override]
     public function getSupportedTypes(string|null $format): array
     {
-        return [ PayPalV2ExtraConfig::class => false ];
+        return [ DebitExtraConfig::class => false ];
     }
 }

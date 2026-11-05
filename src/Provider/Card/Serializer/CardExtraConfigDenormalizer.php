@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Provider\Card\Serializer;
 
+use PayoneCommercePlatform\Shopware6\Provider\Card\PaymentHandler\CardPaymentHandler;
 use PayoneCommercePlatform\Shopware6\Provider\Card\Struct\CardExtraConfig;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigDenormalizerInterface;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
-final class CardExtraConfigDenormalizer implements DenormalizerInterface
+final class CardExtraConfigDenormalizer implements PcpExtraConfigDenormalizerInterface
 {
     #[\Override]
     public function denormalize(
@@ -26,7 +27,9 @@ final class CardExtraConfigDenormalizer implements DenormalizerInterface
         }
 
         /** @var list<string> $allowedCardSchemes */
-        $allowedCardSchemes = \is_array($data['allowedCardSchemes'] ?? null) ? $data['allowedCardSchemes'] : [];
+        $allowedCardSchemes = \is_array($data['allowedCardSchemes'] ?? null)
+            ? $data['allowedCardSchemes']
+            : array_keys(CardPaymentHandler::PRODUCTS);
 
         return new CardExtraConfig(
             allowedCardSchemes: $allowedCardSchemes,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
-use Psr\Log\LoggerInterface;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\PaymentHandlerType;
@@ -17,18 +17,42 @@ use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ * Base of every PCP payment handler. The payment flow (validation, CSRF, payment, finalization) is the same for
+ * all providers and lives here; a provider's handler only adds what is specific to it: the form fields it reads,
+ * how it validates them and the PAYONE payment method it builds from them.
+ */
 abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
 {
     public function __construct(
-        private readonly PaymentOrchestrator $payments,
-        private readonly PaymentSettings $settings,
-        private readonly PaymentMethodBuilder $methods,
-        private readonly StorefrontGuard $guard,
-        private readonly RequestStack $requests,
-        private readonly LoggerInterface $logger,
+        private readonly PaymentHandlerServices $services,
     ) {
+    }
+
+    /**
+     * Builds the PAYONE payment method for the checkout. Implementations validate the input here as well.
+     */
+    abstract public function buildPaymentMethod(PaymentMethodContext $context): PaymentMethodDto;
+
+    /**
+     * Checks the customer's input before Shopware places the order.
+     *
+     * @param array<string, string> $input the fields from inputFields()
+     */
+    public function validateInput(array $input, PaymentProfileConfigStruct $profile): void
+    {
+    }
+
+    /**
+     * Provider options for the storefront payment script, added to the general checkout options.
+     * Everything returned here is sent to the browser, so only public presentation or SDK values belong here.
+     *
+     * @return array<string, mixed>
+     */
+    public function storefrontOptions(PaymentProfileConfigStruct $profile): array
+    {
+        return [];
     }
 
     #[\Override]
@@ -47,29 +71,24 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         SalesChannelContext $context,
     ): Struct|null {
         try {
-            $request = $this->requests->getCurrentRequest() ?? throw new \RuntimeException('Missing payment request.');
-            $profile = $this->settings->profile(
+            $request = $this->services->requests->getCurrentRequest() ?? throw new \RuntimeException('Missing payment request.');
+            $profile = $this->services->settings->profile(
                 $context->getPaymentMethod()->getId(),
                 $context->getSalesChannelId(),
                 $context->getContext(),
             );
-            $input = PaymentInput::fromArray($dataBag->all('pcpPayment'));
-            $this->guard->verify(
+            $input = PaymentInput::fromArray($dataBag->all('pcpPayment'), $this->inputFields());
+            $this->services->guard->verify(
                 $request,
                 $context->getSalesChannelId(),
                 $context->getPaymentMethod()->getId(),
                 $input['csrf'] ?? null,
             );
-            $this->methods->validate(
-                $profile->getTechnicalName(),
-                $input,
-                $this->settings->extra(
-                    $context->getPaymentMethod()->getId(),
-                    $context->getSalesChannelId(),
-                    $context->getContext(),
-                ),
+            $this->validateInput($input, $profile);
+            $this->services->settings->credentials(
+                $profile,
+                $this->services->settings->environment($context->getSalesChannelId()),
             );
-            $this->settings->credentials($profile, $this->settings->environment($context->getSalesChannelId()));
 
             // Shopware serializes validate() results to order_transaction.validation_data.
             // Payment credentials must remain in this request only.
@@ -93,22 +112,23 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         Struct|null $validateStruct,
     ): RedirectResponse|null {
         try {
-            $input    = PaymentInput::fromArray($request->getPayload()->all('pcpPayment'));
-            $redirect = $this->payments->pay(
+            $input    = PaymentInput::fromArray($request->getPayload()->all('pcpPayment'), $this->inputFields());
+            $redirect = $this->services->payments->pay(
                 $transaction->getOrderTransactionId(),
                 $transaction->getReturnUrl() ?? throw new \RuntimeException('Missing payment return URL.'),
                 $input,
                 $request,
                 $context,
+                $this,
             );
 
             if (null !== $redirect && '' !== $redirect) {
                 return new RedirectResponse($redirect);
             }
             // No redirect (e.g. SEPA direct debit): the payment is already decided and finalized here.
-            $record = $this->payments->finalize($transaction->getOrderTransactionId(), $context);
+            $record = $this->services->payments->finalize($transaction->getOrderTransactionId(), $context);
         } catch (\Throwable $error) {
-            $pending = $this->payments->isPendingOrSettled($transaction->getOrderTransactionId());
+            $pending = $this->services->payments->isPendingOrSettled($transaction->getOrderTransactionId());
             $this->logFailure(
                 $pending ? 'PAYONE payment failed, transaction remains pending.' : 'PAYONE payment failed.',
                 $error,
@@ -142,9 +162,9 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         Context $context,
     ): void {
         try {
-            $record = $this->payments->finalize($transaction->getOrderTransactionId(), $context);
+            $record = $this->services->payments->finalize($transaction->getOrderTransactionId(), $context);
         } catch (\Throwable $error) {
-            $pending = $this->payments->isPendingOrSettled($transaction->getOrderTransactionId());
+            $pending = $this->services->payments->isPendingOrSettled($transaction->getOrderTransactionId());
             $this->logFailure(
                 $pending ? 'PAYONE payment finalization failed, transaction remains pending.' : 'PAYONE payment finalization failed.',
                 $error,
@@ -153,7 +173,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             );
 
             if ($pending) {
-                $this->payments->closeReturnWindow($transaction->getOrderTransactionId());
+                $this->services->payments->closeReturnWindow($transaction->getOrderTransactionId());
 
                 return;
             }
@@ -172,7 +192,17 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         );
         // Shopware leaves the transaction state alone from here on; a later rejection must come from sync.
         // On the throwing paths above the window stays open, because Shopware fails the transaction itself.
-        $this->payments->closeReturnWindow($transaction->getOrderTransactionId());
+        $this->services->payments->closeReturnWindow($transaction->getOrderTransactionId());
+    }
+
+    /**
+     * The fields of the storefront payment form this handler reads, besides the CSRF token.
+     *
+     * @return list<string>
+     */
+    protected function inputFields(): array
+    {
+        return [];
     }
 
     /**
@@ -194,7 +224,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         )) {
             return;
         }
-        $this->logger->warning(
+        $this->services->logger->warning(
             'PAYONE payment was rejected.',
             ['order_transaction_id' => $transactionId, 'state' => $record['state']],
         );
@@ -218,10 +248,10 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         ];
 
         if ($expected) {
-            $this->logger->warning($message, $context);
+            $this->services->logger->warning($message, $context);
 
             return;
         }
-        $this->logger->error($message, $context);
+        $this->services->logger->error($message, $context);
     }
 }

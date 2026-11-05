@@ -28,7 +28,6 @@ final readonly class PaymentOrchestrator
         private TransactionStore $store,
         private OrderSnapshotBuilder $orders,
         private PaymentSettings $settings,
-        private PaymentMethodBuilder $methods,
         private PaymentGatewayProvider $gateways,
         private CheckoutSynchronizer $checkouts,
         private ApiAudit $audit,
@@ -40,6 +39,7 @@ final readonly class PaymentOrchestrator
 
     /**
      * @param array<string, string> $input
+     * @param AbstractPcpPaymentHandler $handler builds the provider's PAYONE payment method
      */
     public function pay(
         string $id,
@@ -47,6 +47,7 @@ final readonly class PaymentOrchestrator
         array $input,
         Request $request,
         Context $context,
+        AbstractPcpPaymentHandler $handler,
     ): string|null {
         $transaction = $this->orders->load($id, $context);
         $order       = $transaction->getOrder() ?? throw new \RuntimeException('Missing order.');
@@ -85,7 +86,7 @@ final readonly class PaymentOrchestrator
         return $this->store->locked(
             $id,
             /** @param TransactionRecord $record */
-            function (array $record) use ($transaction, $profile, $input, $request, $returnUrl, $context): ?string {
+            function (array $record) use ($transaction, $profile, $input, $request, $returnUrl, $context, $handler): ?string {
                 $gateway = $this->gateways->forTransaction($record, $context);
 
                 // pay() for a failed attempt means Shopware reopened the transaction for a retry.
@@ -106,14 +107,8 @@ final readonly class PaymentOrchestrator
                     return $this->store->require($record['order_transaction_id'])['redirect_url'];
                 }
                 $this->store->assertCanStart($record);
-                $extra = $this->settings->extra(
-                    $record['payment_method_id'],
-                    $record['sales_channel_id'],
-                    $context,
-                );
-                $method = $this->methods->build(
+                $method = $handler->buildPaymentMethod(new PaymentMethodContext(
                     $profile,
-                    $extra,
                     $input,
                     $request,
                     $this->router->generate(
@@ -127,7 +122,7 @@ final readonly class PaymentOrchestrator
                     ),
                     // Mandate reference: <transaction id>[-<attempt>], unique per attempt like the merchant reference.
                     substr($record['merchant_reference'], 3),
-                );
+                ));
                 $create = $this->orders->build(
                     $transaction,
                     $record['merchant_id'],

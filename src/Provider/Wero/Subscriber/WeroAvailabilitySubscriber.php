@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Provider\Wero\Subscriber;
 
 use PayoneCommercePlatform\Shopware6\Provider\Wero\PaymentMethod\WeroPaymentMethod;
 use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;

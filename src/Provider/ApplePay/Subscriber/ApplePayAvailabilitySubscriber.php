@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Subscriber;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\Subscriber;
 
-use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\AppleMerchantValidator;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayBrowserSupport;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;

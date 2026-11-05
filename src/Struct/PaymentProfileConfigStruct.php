@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Struct;
 
+use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneConfigurationException;
+
 final readonly class PaymentProfileConfigStruct
 {
     public function __construct(
@@ -232,6 +234,23 @@ final readonly class PaymentProfileConfigStruct
      */
     public function getExtraConfig(): PcpExtraConfigInterface|null
     {
+        return $this->extraConfig;
+    }
+
+    /**
+     * The extra config of the type the payment method declares. Anything else means a broken setup.
+     *
+     * @template T of PcpExtraConfigInterface
+     * @param class-string<T> $class
+     * @return T
+     * @psalm-mutation-free
+     */
+    public function requireExtraConfig(string $class): PcpExtraConfigInterface
+    {
+        if (!$this->extraConfig instanceof $class) {
+            throw new PayoneConfigurationException(\sprintf('The %s profile has no %s.', $this->technicalName, $class));
+        }
+
         return $this->extraConfig;
     }
 }

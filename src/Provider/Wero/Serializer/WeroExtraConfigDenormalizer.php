@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Provider\Wero\Serializer;
 
 use PayoneCommercePlatform\Shopware6\Provider\Wero\Struct\WeroExtraConfig;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigDenormalizerInterface;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
-final class WeroExtraConfigDenormalizer implements DenormalizerInterface
+final class WeroExtraConfigDenormalizer implements PcpExtraConfigDenormalizerInterface
 {
     #[\Override]
     public function denormalize(

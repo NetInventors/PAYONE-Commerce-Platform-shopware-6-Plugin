@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Integration\Security;
+namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
-use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use Shopware\Core\Framework\Context;

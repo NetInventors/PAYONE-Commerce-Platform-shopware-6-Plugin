@@ -151,6 +151,17 @@ Für die Datenbanktests eine separate, entbehrliche Datenbank mit Präfix `pcp_t
 
 **Noch offen ist die Abnahme im PAYONE-Sandboxkonto mit dem tatsächlichen Merchant-Onboarding:** alle aktivierten Zahlungsarten einschließlich 3DS, Wallet-Geräten und CTP; BNPL-Zustimmungen/Fingerprinting; Gutschein- und Rundungsbeträge; Teil-Capture/Teilretoure ohne Rabatt und vollständige Vorgänge mit Rabatt; Pause/Execution-Refund; signierte Portal-Webhooks und Abholung im vollständigen Shopware-Shop. Es lagen keine Sandbox-Zugangsdaten oder Wallet-Zertifikate vor. Lokale Tests und Builds ersetzen diese Provider-Abnahme nicht.
 
+## Provider hinzufügen oder entfernen
+
+Alles, was zu einem Provider gehört, liegt in `src/Provider/<Provider>/`:
+
+- `PaymentMethod/`: Definition der Zahlungsart (UUID, technischer Name, Übersetzungen, Default-Config, Config-Klasse, Fähigkeiten wie `pausable`).
+- `PaymentHandler/`: Shopware-Handler, abgeleitet von `AbstractPcpPaymentHandler`. Er deklariert die Formularfelder (`inputFields()`), prüft sie (`validateInput()`), baut die PAYONE-Zahlungsart (`buildPaymentMethod()`) und liefert die öffentlichen Storefront-Optionen (`storefrontOptions()`).
+- `Struct/` und `Serializer/`: typisierte Profil-Config und ihr Denormalizer (`PcpExtraConfigDenormalizerInterface`).
+- Optional `Subscriber/`, `Controller/` und weitere Services des Providers.
+
+Die Services eines Providers registriert `Resources/config/services/provider.php` automatisch nach Typ, die Routen kommen über `routes.xml`. Für einen neuen Provider reichen der Ordner, ein Eintrag in `Resources/config/payment_methods.php` und, falls er Browser-Code braucht, ein Eintrag in der `PROVIDERS`-Map von `pcp-payment.plugin.js`. Zum Entfernen werden diese Stellen wieder gelöscht. UUIDs und technische Namen bestehender Zahlungsarten dürfen sich nicht ändern, weil sie in der Datenbank stehen.
+
 ## Quellen und Einstiegspunkte
 
 Projektentscheidungen: [Allgemeine PCP-Notizen](https://app.clickup.com/90151222202/v/dc/2kypwyxu-21815), [Besprechungsnotizen mit BNPL](https://app.clickup.com/90151222202/v/dc/2kypwyxu-23655/2kypwyxu-23235).

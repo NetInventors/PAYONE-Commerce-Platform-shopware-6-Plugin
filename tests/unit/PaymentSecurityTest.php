@@ -6,11 +6,14 @@ namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\MinorUnits;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder;
-use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputValidator;
 use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
 use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Provider\Card\Serializer\CardExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Provider\Card\Struct\CardExtraConfig;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\Struct\DebitExtraConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -264,7 +267,7 @@ final class PaymentSecurityTest extends TestCase
 
     public function testIbanChecksumAndLengthAreValidated(): void
     {
-        $builder = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create();
+        $builder = new PaymentInputValidator(\Symfony\Component\Validator\Validation::createValidator());
         self::assertTrue($builder->validIban('DE89 3704 0044 0532 0130 00'));
         self::assertFalse($builder->validIban('DE88 3704 0044 0532 0130 00'));
         self::assertFalse($builder->validIban('DE893704004405320130000'));
@@ -274,20 +277,19 @@ final class PaymentSecurityTest extends TestCase
     public function testMissingCreditorIdIsRejectedBeforeOrderCreation(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->validate(
-            'pcp_debit',
+        PaymentHandlerFactory::create('pcp_debit')->validateInput(
             [
                 'iban'            => 'DE89370400440532013000',
                 'accountHolder'   => 'Customer',
                 'mandateAccepted' => '1',
             ],
-            [],
+            PaymentHandlerFactory::profile('pcp_debit', new DebitExtraConfig('')),
         );
     }
 
     public function testSepaValidationIncludesTheNewerEpcCountries(): void
     {
-        $builder = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create();
+        $builder = new PaymentInputValidator(\Symfony\Component\Validator\Validation::createValidator());
         self::assertTrue($builder->validIban('AL47212110090000000235698741'));
         self::assertTrue($builder->validIban('ME25505000012345678951'));
         self::assertTrue($builder->validIban('MD24AG000225100013104168'));
@@ -297,10 +299,12 @@ final class PaymentSecurityTest extends TestCase
     public function testCardProductCannotBeChangedToAnotherPaymentMethod(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->validate(
-            'pcp_card',
+        PaymentHandlerFactory::create('pcp_card')->validateInput(
             ['paymentProcessingToken' => 'transient', 'cardScheme' => 'paypal'],
-            [],
+            PaymentHandlerFactory::profile(
+                'pcp_card',
+                (new CardExtraConfigDenormalizer())->denormalize([], CardExtraConfig::class),
+            ),
         );
     }
 

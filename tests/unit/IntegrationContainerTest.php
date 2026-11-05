@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use Doctrine\DBAL\Connection;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentHandlerLocator;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistryFactory;
@@ -70,23 +71,39 @@ final class IntegrationContainerTest extends TestCase
                 new \Symfony\Component\DependencyInjection\Reference('payone_commerce_platform_payment_profile.repository'),
                 new \Symfony\Component\DependencyInjection\Reference(PluginConfigFactory::class),
                 new \Symfony\Component\DependencyInjection\Reference(PcpPaymentMethodRegistry::class),
+                new \Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument('payone_commerce_platform.extra_config_denormalizer'),
             ],
         );
         $loader = new PhpFileLoader($container, new FileLocator($root . '/src/Resources/config/services'));
         $loader->load('payone.php');
         $loader->load('integration.php');
-        $handlerIds = array_keys($container->findTaggedServiceIds('shopware.payment.method'));
-        self::assertCount(8, $handlerIds);
+        $loader->load('provider.php');
+        $handlerIds = [];
 
-        foreach ($handlerIds as $id) {
-            $container->getDefinition($id)->setPublic(true);
+        foreach (PaymentHandlerFactory::registry() as $method) {
+            $handlerIds[] = $method->getPaymentHandlerClassName();
+            $container->getDefinition($method->getPaymentHandlerClassName())->setPublic(true);
         }
+        self::assertCount(8, $handlerIds);
         $container->getDefinition(PaymentOrchestrator::class)->setPublic(true);
+        $container->getDefinition(PaymentHandlerLocator::class)->setPublic(true);
         $container->compile();
         self::assertTrue($container->has(PaymentOrchestrator::class));
+        // The handlers are registered by type, without a list of handlers in the DI config.
+        self::assertEqualsCanonicalizing($handlerIds, array_keys($container->findTaggedServiceIds('shopware.payment.method')));
 
-        foreach ($handlerIds as $id) {
-            self::assertTrue($container->has($id));
+        foreach ($container->getDefinitions() as $id => $definition) {
+            if ($definition->isSynthetic() && 'service_container' !== $id) {
+                /** @var class-string $class */
+                $class = $definition->getClass();
+                $container->set($id, $this->createStub($class));
+            }
+        }
+        $locator = $container->get(PaymentHandlerLocator::class);
+        self::assertInstanceOf(PaymentHandlerLocator::class, $locator);
+
+        foreach (PaymentHandlerFactory::registry() as $method) {
+            self::assertInstanceOf($method->getPaymentHandlerClassName(), $locator->forTechnicalName($method::getTechnicalName()));
         }
     }
 }

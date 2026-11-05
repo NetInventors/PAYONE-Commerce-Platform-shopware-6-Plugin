@@ -51,14 +51,7 @@ trait PaymentMethodFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $log     = new TestHandler();
-        $handler = new PayPalV2PaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            new Logger('pcp', [$log]),
-        );
+        $handler = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_debit', $this->handlerServices(new Logger('pcp', [$log])));
         $input['csrf'] = $this->guard->token($this->request, self::CHANNEL, self::METHOD);
 
         try {
@@ -79,14 +72,7 @@ trait PaymentMethodFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $log     = new TestHandler();
-        $handler = new PayPalV2PaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            new Logger('pcp', [$log]),
-        );
+        $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [$log])));
 
         try {
             $handler->validate(new Cart('test-cart'), new RequestDataBag(['pcpPayment' => ['csrf' => 'forged']]), $context);
@@ -104,14 +90,7 @@ trait PaymentMethodFlowTests
     public function testPaymentFailureLogsAndChainsTheOriginalException(): void
     {
         $log     = new TestHandler();
-        $handler = new PayPalV2PaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            new Logger('pcp', [$log]),
-        );
+        $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [$log])));
 
         try {
             // No CSRF token in the payload: the orchestrator rejects the request before contacting PAYONE.
@@ -140,14 +119,7 @@ trait PaymentMethodFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $this->profile->setTechnicalName('pcp_card');
-        $handler = new \PayoneCommercePlatform\Shopware6\Provider\Card\PaymentHandler\CardPaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            new \Psr\Log\NullLogger(),
-        );
+        $handler = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_card', $this->handlerServices());
         self::assertNull(
             $handler->validate(
                 new Cart('test-cart'),
@@ -177,14 +149,13 @@ trait PaymentMethodFlowTests
             Context::createDefaultContext(),
         );
         $token  = '{"protocolVersion":"ECv2","signedMessage":"encrypted-test-data"}';
-        $method = (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->build(
+        $method = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_google_pay')->buildPaymentMethod(new \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext(
             $profile,
-            [],
             ['walletToken' => $token],
             $this->request,
             'https://shop.example/return',
             'reference',
-        );
+        ));
         $sdk = (new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper(new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper()))->map($method);
         self::assertSame(
             $token,
@@ -195,6 +166,11 @@ trait PaymentMethodFlowTests
     public function testApplePayMapsTokenNetworkAndConfiguredIntegrationType(): void
     {
         $this->profile->setTechnicalName('pcp_apple_pay');
+        $this->profile->setExtraConfig([
+            'integrationType' => 'MASS_ENABLEMENT',
+            'domainName'      => 'shop.example',
+            'displayName'     => 'Test shop',
+        ]);
         $profile = $this->settings->profile(
             self::METHOD,
             self::CHANNEL,
@@ -215,18 +191,13 @@ trait PaymentMethodFlowTests
                 ],
             ),
         ];
-        $method = (\PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create())->build(
+        $method = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_apple_pay')->buildPaymentMethod(new \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext(
             $profile,
-            [
-                'integrationType' => 'MASS_ENABLEMENT',
-                'domainName'      => 'shop.example',
-                'displayName'     => 'Test shop',
-            ],
             $input,
             $this->request,
             'https://shop.example/return',
             'reference',
-        );
+        ));
         $sdk = (new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper(new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper()))->map($method)->getMobilePaymentMethodSpecificInput();
         self::assertSame(
             'MASS_ENABLEMENT',

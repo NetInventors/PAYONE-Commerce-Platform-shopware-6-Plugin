@@ -22,7 +22,14 @@ abstract class AbstractPcpPaymentMethod implements PcpPaymentMethodInterface
         private readonly array|null $defaultExtraConfig = null,
         private readonly string|null $extraConfigClass = null,
         private readonly bool $afterOrderEnabled = false,
+        private readonly bool $pausable = false,
     ) {
+    }
+
+    #[\Override]
+    final public function isPausable(): bool
+    {
+        return $this->pausable;
     }
 
     #[\Override]

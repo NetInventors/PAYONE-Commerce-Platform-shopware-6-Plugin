@@ -206,14 +206,12 @@ trait PaymentCreationFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $context->method('getLanguageInfo')->willReturn(new \Shopware\Core\System\SalesChannel\Context\LanguageInfo('English', 'en-GB'));
-        $router = $this->createMock(\Symfony\Component\Routing\RouterInterface::class);
-        $router->method('generate')->willReturn('/pcp/test');
         $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\CheckoutSubscriber(
             new \PayoneCommercePlatform\Shopware6\Integration\Storefront\CheckoutOptions(
                 $this->settings,
                 $this->guard,
-                $router,
                 \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
+                \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::locator(),
             ),
             new NullLogger(),
         );
@@ -244,13 +242,11 @@ trait PaymentCreationFlowTests
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $context->method('getCurrency')->willReturn($currency);
         $context->method('getLanguageInfo')->willReturn(new \Shopware\Core\System\SalesChannel\Context\LanguageInfo('English', 'en-GB'));
-        $router = $this->createMock(\Symfony\Component\Routing\RouterInterface::class);
-        $router->method('generate')->willReturn('/pcp/test');
         $options = new \PayoneCommercePlatform\Shopware6\Integration\Storefront\CheckoutOptions(
             $this->settings,
             $this->guard,
-            $router,
             \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::locator(),
         );
         $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\CheckoutSubscriber($options, new NullLogger());
         $criteria   = new Criteria();

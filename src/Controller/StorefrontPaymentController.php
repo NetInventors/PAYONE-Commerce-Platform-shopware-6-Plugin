@@ -4,16 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Controller;
 
-use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
-use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Authentication\GetAuthenticationTokensRequest;
-use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\OrderSnapshotBuilder;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
-use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
-use PayoneCommercePlatform\Shopware6\Integration\Security\StorefrontGuard;
-use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -33,124 +25,9 @@ use Symfony\Component\Routing\Attribute\Route;
 final class StorefrontPaymentController extends AbstractController
 {
     public function __construct(
-        private readonly PaymentSettings $settings,
-        private readonly StorefrontGuard $guard,
-        private readonly PayoneGatewayFactoryInterface $gateways,
-        private readonly ApiAudit $audit,
-        private readonly AppleMerchantValidator $apple,
         private readonly TransactionStore $store,
         private readonly OrderSnapshotBuilder $orders,
-        private readonly PaymentOrchestrator $payments,
-        private readonly JsonSerializer $json,
     ) {
-    }
-
-    #[Route(
-        path: '/pcp/token',
-        name: 'frontend.pcp.token',
-        methods: ['POST'],
-    )]
-    public function token(Request $request, SalesChannelContext $context): JsonResponse
-    {
-        $this->authorize(
-            $request,
-            $context,
-            'pcp_card',
-        );
-        $last = (float) $request->getSession()->get('pcp_token_requested', 0);
-
-        if (microtime(true) - $last < 2) {
-            return $this->json(
-                ['error' => 'Please wait before requesting another token.'],
-                429,
-                ['Retry-After' => '2'],
-            );
-        }
-        $request->getSession()->set('pcp_token_requested', microtime(true));
-        $profile = $this->settings->profile(
-            $context->getPaymentMethod()->getId(),
-            $context->getSalesChannelId(),
-            $context->getContext(),
-        );
-
-        try {
-            $gateway = $this->gateways->forCredentials(
-                $this->settings->credentials($profile, $this->settings->environment($context->getSalesChannelId())),
-            );
-            $input = new GetAuthenticationTokensRequest($profile->getMerchantId());
-            $token = $this->audit->call(
-                'authentication.token',
-                $input,
-                static fn (GetAuthenticationTokensRequest $request) => $gateway->authentication()->createToken($request),
-                [
-                    'sales_channel_id'  => $context->getSalesChannelId(),
-                    'payment_method_id' => $context->getPaymentMethod()->getId(),
-                ],
-            );
-
-            if (in_array(
-                $token->token,
-                [
-                    null,
-                    '',
-                    '0',
-                ],
-                true,
-            )) {
-                throw new \RuntimeException('Empty token.');
-            }
-
-            return $this->json(
-                ['token' => $token->token, 'expiresAt' => $token->expiresAt?->format(DATE_ATOM)],
-                200,
-                ['Cache-Control' => 'no-store, private'],
-            );
-        } catch (\Throwable) {
-            return $this->json(
-                ['error' => 'Payment form is temporarily unavailable.'],
-                503,
-                ['Cache-Control' => 'no-store'],
-            );
-        }
-    }
-
-    #[Route(
-        path: '/pcp/apple/merchant',
-        name: 'frontend.pcp.apple_merchant',
-        methods: ['POST'],
-    )]
-    public function appleMerchant(Request $request, SalesChannelContext $context): JsonResponse
-    {
-        $this->authorize(
-            $request,
-            $context,
-            'pcp_apple_pay',
-        );
-
-        if (strlen($request->getContent()) > 4096) {
-            return $this->json(['error' => 'Invalid request.'], 400);
-        }
-
-        try {
-            /** @var mixed $url */
-            $url = $this->json->decodeArray($request->getContent(), 8)['validationUrl'] ?? '';
-
-            if (!is_string($url)) {
-                throw new \InvalidArgumentException();
-            }
-
-            return $this->json(
-                $this->apple->validate($url, $context),
-                200,
-                ['Cache-Control' => 'no-store, private'],
-            );
-        } catch (\Throwable) {
-            return $this->json(
-                ['error' => 'Apple Pay merchant validation failed.'],
-                400,
-                ['Cache-Control' => 'no-store'],
-            );
-        }
     }
 
     #[Route(
@@ -184,26 +61,6 @@ final class StorefrontPaymentController extends AbstractController
             ['state' => $record['state']],
             200,
             ['Cache-Control' => 'no-store, private'],
-        );
-    }
-
-    private function authorize(
-        Request $request,
-        SalesChannelContext $context,
-        string $method,
-    ): void {
-        if (!$context->getCustomer() || $context->getPaymentMethod()->getTechnicalName() !== $method) {
-            throw new AccessDeniedHttpException();
-        }
-        $this->settings->profile(
-            $context->getPaymentMethod()->getId(),
-            $context->getSalesChannelId(),
-            $context->getContext(),
-        );
-        $this->guard->verify(
-            $request,
-            $context->getSalesChannelId(),
-            $context->getPaymentMethod()->getId(),
         );
     }
 }

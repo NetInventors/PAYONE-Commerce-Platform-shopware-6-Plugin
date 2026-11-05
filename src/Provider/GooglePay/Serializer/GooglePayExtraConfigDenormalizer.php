@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PayoneCommercePlatform\Shopware6\Serializer\Normalizer;
+namespace PayoneCommercePlatform\Shopware6\Provider\GooglePay\Serializer;
 
 use PayoneCommercePlatform\Shopware6\Provider\GooglePay\Struct\GooglePayExtraConfig;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigDenormalizerInterface;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
-final class GooglePayExtraConfigDenormalizer implements DenormalizerInterface
+final class GooglePayExtraConfigDenormalizer implements PcpExtraConfigDenormalizerInterface
 {
     #[\Override]
     public function denormalize(

@@ -65,20 +65,6 @@ final readonly class PaymentSettings
         );
     }
 
-    /** @return array<array-key, mixed> */
-    public function extra(
-        string $methodId,
-        string $channelId,
-        Context $context,
-    ): array {
-        return $this->profiles->resolveProfile(
-            $methodId,
-            $channelId,
-            $context,
-        )?->getExtraConfig()
-            ?? [];
-    }
-
     /**
      * Lifetime of Shopware's payment token, i.e. how long a customer can return to finalize the payment.
      * Mirrors Shopware's PaymentProcessor: the setting is in minutes, unset means 1800 seconds.
