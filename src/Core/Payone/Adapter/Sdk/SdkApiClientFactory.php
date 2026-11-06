@@ -68,6 +68,8 @@ final readonly class SdkApiClientFactory
         $hostKey = Environment::Test === $credentials->environment ? 'preprod' : 'prod';
         $handler = \GuzzleHttp\HandlerStack::create();
         $handler->push($this->exchanges->middleware(), HttpExchangeRecorder::MIDDLEWARE);
+        // Pushed last, so it runs outermost: the recorder logs PAYONE's raw answer, the SDK reads the cleaned one.
+        $handler->push(SdkResponseCompatibility::middleware(), SdkResponseCompatibility::MIDDLEWARE);
 
         return new CommunicatorConfiguration(
             apiKey: $credentials->apiKey,
