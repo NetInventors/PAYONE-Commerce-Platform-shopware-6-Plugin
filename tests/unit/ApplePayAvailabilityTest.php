@@ -6,7 +6,7 @@ namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
-use PayoneCommercePlatform\Shopware6\Integration\Security\AppleMerchantValidator;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\AppleMerchantValidator;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayBrowserSupport;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfig;

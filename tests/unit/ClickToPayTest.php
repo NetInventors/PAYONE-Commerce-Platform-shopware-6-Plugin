@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
 use PayoneCommercePlatform\Shopware6\Provider\Card\ClickToPay;
+use PayoneCommercePlatform\Shopware6\Provider\Card\Serializer\CardExtraConfigDenormalizer;
+use PayoneCommercePlatform\Shopware6\Provider\Card\Struct\CardExtraConfig;
 use PHPUnit\Framework\TestCase;
 
 class ClickToPayTest extends TestCase
@@ -23,23 +25,29 @@ class ClickToPayTest extends TestCase
 
     public function testClickToPayIsOfferedOnceOneSchemeIsComplete(): void
     {
-        self::assertTrue(ClickToPay::configured(['merchantPresentationName' => 'Shop'] + self::VISA));
-        self::assertTrue(ClickToPay::configured(['merchantPresentationName' => 'Shop'] + self::MASTERCARD));
+        self::assertTrue(ClickToPay::configured(self::config(['merchantPresentationName' => 'Shop'] + self::VISA)));
+        self::assertTrue(ClickToPay::configured(self::config(['merchantPresentationName' => 'Shop'] + self::MASTERCARD)));
     }
 
     public function testClickToPayStaysOffWithoutCompleteSchemeData(): void
     {
         // A fresh card profile has every Click to Pay field empty.
-        self::assertFalse(ClickToPay::configured(['merchantPresentationName' => '', 'visaSrcInitiatorId' => '']));
-        self::assertFalse(ClickToPay::configured(self::VISA));
-        self::assertFalse(ClickToPay::configured(['merchantPresentationName' => 'Shop', 'visaNModulus' => ' '] + self::VISA));
-        self::assertFalse(ClickToPay::configured(['merchantPresentationName' => 'Shop', 'mastercardSrcDpaId' => null] + self::MASTERCARD));
+        self::assertFalse(ClickToPay::configured(self::config(['merchantPresentationName' => '', 'visaSrcInitiatorId' => ''])));
+        self::assertFalse(ClickToPay::configured(self::config(self::VISA)));
+        self::assertFalse(ClickToPay::configured(self::config(['merchantPresentationName' => 'Shop', 'visaNModulus' => ' '] + self::VISA)));
+        self::assertFalse(ClickToPay::configured(self::config(['merchantPresentationName' => 'Shop', 'mastercardSrcDpaId' => null] + self::MASTERCARD)));
     }
 
     public function testTheRemovedSwitchNoLongerMatters(): void
     {
         // Profiles saved before the switch was removed may still contain enableCTP.
-        self::assertTrue(ClickToPay::configured(['enableCTP' => false, 'merchantPresentationName' => 'Shop'] + self::MASTERCARD));
-        self::assertFalse(ClickToPay::configured(['enableCTP' => true, 'merchantPresentationName' => 'Shop']));
+        self::assertTrue(ClickToPay::configured(self::config(['enableCTP' => false, 'merchantPresentationName' => 'Shop'] + self::MASTERCARD)));
+        self::assertFalse(ClickToPay::configured(self::config(['enableCTP' => true, 'merchantPresentationName' => 'Shop'])));
+    }
+
+    /** @param array<string, mixed> $extra */
+    private static function config(array $extra): CardExtraConfig
+    {
+        return (new CardExtraConfigDenormalizer())->denormalize($extra, CardExtraConfig::class);
     }
 }

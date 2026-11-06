@@ -20,6 +20,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\Deliver
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 
 /**
  * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
@@ -28,6 +29,7 @@ final readonly class AftersalesOperationFactory
 {
     public function __construct(
         private AftersalesItemSelector $items,
+        private PcpPaymentMethodRegistry $methods,
     ) {
     }
 
@@ -93,7 +95,7 @@ final readonly class AftersalesOperationFactory
         bool $acceptExecutionFlow,
     ): PreparedAftersalesOperation {
         if (!$acceptExecutionFlow
-            || !in_array($record['technical_name'], ['pcp_secured_invoice', 'pcp_secured_direct_debit'], true)
+            || true !== $this->methods->getByTechnicalName($record['technical_name'])?->isPausable()
             || null === $record['payment_execution_id']
             || !in_array('PAYMENT_EXECUTION', $checkout->allowedPaymentActions, true)) {
             throw new \InvalidArgumentException('Pause requires confirmation of the Payment Execution flow.');

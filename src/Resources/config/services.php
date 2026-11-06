@@ -15,6 +15,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 return static function (ContainerConfigurator $container): void {
     $container->import('services/parameters.php');
@@ -24,6 +25,7 @@ return static function (ContainerConfigurator $container): void {
     $container->import('services/controller.php');
     $container->import('services/payone.php');
     $container->import('services/integration.php');
+    $container->import('services/provider.php');
     $services = $container->services();
     $services->set(PluginConfigFactory::class)->tag('kernel.reset', ['method' => 'reset'])->args([service(SystemConfigService::class), service('request_stack')]);
     $services->set(PcpPaymentMethodRegistry::class)->factory([PcpPaymentMethodRegistryServiceFactory::class, 'create']);
@@ -32,6 +34,7 @@ return static function (ContainerConfigurator $container): void {
             service('payone_commerce_platform_payment_profile.repository'),
             service(PluginConfigFactory::class),
             service(PcpPaymentMethodRegistry::class),
+            tagged_iterator('payone_commerce_platform.extra_config_denormalizer'),
         ],
     );
     $services->set('payone_commerce_platform.plugin_config', PluginConfigStructInterface::class)->lazy()->factory([service(PluginConfigFactory::class), 'create'])->tag('proxy', ['interface' => PluginConfigStructInterface::class]);

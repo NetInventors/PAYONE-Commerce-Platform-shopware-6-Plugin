@@ -7,26 +7,17 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 final class PaymentInput
 {
     /**
+     * Keeps the CSRF token and the fields the payment handler declares, everything else is dropped.
+     *
      * @param array<array-key, mixed> $data
+     * @param list<string> $fields
      * @return array<string, string>
      */
-    public static function fromArray(array $data): array
+    public static function fromArray(array $data, array $fields): array
     {
         $result = [];
 
-        foreach ([
-            'csrf',
-            'paymentProcessingToken',
-            'cardScheme',
-            'walletToken',
-            'walletNetwork',
-            'deviceToken',
-            'iban',
-            'accountHolder',
-            'mandateAccepted',
-            'dateOfBirth',
-            'bnplConsent',
-        ] as $key) {
+        foreach (['csrf', ...$fields] as $key) {
             if (!array_key_exists($key, $data)) {
                 continue;
             }

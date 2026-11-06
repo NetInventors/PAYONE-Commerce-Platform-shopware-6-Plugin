@@ -14,7 +14,7 @@ final class StorefrontTemplateTest extends TestCase
 {
     public function testPaymentFieldsBelongToCheckoutFormAndPublicJsonIsEscaped(): void
     {
-        $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 2) . '/src/Resources/views'));
+        $twig = self::twig();
 
         foreach (['trans', 'sw_sanitize'] as $filter) {
             $twig->addFilter(new TwigFilter($filter, static fn (string $value): string => $value));
@@ -28,12 +28,16 @@ final class StorefrontTemplateTest extends TestCase
                 'bnplTermsUrl' => 'https://example.invalid/terms',
             ],
         ];
-        $html = $twig->render(
+        $handler = PaymentHandlerFactory::create('pcp_secured_direct_debit');
+        $html    = $twig->render(
             'storefront/component/payment/pcp-input.html.twig',
             [
                 'page' => [
                     'extensions' => [
-                        'pcp' => new ArrayStruct($options + ['serialized' => JsonSerializerFactory::create()->encode($options)]),
+                        'pcp' => new ArrayStruct($options + [
+                            'serialized'    => JsonSerializerFactory::create()->encode($options),
+                            'formTemplates' => $handler->storefrontFormTemplates(),
+                        ]),
                     ],
                 ],
             ],
@@ -53,17 +57,47 @@ final class StorefrontTemplateTest extends TestCase
 
     public function testApplePayButtonIsOnlyRenderedForAnAvailableApplePay(): void
     {
-        $twig   = new Environment(new FilesystemLoader(__DIR__ . '/../../src/Resources/views'));
+        $twig   = self::twig();
         $render = static fn (array $pcp): string => $twig->render(
-            'storefront/component/payment/pcp-apple-pay-button.html.twig',
+            'storefront/component/payment/pcp-submit.html.twig',
             ['page' => ['extensions' => ['pcp' => new ArrayStruct($pcp)]], 'app' => ['request' => ['locale' => 'de-DE']]],
         );
+        $apple = ['submitTemplate' => PaymentHandlerFactory::create('pcp_apple_pay')->storefrontSubmitTemplate()];
 
-        $html = $render(['method' => 'pcp_apple_pay']);
+        $html = $render($apple);
         self::assertStringContainsString('src="https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js"', $html);
         self::assertMatchesRegularExpression('/<apple-pay-button[^>]*data-pcp-apple-pay-button[^>]*locale="de-DE"[^>]*hidden/s', $html);
 
-        self::assertSame('', trim($render(['method' => 'pcp_apple_pay', 'unavailable' => true])));
-        self::assertSame('', trim($render(['method' => 'pcp_google_pay'])));
+        self::assertSame('', trim($render($apple + ['unavailable' => true])));
+        self::assertSame('', trim($render(['submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate()])));
+    }
+
+    public function testCardFormOpensTheConnectionsToTheTokenizerOfItsEnvironment(): void
+    {
+        $twig      = self::twig();
+        $templates = PaymentHandlerFactory::create('pcp_card')->storefrontFormTemplates();
+        $render    = static fn (string $mode): string => $twig->render($templates[0], ['pcp' => ['mode' => $mode]]);
+
+        self::assertStringContainsString('href="https://sdk.preprod.tokenization.secure.payone.com" crossorigin', $render('test'));
+        self::assertStringContainsString('href="https://iframe.tokenization.secure.payone.com"', $render('live'));
+        self::assertStringNotContainsString('preprod', $render('live'));
+    }
+
+    /**
+     * Shopware's sw_include works like include here; the plugin's templates are addressed by its Twig namespace.
+     */
+    private static function twig(): Environment
+    {
+        $loader = new FilesystemLoader(dirname(__DIR__, 2) . '/src/Resources/views');
+        $loader->addPath(dirname(__DIR__, 2) . '/src/Resources/views', 'PayoneCommercePlatform');
+        $twig = new Environment($loader);
+        $twig->addTokenParser(new class() extends \Twig\TokenParser\IncludeTokenParser {
+            public function getTag(): string
+            {
+                return 'sw_include';
+            }
+        });
+
+        return $twig;
     }
 }

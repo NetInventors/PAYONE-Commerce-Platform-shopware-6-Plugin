@@ -31,6 +31,11 @@ interface PcpPaymentMethodInterface
     public function isAfterOrderEnabled(): bool;
 
     /**
+     * Whether a captured payment can be paused, i.e. switched to the Payment Execution flow (BNPL).
+     */
+    public function isPausable(): bool;
+
+    /**
      * Default `extraConfig` payload for this payment method's initial payment profile.
      * Null when the payment method has no method-specific settings.
      *

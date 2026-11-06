@@ -36,7 +36,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSynchronizer;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\OrderSnapshotBuilder;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentGatewayProvider;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodBuilder;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentHandlerServices;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\TransactionStateSynchronizer;
@@ -49,7 +49,6 @@ use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
 use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
 use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookProcessor;
 use PayoneCommercePlatform\Shopware6\Migration\Migration1785159649InitialRelease;
-use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 use PayoneCommercePlatform\Shopware6\Provider\PayPal\PaymentHandler\PayPalV2PaymentHandler;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
@@ -62,6 +61,7 @@ use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PickupFlowTes
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\WebhookFlowTests;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\Price\Struct\CalculatedPrice;
@@ -229,7 +229,8 @@ final class PaymentFlowTest extends TestCase
             new PaymentProfileResolver(
                 $repository,
                 $this->config,
-                new PcpPaymentMethodRegistry(),
+                \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::registry(),
+                \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::denormalizers(),
             ),
             $this->config,
             $system,
@@ -317,7 +318,6 @@ final class PaymentFlowTest extends TestCase
             $this->store,
             new OrderSnapshotBuilder($transactions),
             $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
             $gatewayProvider,
             $checkoutSynchronizer,
             new ApiAudit($logger, new SensitiveDataSanitizer()),
@@ -968,7 +968,13 @@ final class PaymentFlowTest extends TestCase
             ],
             $this->request,
             Context::createDefaultContext(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create($this->profile->getTechnicalName()),
         );
+    }
+
+    private function handlerServices(LoggerInterface $logger = new NullLogger()): PaymentHandlerServices
+    {
+        return new PaymentHandlerServices($this->payments, $this->settings, $this->guard, $this->requests, $logger);
     }
 
     private function coreState(): string
@@ -997,6 +1003,7 @@ final class PaymentFlowTest extends TestCase
             $this->payments,
             new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesOperationFactory(
                 new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesItemSelector(),
+                \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::registry(),
             ),
             new ApiAudit(new NullLogger(), new SensitiveDataSanitizer()),
             \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),

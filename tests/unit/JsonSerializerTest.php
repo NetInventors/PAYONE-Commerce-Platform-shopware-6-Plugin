@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Tests\Unit;
 
-use PayoneCommercePlatform\Shopware6\Integration\Payment\AppleWalletHeader;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\AppleWalletToken;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\AppleWalletHeader;
+use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\AppleWalletToken;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Serializer\Exception\NotEncodableValueException;

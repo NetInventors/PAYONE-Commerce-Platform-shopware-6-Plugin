@@ -4,17 +4,6 @@ import './style.scss';
 
 const { Criteria } = Shopware.Data;
 
-const PAYMENT_METHOD_SNIPPETS = {
-    pcp_paypal_v2: 'pcpAdmin.paymentMethods.paypal',
-    pcp_google_pay: 'pcpAdmin.paymentMethods.googlePay',
-    pcp_apple_pay: 'pcpAdmin.paymentMethods.applePay',
-    pcp_debit: 'pcpAdmin.paymentMethods.debit',
-    pcp_secured_direct_debit: 'pcpAdmin.paymentMethods.securedDirectDebit',
-    pcp_secured_invoice: 'pcpAdmin.paymentMethods.securedInvoice',
-    pcp_card: 'pcpAdmin.paymentMethods.card',
-    pcp_wero: 'pcpAdmin.paymentMethods.wero',
-};
-
 Shopware.Component.override('sw-order-detail', {
     template,
 
@@ -435,9 +424,11 @@ Shopware.Component.register('pcp-order-tab', {
         },
 
         paymentMethodLabel(technicalName) {
-            const snippet = PAYMENT_METHOD_SNIPPETS[technicalName];
+            // Each payment method brings its label as pcpAdmin.paymentMethods.<technical name>.
+            const snippet = `pcpAdmin.paymentMethods.${technicalName}`;
+            const label = this.$t(snippet);
 
-            return snippet ? this.$t(snippet) : technicalName;
+            return label === snippet ? technicalName : label;
         },
 
         environmentLabel(environment) {

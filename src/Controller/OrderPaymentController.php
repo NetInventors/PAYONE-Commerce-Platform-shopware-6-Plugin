@@ -10,6 +10,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Persistence\AftersalesQueueStor
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
+use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Uuid\Uuid;
@@ -34,6 +35,7 @@ final class OrderPaymentController extends AbstractController
         private readonly AftersalesQueueStore $queue,
         private readonly PaymentProfileResolver $profiles,
         private readonly JsonSerializer $json,
+        private readonly PcpPaymentMethodRegistry $methods,
     ) {
     }
 
@@ -166,6 +168,7 @@ final class OrderPaymentController extends AbstractController
         return [
             'transactionId'   => $record['order_transaction_id'],
             'method'          => $record['technical_name'],
+            'pausable'        => true === $this->methods->getByTechnicalName($record['technical_name'])?->isPausable(),
             'paymentMethodId' => $record['payment_method_id'],
             'environment'     => $record['environment'],
             'state'           => $record['state'],

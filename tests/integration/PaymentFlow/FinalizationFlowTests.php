@@ -130,28 +130,14 @@ trait FinalizationFlowTests
 
     private function handler(LoggerInterface $logger = new NullLogger()): PayPalV2PaymentHandler
     {
-        return new PayPalV2PaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            $logger,
-        );
+        return new PayPalV2PaymentHandler($this->handlerServices($logger));
     }
 
     public function testFinalizeTimeoutKeepsUnconfirmedTransactionPending(): void
     {
         $this->mapped();
         $this->checkouts->expects(self::once())->method('get')->willThrowException($this->timeout());
-        $handler = new PayPalV2PaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            new \Psr\Log\NullLogger(),
-        );
+        $handler = new PayPalV2PaymentHandler($this->handlerServices());
         $handler->finalize(
             $this->request,
             new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
@@ -170,14 +156,7 @@ trait FinalizationFlowTests
             ['id' => Uuid::fromHexToBytes(self::TX)],
         );
         $this->checkouts->expects(self::once())->method('get')->willThrowException($this->timeout());
-        $handler = new PayPalV2PaymentHandler(
-            $this->payments,
-            $this->settings,
-            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentMethodBuilderFactory::create(),
-            $this->guard,
-            $this->requests,
-            new \Psr\Log\NullLogger(),
-        );
+        $handler = new PayPalV2PaymentHandler($this->handlerServices());
         $handler->finalize(
             $this->request,
             new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),

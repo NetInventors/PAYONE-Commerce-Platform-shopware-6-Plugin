@@ -7,17 +7,16 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDeviceDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
+use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class PaymentMethodContext
 {
     /**
-     * @param array<array-key, mixed> $extra
      * @param array<string, string> $input
      */
     public function __construct(
         public PaymentProfileConfigStruct $profile,
-        public array $extra,
         public array $input,
         public Request $request,
         public string $returnUrl,
@@ -28,6 +27,16 @@ final readonly class PaymentMethodContext
     public function technicalName(): string
     {
         return $this->profile->getTechnicalName();
+    }
+
+    /**
+     * @template T of PcpExtraConfigInterface
+     * @param class-string<T> $class
+     * @return T
+     */
+    public function extraConfig(string $class): PcpExtraConfigInterface
+    {
+        return $this->profile->requireExtraConfig($class);
     }
 
     public function authorizationMode(): AuthorizationMode

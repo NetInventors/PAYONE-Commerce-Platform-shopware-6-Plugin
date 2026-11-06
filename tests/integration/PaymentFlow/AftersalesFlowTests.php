@@ -12,7 +12,6 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentExecution\PaymentOpe
 use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneCommunicationException;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
-use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory;
 use Psr\Log\NullLogger;
@@ -132,8 +131,9 @@ trait AftersalesFlowTests
             $this->aftersales(),
             $this->operations,
             $this->queue,
-            new PaymentProfileResolver($this->createMock(EntityRepository::class), $this->config, new PcpPaymentMethodRegistry()),
+            new PaymentProfileResolver($this->createMock(EntityRepository::class), $this->config, \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::registry(), \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::denormalizers()),
             JsonSerializerFactory::create(),
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::registry(),
         );
         $controller->setContainer(new Container());
         $call = fn (string $action, array $items): int => $controller->action(
