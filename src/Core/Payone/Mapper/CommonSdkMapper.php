@@ -7,6 +7,7 @@ namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 use PayoneCommercePlatform\Sdk\Models\Address;
 use PayoneCommercePlatform\Sdk\Models\AddressPersonal;
 use PayoneCommercePlatform\Sdk\Models\AmountOfMoney;
+use PayoneCommercePlatform\Sdk\Models\BusinessRelation as SdkBusinessRelation;
 use PayoneCommercePlatform\Sdk\Models\CartItemInput;
 use PayoneCommercePlatform\Sdk\Models\CartItemInvoiceData;
 use PayoneCommercePlatform\Sdk\Models\CartItemPatch;
@@ -66,6 +67,9 @@ final readonly class CommonSdkMapper
             fiscalNumber: $customer->fiscalNumber,
             locale: $customer->locale,
             personalInformation: $personalInformation,
+            businessRelation: null === $customer->businessRelation
+                ? null
+                : SdkBusinessRelation::from($customer->businessRelation->value),
         );
     }
 

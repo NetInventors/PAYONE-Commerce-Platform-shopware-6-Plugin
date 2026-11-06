@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common;
 
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\BusinessRelation;
+
 final readonly class CustomerDto
 {
     public function __construct(
@@ -18,6 +20,7 @@ final readonly class CustomerDto
         public string|null $locale = null,
         public string|null $fiscalNumber = null,
         public string|null $dateOfBirth = null,
+        public BusinessRelation|null $businessRelation = null,
     ) {
     }
 }

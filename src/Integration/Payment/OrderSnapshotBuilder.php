@@ -11,6 +11,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\TransactionReferenceDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\BusinessRelation;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
@@ -72,7 +73,9 @@ final readonly class OrderSnapshotBuilder
         $delivery        = $order->getDeliveries()?->first();
         $customerId      = $orderCustomer->getCustomerId();
         $shippingAddress = $delivery?->getShippingOrderAddress() ?? $billing;
-        $customer        = new CustomerDto(
+        // A company in the billing address makes it a business customer; an empty field is no company.
+        $company  = '' === trim($billing->getCompany() ?? '') ? null : $billing->getCompany();
+        $customer = new CustomerDto(
             merchantCustomerId: null !== $customerId ? substr(
                 hash('sha256', $customerId),
                 0,
@@ -83,7 +86,7 @@ final readonly class OrderSnapshotBuilder
             phoneNumber: $billing->getPhoneNumber(),
             firstName: $billing->getFirstName(),
             surname: $billing->getLastName(),
-            companyName: $billing->getCompany(),
+            companyName: $company,
             // PAYONE expects the two-letter ISO 639-1 language code, not a full locale.
             locale: strtolower(substr($order->getLanguage()?->getLocale()?->getCode() ?? 'en-GB', 0, 2)),
             dateOfBirth: isset($input['dateOfBirth']) ? str_replace(
@@ -91,6 +94,7 @@ final readonly class OrderSnapshotBuilder
                 '',
                 $input['dateOfBirth'],
             ) : null,
+            businessRelation: null === $company ? BusinessRelation::B2C : BusinessRelation::B2B,
         );
         $items = [];
         $sum   = 0;
