@@ -457,6 +457,7 @@
         "checkout": "Checkout",
         "profile": "Open payment profile",
         "refresh": "Reconcile status",
+        "refreshHint": "Fetches the current payment status from PAYONE and applies it to the order. This normally happens automatically. Useful when a status change is missing or an action is marked as unresolved.",
         "capture": "Capture / deliver",
         "refund": "Refund / return",
         "cancel": "Cancel",

@@ -80,23 +80,22 @@
         </table>
 
         <div class="pcp-order-tab__actions">
-            <mt-button
-                variant="secondary"
-                :disabled="loading"
-                @click="refresh(transaction)"
-            >
-                {{ $t('pcpAdmin.refresh') }}
-            </mt-button>
-
-            <template
+            <div
                 v-if="transaction.checkoutId && acl.can('order.editor')"
+                class="pcp-order-tab__payment-actions"
             >
                 <mt-button
                     v-if="transaction.flow === 'order'"
-                    variant="secondary"
+                    variant="primary"
                     :disabled="loading || unresolved(transaction)"
                     @click="open(transaction, 'capture')"
                 >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-euro"
+                            :size="size"
+                        />
+                    </template>
                     {{ $t('pcpAdmin.capture') }}
                 </mt-button>
 
@@ -105,6 +104,12 @@
                     :disabled="loading || unresolved(transaction)"
                     @click="open(transaction, 'refund')"
                 >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-undo"
+                            :size="size"
+                        />
+                    </template>
                     {{ $t('pcpAdmin.refund') }}
                 </mt-button>
 
@@ -114,6 +119,12 @@
                     :disabled="loading || unresolved(transaction)"
                     @click="open(transaction, 'cancel')"
                 >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-times"
+                            :size="size"
+                        />
+                    </template>
                     {{ $t('pcpAdmin.cancel') }}
                 </mt-button>
 
@@ -123,9 +134,40 @@
                     :disabled="loading || unresolved(transaction)"
                     @click="open(transaction, 'pause')"
                 >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-pause"
+                            :size="size"
+                        />
+                    </template>
                     {{ $t('pcpAdmin.pause') }}
                 </mt-button>
-            </template>
+            </div>
+
+            <mt-button
+                v-tooltip="{ message: $t('pcpAdmin.refreshHint'), width: 280 }"
+                class="pcp-order-tab__refresh"
+                variant="secondary"
+                ghost
+                :disabled="loading"
+                @click="refresh(transaction)"
+            >
+                <template #iconFront="{ size }">
+                    <mt-icon
+                        name="regular-sync"
+                        :size="size"
+                    />
+                </template>
+
+                {{ $t('pcpAdmin.refresh') }}
+
+                <template #iconBack="{ size }">
+                    <mt-icon
+                        name="regular-info-circle"
+                        :size="size"
+                    />
+                </template>
+            </mt-button>
         </div>
 
         <mt-banner

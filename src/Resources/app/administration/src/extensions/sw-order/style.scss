@@ -43,8 +43,23 @@
     &__actions {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
         gap: 12px;
         margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--color-border-secondary-default, #e0e6eb);
+    }
+
+    &__payment-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    // Stays on the right even when there are no payment actions.
+    &__refresh {
+        margin-left: auto;
     }
 
     &__notice {

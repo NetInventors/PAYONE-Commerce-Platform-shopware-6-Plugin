@@ -457,6 +457,7 @@
         "checkout": "Checkout",
         "profile": "Zahlungsprofil öffnen",
         "refresh": "Status abgleichen",
+        "refreshHint": "Fragt den aktuellen Zahlungsstatus bei PAYONE ab und überträgt ihn in die Bestellung. Das passiert normalerweise automatisch. Hilfreich, wenn eine Statusänderung fehlt oder eine Aktion als unklar markiert ist.",
         "capture": "Einziehen / liefern",
         "refund": "Erstatten / retournieren",
         "cancel": "Stornieren",
