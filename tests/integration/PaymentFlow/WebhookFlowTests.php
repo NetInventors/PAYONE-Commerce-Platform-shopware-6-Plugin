@@ -203,6 +203,37 @@ trait WebhookFlowTests
             (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
         );
     }
+    public function testRejectedWebhooksAreLoggedOncePerWindow(): void
+    {
+        $logger = new \Monolog\Logger('pcp', [new \PayoneCommercePlatform\Shopware6\Monolog\DatabaseHandler(
+            $this->requests,
+            $this->db,
+            $this->config,
+            \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
+            new \PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer(),
+        )]);
+        $processor = $this->webhooks($logger);
+        $reject    = function () use ($processor): void {
+            // The endpoint is public, so anyone can send these without a valid key or signature.
+            foreach (['', 'unknown-key', 'test-key'] as $keyId) {
+                $this->assertThrows(
+                    fn () => $processor->process('{}', $keyId, 'invalid'),
+                    \InvalidArgumentException::class,
+                    401,
+                );
+            }
+        };
+        $rows = fn (): int => (int) $this->db->fetchOne(
+            "SELECT COUNT(*) FROM payone_commerce_platform_log WHERE message LIKE 'PAYONE webhook signature rejected%'",
+        );
+
+        $reject();
+        self::assertSame(1, $rows());
+
+        $this->db->executeStatement('UPDATE payone_commerce_platform_log SET created_at = created_at - INTERVAL 6 MINUTE');
+        $reject();
+        self::assertSame(2, $rows());
+    }
     public function testWebhookSignatureAndMerchantAreCheckedBeforePersisting(): void
     {
         $this->mapped();
