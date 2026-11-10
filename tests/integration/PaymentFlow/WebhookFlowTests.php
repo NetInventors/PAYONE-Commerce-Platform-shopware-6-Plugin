@@ -203,6 +203,24 @@ trait WebhookFlowTests
             (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
         );
     }
+    public function testOutdatedPaidStateDoesNotUndoARefund(): void
+    {
+        $this->mapped();
+        $this->db->update(
+            'order_transaction',
+            ['state_id' => $this->stateIds['refunded_partially']],
+            ['id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX)],
+        );
+
+        $this->states->apply(
+            $this->store->get(self::TX),
+            \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot::fromDto($this->checkout('CAPTURED', 1198)),
+            Context::createDefaultContext(),
+        );
+
+        // Core allows refunded_partially -> reopen -> open -> paid, so only the guard keeps the refund.
+        self::assertSame('refunded_partially', $this->coreState());
+    }
     public function testRejectedWebhooksAreLoggedOncePerWindow(): void
     {
         $logger = new \Monolog\Logger('pcp', [new \PayoneCommercePlatform\Shopware6\Monolog\DatabaseHandler(

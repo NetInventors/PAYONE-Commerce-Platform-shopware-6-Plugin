@@ -321,7 +321,10 @@
                     "testCredentialsCardTitle": "PAYONE credentials (Test)",
                     "testCredentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
                     "labelTestApiKey": "API key",
-                    "labelTestApiSecret": "API secret"
+                    "labelTestApiSecret": "API secret",
+                    "secretStoredPlaceholder": "Stored – enter a new one to change it",
+                    "secretInheritedPlaceholder": "Value from the plugin configuration",
+                    "resetSecret": "Use the value from the plugin configuration"
                 },
                 "status-mapping": {
                     "captureCardTitle": "Capture & payment",

@@ -321,7 +321,10 @@
                     "testCredentialsCardTitle": "PAYONE Zugangsdaten (Test)",
                     "testCredentialsInheritInfo": "Lassen Sie ein Feld leer, um den in der allgemeinen Plugin-Konfiguration hinterlegten Wert zu verwenden:",
                     "labelTestApiKey": "API-Schlüssel",
-                    "labelTestApiSecret": "API-Secret"
+                    "labelTestApiSecret": "API-Secret",
+                    "secretStoredPlaceholder": "Gespeichert – zum Ändern neu eingeben",
+                    "secretInheritedPlaceholder": "Wert aus der Plugin-Konfiguration",
+                    "resetSecret": "Wert aus der Plugin-Konfiguration verwenden"
                 },
                 "status-mapping": {
                     "captureCardTitle": "Capture & Zahlung",

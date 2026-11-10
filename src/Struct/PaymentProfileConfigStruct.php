@@ -15,8 +15,10 @@ final readonly class PaymentProfileConfigStruct
         private bool|null $provideNarrativeText,
         private string $merchantId,
         private string $apiKey,
+        #[\SensitiveParameter]
         private string $apiSecret,
         private string $testApiKey,
+        #[\SensitiveParameter]
         private string $testApiSecret,
         private string $statusAppointed,
         private string $statusCapture,

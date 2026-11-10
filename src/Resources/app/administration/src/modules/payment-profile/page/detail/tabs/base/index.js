@@ -117,10 +117,10 @@ Component.register('payone-payment-profile-detail-base', {
 
         apiSecretInput: {
             get() {
-                return INHERITED_VALUE === this.profile.apiSecret ? '' : this.profile.apiSecret;
+                return this.secretInput('apiSecret');
             },
             set(value) {
-                this.profile.apiSecret = '' === value.trim() ? INHERITED_VALUE : value;
+                this.setSecretInput('apiSecret', value);
             },
         },
 
@@ -135,10 +135,10 @@ Component.register('payone-payment-profile-detail-base', {
 
         testApiSecretInput: {
             get() {
-                return INHERITED_VALUE === this.profile.testApiSecret ? '' : this.profile.testApiSecret;
+                return this.secretInput('testApiSecret');
             },
             set(value) {
-                this.profile.testApiSecret = '' === value.trim() ? INHERITED_VALUE : value;
+                this.setSecretInput('testApiSecret', value);
             },
         },
 
@@ -151,6 +151,13 @@ Component.register('payone-payment-profile-detail-base', {
 
             return Shopware.Component.getComponentRegistry().has(componentName) ? componentName : null;
         },
+    },
+
+    data() {
+        return {
+            // Secrets whose stored profile value the admin chose to replace by the plugin's.
+            resetSecrets: {},
+        };
     },
 
     created() {
@@ -195,7 +202,50 @@ Component.register('payone-payment-profile-detail-base', {
         },
 
         effectiveCredential(field) {
-            return INHERITED_VALUE === this.profile[field] ? (this.pluginConfigValue(field) ?? '') : this.profile[field];
+            // A stored profile secret is not sent to the browser (undefined here); the test then uses the stored one.
+            return INHERITED_VALUE === this.profile[field] ? (this.pluginConfigValue(field) ?? '') : (this.profile[field] ?? '');
+        },
+
+        secretStored(field) {
+            return true === this.profile[`${field}Stored`] && !this.resetSecrets[field];
+        },
+
+        secretInput(field) {
+            const value = this.profile[field];
+
+            return 'string' === typeof value && INHERITED_VALUE !== value ? value : '';
+        },
+
+        setSecretInput(field, value) {
+            if ('' !== value.trim()) {
+                this.profile[field] = value;
+
+                return;
+            }
+
+            // Empty keeps what is stored: undefined is not part of the changeset. New or reset profiles inherit.
+            this.profile[field] = this.isCreateMode || this.resetSecrets[field] ? INHERITED_VALUE : undefined;
+        },
+
+        secretPlaceholder(field) {
+            if (this.secretStored(field)) {
+                return this.$t('payone-commerce-platform.payment-profile.detail.base.secretStoredPlaceholder');
+            }
+
+            return this.pluginConfigValue(field)
+                ? this.$t('payone-commerce-platform.payment-profile.detail.base.secretInheritedPlaceholder')
+                : '';
+        },
+
+        secretValueLabel(field) {
+            return this.pluginConfigValue(field)
+                ? '••••••••'
+                : this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.empty');
+        },
+
+        onResetSecret(field) {
+            this.resetSecrets   = { ...this.resetSecrets, [field]: true };
+            this.profile[field] = INHERITED_VALUE;
         },
     },
 });

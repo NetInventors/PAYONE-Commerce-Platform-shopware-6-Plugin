@@ -113,6 +113,13 @@ final readonly class TransactionStateSynchronizer
             )) {
             return;
         }
+
+        // PAYONE reports a refund as long as it exists, so "paid" over a refund can only come from outdated data.
+        // Chargeback is left out on purpose: a won dispute legitimately returns to paid.
+        if (in_array($desired, ['paid', 'paid_partially'], true)
+            && in_array($current, ['refunded', 'refunded_partially'], true)) {
+            return;
+        }
         $profile = $this->settings->profile(
             $record['payment_method_id'],
             $record['sales_channel_id'],

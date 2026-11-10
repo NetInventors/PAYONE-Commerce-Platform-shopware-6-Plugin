@@ -109,6 +109,7 @@ final class PaymentSecurityTest extends TestCase
                 ],
                 'exception' => new \RuntimeException('secret in message'),
                 'returnUrl' => 'https://shop.example/return?token=secret',
+                'checkout'  => ['returnUrl' => 'https://shop.example/pcp/return/0123456789abcdef0123456789abcdef'],
                 'note'      => 'DE89370400440532013000 4111111111111111',
             ],
         );
@@ -122,6 +123,7 @@ final class PaymentSecurityTest extends TestCase
             '4111111111111111',
             'secret in message',
             '?token=secret',
+            '0123456789abcdef0123456789abcdef',
         ] as $secret) {
             self::assertStringNotContainsString($secret, $json);
         }

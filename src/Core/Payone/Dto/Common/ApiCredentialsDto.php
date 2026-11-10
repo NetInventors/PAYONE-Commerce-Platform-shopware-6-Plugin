@@ -10,6 +10,7 @@ final readonly class ApiCredentialsDto
 {
     public function __construct(
         public string $apiKey,
+        #[\SensitiveParameter]
         public string $apiSecret,
         public Environment $environment,
     ) {

@@ -9,8 +9,10 @@ use Shopware\Core\Checkout\Payment\PaymentMethodDefinition;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityDefinition;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\BoolField;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\FkField;
+use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\ApiAware;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\PrimaryKey;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\Required;
+use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\Runtime;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\IdField;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\JsonField;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\ManyToOneAssociationField;
@@ -117,9 +119,13 @@ final class PaymentProfileDefinition extends EntityDefinition
 
                 new StringField('merchant_id', 'merchantId'),
                 new StringField('api_key', 'apiKey'),
-                new StringField('api_secret', 'apiSecret'),
+                // Write-only for the Admin API: a role that may read profiles must not learn the PAYONE secrets.
+                (new StringField('api_secret', 'apiSecret'))->removeFlag(ApiAware::class),
                 new StringField('test_api_key', 'testApiKey'),
-                new StringField('test_api_secret', 'testApiSecret'),
+                (new StringField('test_api_secret', 'testApiSecret'))->removeFlag(ApiAware::class),
+                // Whether the profile has its own secret instead of inheriting the plugin's, see PaymentProfileEntity.
+                (new BoolField('api_secret_stored', 'apiSecretStored'))->addFlags(new Runtime()),
+                (new BoolField('test_api_secret_stored', 'testApiSecretStored'))->addFlags(new Runtime()),
 
                 new StringField('status_appointed', 'statusAppointed'),
                 new StringField('status_capture', 'statusCapture'),

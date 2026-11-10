@@ -169,7 +169,7 @@ final class TestConnectionController extends AbstractController
         return new JsonResponse(['results' => $resultsByProfileId]);
     }
 
-    private function firstNonEmpty(string ...$values): string
+    private function firstNonEmpty(#[\SensitiveParameter] string ...$values): string
     {
         foreach ($values as $value) {
             if ('' !== $value) {
@@ -186,6 +186,7 @@ final class TestConnectionController extends AbstractController
     private function performTest(
         string $merchantId,
         string $apiKey,
+        #[\SensitiveParameter]
         string $apiSecret,
         string $environment,
     ): array {

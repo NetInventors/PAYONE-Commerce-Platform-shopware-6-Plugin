@@ -79,6 +79,22 @@ trait PaymentCreationFlowTests
         $this->expectException(NotFoundHttpException::class);
         $controller->return(str_repeat('0', 32));
     }
+
+    public function testReturnLinkEndsWithTheReturnWindow(): void
+    {
+        $this->mapped();
+        $token      = $this->store->issueReturnToken(self::TX, 'https://shop.example/payment/finalize-transaction?_sw_payment_token=jwt', 1800);
+        $controller = new PaymentReturnController($this->store);
+        self::assertSame('https://shop.example/payment/finalize-transaction?_sw_payment_token=jwt', $controller->return($token)->getTargetUrl());
+
+        // Shopware's payment token behind the link is used up after finalize.
+        $this->store->closeReturnWindow(self::TX);
+        $this->assertThrows(fn () => $controller->return($token), NotFoundHttpException::class);
+
+        // And it expires with the window, even if the customer never came back.
+        $token = $this->store->issueReturnToken(self::TX, 'https://shop.example/payment/finalize-transaction?_sw_payment_token=jwt2', 0);
+        $this->assertThrows(fn () => $controller->return($token), NotFoundHttpException::class);
+    }
     public function testRetryOnAFailedTransactionStartsANewPayoneAttempt(): void
     {
         // Shopware reopens the failed transaction when the customer retries with the same payment method,

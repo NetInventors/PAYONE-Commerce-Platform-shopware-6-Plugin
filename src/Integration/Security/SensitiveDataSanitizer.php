@@ -114,6 +114,13 @@ final class SensitiveDataSanitizer
                 $value,
             )
                 ?? '';
+            // The return token in the path is a bearer link to the customer's payment finalization.
+            $value = preg_replace(
+                '#/pcp/return/[a-f0-9]{32}#i',
+                '/pcp/return/[redacted]',
+                $value,
+            )
+                ?? '';
             $value = preg_replace(
                 '/(https?:\/\/[^\s?#]+)[?#][^\s]*/i',
                 '$1?[redacted]',
