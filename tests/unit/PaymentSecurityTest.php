@@ -183,6 +183,9 @@ final class PaymentSecurityTest extends TestCase
     public static function appleUrls(): iterable
     {
         yield ['https://apple-pay-gateway.apple.com/paymentservices/startSession', true];
+        yield ['https://cn-apple-pay-gateway.apple.com/paymentservices/startSession', true];
+        yield ['https://cn-apple-pay-gateway-cert.apple.com/paymentservices/startSession', true];
+        yield ['https://cn-apple-pay-gateway.apple.com.evil.example/paymentservices/startSession', false];
         yield [
             'https://apple-pay-gateway-cert.apple.com:443/paymentservices/startSession',
             true,

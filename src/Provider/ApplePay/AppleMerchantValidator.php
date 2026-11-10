@@ -75,7 +75,13 @@ final readonly class AppleMerchantValidator
         return is_array($parts) && 'https' === ($parts['scheme'] ?? '')
             && in_array(
                 $parts['host'] ?? '',
-                ['apple-pay-gateway.apple.com', 'apple-pay-gateway-cert.apple.com'],
+                // Apple's merchant validation hosts ("Setting up your server"), the cn- ones for the China region.
+                [
+                    'apple-pay-gateway.apple.com',
+                    'apple-pay-gateway-cert.apple.com',
+                    'cn-apple-pay-gateway.apple.com',
+                    'cn-apple-pay-gateway-cert.apple.com',
+                ],
                 true,
             )
             && (!isset($parts['port']) || 443 === $parts['port'])
