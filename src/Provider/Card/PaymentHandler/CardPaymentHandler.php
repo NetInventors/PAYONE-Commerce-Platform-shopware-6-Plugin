@@ -12,7 +12,6 @@ use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputException;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputValidator;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
-use PayoneCommercePlatform\Shopware6\Provider\Card\ClickToPay;
 use PayoneCommercePlatform\Shopware6\Provider\Card\Struct\CardExtraConfig;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Symfony\Component\Routing\RouterInterface;
@@ -118,21 +117,9 @@ final class CardPaymentHandler extends AbstractPcpPaymentHandler
             throw new \InvalidArgumentException('No supported card scheme configured.');
         }
         $extra = [
-            'allowedCardSchemes'       => $schemes,
-            'showCardholderName'       => $config->showCardholderName,
-            'enableCustomerOnboarding' => $config->enableCustomerOnboarding,
-            'merchantPresentationName' => $config->merchantPresentationName,
-            'visaSrcInitiatorId'       => $config->visaSrcInitiatorId,
-            'visaSrcDpaId'             => $config->visaSrcDpaId,
-            'visaEncryptionKey'        => $config->visaEncryptionKey,
-            'visaNModulus'             => $config->visaNModulus,
-            'mastercardSrcInitiatorId' => $config->mastercardSrcInitiatorId,
-            'mastercardSrcDpaId'       => $config->mastercardSrcDpaId,
+            'allowedCardSchemes' => $schemes,
+            'showCardholderName' => $config->showCardholderName,
         ];
-
-        if (ClickToPay::configured($config)) {
-            $extra['enableCTP'] = true;
-        }
         $options = [
             'tokenUrl'  => $this->router->generate('frontend.pcp.token'),
             'extra'     => $extra,
