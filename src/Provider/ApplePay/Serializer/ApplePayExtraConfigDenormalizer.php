@@ -33,7 +33,6 @@ final class ApplePayExtraConfigDenormalizer implements PcpExtraConfigDenormalize
         return new ApplePayExtraConfig(
             merchantIdentifier: (string) ($data['merchantIdentifier'] ?? ''),
             displayName: (string) ($data['displayName'] ?? ''),
-            integrationType: (string) ($data['integrationType'] ?? 'MERCHANT_CERTIFICATE'),
             domainName: (string) ($data['domainName'] ?? ''),
             supportedNetworks: $supportedNetworks,
             domainAssociation: (string) ($data['domainAssociation'] ?? ''),

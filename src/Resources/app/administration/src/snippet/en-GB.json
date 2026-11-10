@@ -6,14 +6,8 @@
             "helpMerchantIdentifier": "Apple's own Merchant ID for your account, e.g. merchant.com.example.shop. Distinct from the PAYONE merchant ID.",
             "labelDisplayName": "Display name",
             "helpDisplayName": "The name shown to the customer during the Apple Pay payment session.",
-            "labelIntegrationType": "Integration type",
-            "helpIntegrationType": "Merchant Certificate requires your own paid Apple Pay account and certificate exchange with PAYONE. Mass Enablement uses PAYONE's shared certificate.",
-            "integration-type": {
-                "merchantCertificate": "Merchant Certificate",
-                "massEnablement": "Mass Enablement"
-            },
             "labelDomainName": "Domain name",
-            "helpDomainName": "Your webshop's domain, required for Mass Enablement integration.",
+            "helpDomainName": "The domain of your shop without protocol, e.g. shop.example.com. It is sent to Apple for merchant validation and must be verified for the merchant ID at Apple.",
             "labelSupportedNetworks": "Supported card networks",
             "helpSupportedNetworks": "Card networks your Apple Pay account is configured to accept.",
             "supported-network": {
