@@ -58,10 +58,10 @@ final class PaymentHandlerFactory
             CardPaymentHandler::class                     => new CardPaymentHandler($services, $input, self::router(), $json),
             GooglePayPaymentHandler::class                => new GooglePayPaymentHandler($services, $input),
             PayoneDebitPaymentHandler::class              => new PayoneDebitPaymentHandler($services, $input),
-            PayoneSecuredDirectDebitPaymentHandler::class => new PayoneSecuredDirectDebitPaymentHandler($services, $input, new BnplInputValidator($input)),
-            PayoneSecuredInvoicePaymentHandler::class     => new PayoneSecuredInvoicePaymentHandler($services, new BnplInputValidator($input)),
+            PayoneSecuredDirectDebitPaymentHandler::class => new PayoneSecuredDirectDebitPaymentHandler($services, $input, new BnplInputValidator($input), new \PayoneCommercePlatform\Shopware6\Provider\Payone\BnplAvailability()),
+            PayoneSecuredInvoicePaymentHandler::class     => new PayoneSecuredInvoicePaymentHandler($services, new BnplInputValidator($input), new \PayoneCommercePlatform\Shopware6\Provider\Payone\BnplAvailability()),
             PayPalV2PaymentHandler::class                 => new PayPalV2PaymentHandler($services),
-            WeroPaymentHandler::class                     => new WeroPaymentHandler($services),
+            WeroPaymentHandler::class                     => new WeroPaymentHandler($services, new \PayoneCommercePlatform\Shopware6\Provider\Wero\WeroAvailability()),
             default                                       => throw new \LogicException('No test setup for ' . $class),
         };
     }
