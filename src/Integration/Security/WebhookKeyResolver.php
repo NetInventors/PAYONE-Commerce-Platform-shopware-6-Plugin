@@ -50,8 +50,11 @@ final readonly class WebhookKeyResolver
                 }
             }
         }
+        // A profile inheriting the key can only match if the key is configured in the plugin configuration, so
+        // unknown key IDs (anyone can send them) do not load every inheriting profile.
+        $inherit  = [] === $channels ? '' : " OR api_key = 'inherit' OR test_api_key = 'inherit'";
         $profiles = $this->connection->fetchAllAssociative(
-            "SELECT sales_channel_id, merchant_id, api_key, api_secret, test_api_key, test_api_secret FROM payone_commerce_platform_payment_profile WHERE api_key = :key OR test_api_key = :key OR api_key = 'inherit' OR test_api_key = 'inherit'",
+            'SELECT sales_channel_id, merchant_id, api_key, api_secret, test_api_key, test_api_secret FROM payone_commerce_platform_payment_profile WHERE api_key = :key OR test_api_key = :key' . $inherit,
             ['key' => $keyId],
         );
         $configs = [];
