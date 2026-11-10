@@ -55,6 +55,7 @@ use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\AftersalesFlowTests;
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\FinalizationFlowTests;
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\LoggingFlowTests;
+use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\SyncFlowTests;
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PaymentCreationFlowTests;
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PaymentMethodFlowTests;
 use PayoneCommercePlatform\Shopware6\Tests\Integration\PaymentFlow\PickupFlowTests;
@@ -115,6 +116,7 @@ final class PaymentFlowTest extends TestCase
     use FinalizationFlowTests;
     use PickupFlowTests;
     use LoggingFlowTests;
+    use SyncFlowTests;
 
     private Connection $db;
 

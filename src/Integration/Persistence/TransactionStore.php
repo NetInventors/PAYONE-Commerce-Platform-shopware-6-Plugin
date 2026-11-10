@@ -360,7 +360,7 @@ final readonly class TransactionStore
         );
 
         if (1 !== $claimed) {
-            throw new \RuntimeException('PAYONE transaction is being processed.', 409);
+            throw new TransactionLockedException();
         }
 
         try {
@@ -381,6 +381,24 @@ final readonly class TransactionStore
             $this->connection->fetchAllAssociative(
                 'SELECT * FROM payone_commerce_platform_transaction WHERE next_sync_at <= UTC_TIMESTAMP(3) AND (locked_until IS NULL OR locked_until < UTC_TIMESTAMP(3)) ORDER BY next_sync_at LIMIT ' . max(1, min(100, $limit)),
             ),
+        );
+    }
+
+    /**
+     * Postpones the next sync after a failed one, unless something else (e.g. a webhook) rescheduled it meanwhile.
+     */
+    public function deferSync(string $id, string|null $scheduledAt, int $attempts, string|null $nextSyncAt): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE payone_commerce_platform_transaction SET sync_attempts = :attempts, next_sync_at = :next, updated_at = :now
+             WHERE order_transaction_id = :id AND next_sync_at <=> :scheduled',
+            [
+                'attempts'  => $attempts,
+                'next'      => $nextSyncAt,
+                'now'       => self::now(),
+                'id'        => Uuid::fromHexToBytes($id),
+                'scheduled' => $scheduledAt,
+            ],
         );
     }
 
