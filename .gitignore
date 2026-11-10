@@ -51,3 +51,8 @@ psalm-report.html
 /templates*
 /var
 /vendor
+
+# Apple Pay merchant certificates and keys are uploaded in the admin, never committed
+*.pem
+*.key
+*.p12
