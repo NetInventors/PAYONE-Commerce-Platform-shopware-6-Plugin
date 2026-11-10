@@ -229,9 +229,11 @@ final readonly class TransactionStore
      * merchant reference must be unique: sw-<transaction id>, then sw-<transaction id>-2, … Without the "sw-"
      * prefix it doubles as SEPA mandate reference, which is limited to 35 characters.
      *
+     * The new attempt runs in $environment, the currently configured one, not in the environment of the old attempt.
+     *
      * @return TransactionRecord
      */
-    public function restart(string $id): array
+    public function restart(string $id, string $environment): array
     {
         $record = $this->require($id);
         $base   = 'sw-' . $id;
@@ -245,6 +247,7 @@ final readonly class TransactionStore
             'payone_commerce_platform_transaction',
             [
                 'merchant_reference'   => $next,
+                'environment'          => $environment,
                 'state'                => 'new',
                 'commerce_case_id'     => null,
                 'checkout_id'          => null,
