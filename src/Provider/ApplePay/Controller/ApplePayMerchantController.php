@@ -6,6 +6,7 @@ namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay\Controller;
 
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use PayoneCommercePlatform\Shopware6\Integration\Storefront\StorefrontPaymentAccess;
+use PayoneCommercePlatform\Shopware6\Integration\Storefront\StorefrontThrottle;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\AppleMerchantValidator;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod\ApplePayPaymentMethod;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -31,6 +32,7 @@ final class ApplePayMerchantController extends AbstractController
         private readonly StorefrontPaymentAccess $access,
         private readonly AppleMerchantValidator $apple,
         private readonly JsonSerializer $json,
+        private readonly StorefrontThrottle $throttle,
     ) {
     }
 
@@ -49,6 +51,16 @@ final class ApplePayMerchantController extends AbstractController
 
         if (strlen($request->getContent()) > 4096) {
             return $this->json(['error' => 'Invalid request.'], 400);
+        }
+        // Each validation holds a worker for an outgoing mTLS call to Apple and writes the key to a temporary file.
+        $wait = $this->throttle->retryAfter('apple_merchant', $request, $context->getSalesChannelId());
+
+        if (null !== $wait) {
+            return $this->json(
+                ['error' => 'Please wait before validating again.'],
+                429,
+                ['Retry-After' => (string) $wait, 'Cache-Control' => 'no-store'],
+            );
         }
 
         try {
