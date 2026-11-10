@@ -68,6 +68,8 @@ final readonly class CheckoutSynchronizer
         if (isset($record['snapshot']['requestedItems'])) {
             $snapshot['requestedItems'] = $record['snapshot']['requestedItems'];
         }
+        // PAYONE's state as of now: webhooks created before this are outdated (see WebhookProcessor).
+        $snapshot['syncedAt'] = TransactionStore::now();
 
         $this->assertCheckoutMatchesTransaction($record, $snapshot);
         $state    = CheckoutSnapshot::state($snapshot, $record['amount']);

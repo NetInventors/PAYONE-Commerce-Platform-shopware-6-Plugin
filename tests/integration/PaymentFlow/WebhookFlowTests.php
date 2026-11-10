@@ -159,7 +159,7 @@ trait WebhookFlowTests
         self::assertSame('authorized', $this->coreState());
         $body = $this->event(
             'captured-checkout',
-            '2026-10-06T12:00:00Z',
+            gmdate('Y-m-d\\TH:i:s\\Z', time() + 60),
             1198,
         );
         $this->webhooks()->process(
@@ -172,6 +172,36 @@ trait WebhookFlowTests
         $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout('CAPTURED', 1198));
         $this->payments->refresh(self::TX, Context::createDefaultContext());
         self::assertSame('paid', $this->coreState());
+    }
+    public function testWebhookOlderThanTheLastSyncDoesNotRollTheStateBack(): void
+    {
+        $this->mapped();
+        $this->payments->saveCheckout(
+            $this->store->get(self::TX),
+            $this->checkout('CANCELLED', redirect: false),
+            Context::createDefaultContext(),
+        );
+        self::assertSame('cancelled', $this->coreState());
+        $scheduled = $this->store->get(self::TX)['next_sync_at'];
+        // Created before the GET, delivered after it, e.g. redelivered after the shop answered 503.
+        $body = $this->event(
+            'late-capture',
+            gmdate('Y-m-d\\TH:i:s\\Z', time() - 60),
+            1198,
+        );
+        $this->webhooks()->process(
+            $body,
+            'test-key',
+            $this->signature($body),
+        );
+        self::assertSame('cancelled', $this->coreState());
+        self::assertSame('cancelled', $this->store->get(self::TX)['state']);
+        // Not applied, but a GET checks whether it still says anything new.
+        self::assertLessThan($scheduled, $this->store->get(self::TX)['next_sync_at']);
+        self::assertSame(
+            1,
+            (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
+        );
     }
     public function testWebhookSignatureAndMerchantAreCheckedBeforePersisting(): void
     {

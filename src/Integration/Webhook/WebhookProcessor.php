@@ -168,7 +168,10 @@ final readonly class WebhookProcessor
                 }
                 $this->connection->transactional(
                     function () use ($record, $event, $candidate, $hash, $created): void {
-                        $fresh = null === $record['last_webhook_at'] || $created >= $record['last_webhook_at'];
+                        // Older than the last webhook or the last GET means outdated, e.g. redelivered after a 503.
+                        // Such an event must not roll the state back; a GET checks whether it still says anything new.
+                        $known = max($record['last_webhook_at'] ?? '', $record['snapshot']['syncedAt'] ?? '');
+                        $fresh = $created >= $known;
 
                         if ($fresh) {
                             $snapshot  = CheckoutSnapshot::fromWebhook($event, $record['snapshot']);
@@ -205,6 +208,11 @@ final readonly class WebhookProcessor
                             }
                             // Payment/refund resources can describe one partial operation. A GET obtains
                             // the aggregate checkout before changing Shopware's financial state.
+                        } else {
+                            $this->store->update(
+                                $record['order_transaction_id'],
+                                ['next_sync_at' => TransactionStore::now()],
+                            );
                         }
                         $this->connection->insert(
                             'payone_commerce_platform_webhook',
