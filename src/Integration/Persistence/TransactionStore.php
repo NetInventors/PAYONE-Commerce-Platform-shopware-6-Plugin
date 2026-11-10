@@ -255,6 +255,9 @@ final readonly class TransactionStore
                 'payment_id'           => null,
                 'snapshot'             => null,
                 'redirect_url'         => null,
+                'return_token'         => null,
+                'return_url'           => null,
+                'return_pending_until' => null,
                 'last_webhook_at'      => null,
                 'next_sync_at'         => null,
                 'sync_attempts'        => 0,
@@ -321,7 +324,8 @@ final readonly class TransactionStore
     public function closeReturnWindow(string $id): void
     {
         $this->connection->executeStatement(
-            'UPDATE payone_commerce_platform_transaction SET return_pending_until = NULL, updated_at = :now WHERE order_transaction_id = :id',
+            // The return link only stands in for Shopware's finalize URL, which is used up by now.
+            'UPDATE payone_commerce_platform_transaction SET return_pending_until = NULL, return_token = NULL, return_url = NULL, updated_at = :now WHERE order_transaction_id = :id',
             [
                 'now' => self::now(),
                 'id'  => Uuid::fromHexToBytes($id),
@@ -329,10 +333,13 @@ final readonly class TransactionStore
         );
     }
 
+    /**
+     * The token is valid as long as Shopware's payment token behind it, i.e. while the return window is open.
+     */
     public function returnUrl(string $token): string|null
     {
         $url = $this->connection->fetchOne(
-            'SELECT return_url FROM payone_commerce_platform_transaction WHERE return_token = :token',
+            'SELECT return_url FROM payone_commerce_platform_transaction WHERE return_token = :token AND return_pending_until > UTC_TIMESTAMP(3)',
             ['token' => $token],
         );
 
