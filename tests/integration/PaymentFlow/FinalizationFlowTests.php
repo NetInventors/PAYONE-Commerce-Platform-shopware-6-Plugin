@@ -75,6 +75,29 @@ trait FinalizationFlowTests
         self::assertFalse($log->hasErrorRecords());
     }
 
+    public function testPaymentWithoutRedirectDoesNotKeepTheReturnWindowOpen(): void
+    {
+        $pending = $this->checkout('PENDING_CAPTURE', redirect: false);
+        $this->cases->method('create')->willReturn(
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$pending], null),
+        );
+        $this->checkouts->method('get')->willReturn($pending);
+        $this->request->request->set(
+            'pcpPayment',
+            ['csrf' => $this->guard->token($this->request, self::CHANNEL, self::METHOD)],
+        );
+
+        self::assertNull($this->handler()->pay(
+            $this->request,
+            new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
+            Context::createDefaultContext(),
+            null,
+        ));
+
+        // A later rejection is applied right away instead of after Shopware's 30 minute return window.
+        self::assertFalse($this->store->awaitsCustomerReturn(self::TX));
+    }
+
     public function testRejectionAfterTheReturnWindowIsAppliedBySync(): void
     {
         // Abandoned redirects: the customer never comes back, so the plugin has to resolve the state itself.
