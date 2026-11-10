@@ -9,6 +9,7 @@ use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateException;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem as LocalFilesystem;
 
 class ApplePayCertificateStoreTest extends TestCase
 {
@@ -21,7 +22,7 @@ class ApplePayCertificateStoreTest extends TestCase
     protected function setUp(): void
     {
         $this->filesystem = new Filesystem(new InMemoryFilesystemAdapter());
-        $this->store      = new ApplePayCertificateStore($this->filesystem);
+        $this->store      = new ApplePayCertificateStore($this->filesystem, new LocalFilesystem());
     }
 
     public function testCertificateAsDownloadedFromAppleAndAMatchingKeyMakeTheProfileUsable(): void
@@ -102,6 +103,46 @@ class ApplePayCertificateStoreTest extends TestCase
             }
         }
         self::assertSame([], $this->filesystem->listContents('', true)->toArray());
+    }
+
+    public function testUploadsNamingAServerFileAreRejectedWithoutReadingIt(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        $local               = new LocalFilesystem();
+        $directory           = sys_get_temp_dir() . '/pcp-apple-test-' . bin2hex(random_bytes(4));
+        $local->dumpFile($directory . '/merchant_id.pem', $certificate);
+        $local->dumpFile($directory . '/merchant_id.key', $key);
+
+        try {
+            foreach ([
+                ['certificate', 'file://' . $directory . '/merchant_id.pem', '', 'invalidCertificate'],
+                ['privateKey', 'file://' . $directory . '/merchant_id.key', 'secret', 'invalidPrivateKey'],
+                ['privateKey', 'file://' . $directory . '/merchant_id.key', 'wrong', 'invalidPrivateKey'],
+                ['privateKey', 'file://' . $directory . '/missing.key', 'wrong', 'invalidPrivateKey'],
+            ] as [$type, $content, $passphrase, $error]) {
+                try {
+                    'certificate' === $type
+                        ? $this->store->saveCertificate(self::PROFILE, $content)
+                        : $this->store->savePrivateKey(self::PROFILE, $content, $passphrase);
+                    self::fail(sprintf('%s upload "%s" must be rejected.', $type, $content));
+                } catch (ApplePayCertificateException $exception) {
+                    self::assertSame($error, $exception->getMessage());
+                }
+            }
+        } finally {
+            $local->remove($directory);
+        }
+        self::assertSame([], $this->filesystem->listContents('', true)->toArray());
+    }
+
+    public function testTextAroundThePemBlockIsIgnored(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        // What `openssl pkcs12 -in merchant_id.p12 -out ...` writes in front of each block.
+        $this->store->saveCertificate(self::PROFILE, "Bag Attributes\n    friendlyName: Merchant ID\n" . $certificate);
+        $this->store->savePrivateKey(self::PROFILE, "Bag Attributes\n    localKeyID: 01 02\nKey Attributes: <No Attributes>\n" . $key, 'secret');
+
+        self::assertTrue($this->store->isUsable(self::PROFILE));
     }
 
     public function testLocalCopiesAreOwnerOnlyAndRemovedAfterUse(): void

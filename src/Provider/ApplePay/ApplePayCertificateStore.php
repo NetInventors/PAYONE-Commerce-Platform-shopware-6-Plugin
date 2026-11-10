@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
 use League\Flysystem\FilesystemOperator;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Keeps the Apple Pay merchant identity certificate and its private key per payment profile in Shopware's private
@@ -17,6 +19,7 @@ final readonly class ApplePayCertificateStore
 
     public function __construct(
         private FilesystemOperator $privateFilesystem,
+        private Filesystem $localFilesystem,
     ) {
     }
 
@@ -28,7 +31,7 @@ final readonly class ApplePayCertificateStore
     public function saveCertificate(string $profileId, string $content): void
     {
         $this->assertSize($content);
-        $pem         = str_contains($content, '-----BEGIN CERTIFICATE-----') ? $content : $this->derToPem($content);
+        $pem         = $this->pemBlock($content, 'CERTIFICATE') ?? $this->derToPem($content);
         $certificate = @openssl_x509_read($pem);
 
         if (false === $certificate || false === openssl_x509_export($certificate, $pem)) {
@@ -49,7 +52,12 @@ final readonly class ApplePayCertificateStore
     public function savePrivateKey(string $profileId, string $content, string $passphrase): void
     {
         $this->assertSize($content);
-        $key = @openssl_pkey_get_private($content, $passphrase);
+        $block = $this->pemBlock($content, '(?:ENCRYPTED |RSA |EC )?PRIVATE KEY');
+
+        if (null === $block) {
+            throw new ApplePayCertificateException('invalidPrivateKey');
+        }
+        $key = @openssl_pkey_get_private($block, $passphrase);
 
         if (false === $key) {
             throw new ApplePayCertificateException('' === $passphrase ? 'invalidPrivateKey' : 'invalidPassphrase');
@@ -131,19 +139,18 @@ final readonly class ApplePayCertificateStore
 
         try {
             foreach (['certificate', 'privateKey'] as $type) {
-                $file = tempnam(sys_get_temp_dir(), 'pcp-apple-');
-
-                if (false === $file || !chmod($file, 0o600)
-                    || false === file_put_contents($file, $this->privateFilesystem->read($this->path($profileId, $type)))) {
-                    throw new \RuntimeException('Apple Pay merchant files could not be prepared.');
-                }
-                $files[] = $file;
+                // Not dumpFile(): it writes the content to a file with umask permissions before restricting them.
+                $files[] = $file = $this->localFilesystem->tempnam(sys_get_temp_dir(), 'pcp-apple-');
+                $this->localFilesystem->chmod($file, 0o600);
+                $this->localFilesystem->appendToFile($file, $this->privateFilesystem->read($this->path($profileId, $type)));
             }
 
             return $callback($files[0], $files[1]);
         } finally {
-            foreach ($files as $file) {
-                @unlink($file);
+            try {
+                $this->localFilesystem->remove($files);
+            } catch (IOException) {
+                // Keep the result or error of the callback; a left-over copy is owner-only.
             }
         }
     }
@@ -198,6 +205,15 @@ final readonly class ApplePayCertificateStore
         }
 
         return null;
+    }
+
+    /**
+     * Only the PEM block goes to OpenSSL: it reads content starting with "file://" as a path on the server.
+     * Text around the block, like the bag attributes of an `openssl pkcs12` export, is dropped.
+     */
+    private function pemBlock(string $content, string $label): string|null
+    {
+        return preg_match('/-----BEGIN (' . $label . ')-----.+?-----END \\1-----/s', $content, $match) ? $match[0] : null;
     }
 
     private function derToPem(string $der): string
