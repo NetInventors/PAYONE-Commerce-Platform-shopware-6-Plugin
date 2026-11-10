@@ -7,6 +7,7 @@ namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 
 /**
  * Keeps the Apple Pay merchant identity certificate and its private key per payment profile in Shopware's private
@@ -16,6 +17,10 @@ use Symfony\Component\Filesystem\Filesystem;
 final readonly class ApplePayCertificateStore
 {
     private const MAX_SIZE = 65536;
+
+    private const BASE_DIRECTORY = 'payone-commerce-platform/apple-pay';
+
+    private const LOCAL_FILE_PREFIX = 'pcp-apple-';
 
     public function __construct(
         private FilesystemOperator $privateFilesystem,
@@ -81,6 +86,23 @@ final readonly class ApplePayCertificateStore
     }
 
     /**
+     * Removes the files of profiles that no longer exist, e.g. deleted by the database together with their sales
+     * channel or payment method, which fires no DAL event for the profile.
+     *
+     * @param list<string> $existingProfileIds
+     */
+    public function deleteOrphans(array $existingProfileIds): void
+    {
+        foreach ($this->privateFilesystem->listContents(self::BASE_DIRECTORY, false) as $item) {
+            $profileId = basename($item->path());
+
+            if ($item->isDir() && preg_match('/^[0-9a-f]{32}$/', $profileId) && !in_array($profileId, $existingProfileIds, true)) {
+                $this->privateFilesystem->deleteDirectory($item->path());
+            }
+        }
+    }
+
+    /**
      * @return array{
      *     certificate: array{merchantIdentifier: string|null, validTo: string, expired: bool}|null,
      *     privateKey: bool,
@@ -137,10 +159,12 @@ final readonly class ApplePayCertificateStore
         }
         $files = [];
 
+        $this->removeStaleLocalFiles();
+
         try {
             foreach (['certificate', 'privateKey'] as $type) {
                 // Not dumpFile(): it writes the content to a file with umask permissions before restricting them.
-                $files[] = $file = $this->localFilesystem->tempnam(sys_get_temp_dir(), 'pcp-apple-');
+                $files[] = $file = $this->localFilesystem->tempnam(sys_get_temp_dir(), self::LOCAL_FILE_PREFIX);
                 $this->localFilesystem->chmod($file, 0o600);
                 $this->localFilesystem->appendToFile($file, $this->privateFilesystem->read($this->path($profileId, $type)));
             }
@@ -152,6 +176,26 @@ final readonly class ApplePayCertificateStore
             } catch (IOException) {
                 // Keep the result or error of the callback; a left-over copy is owner-only.
             }
+        }
+    }
+
+    /**
+     * Copies are removed right after use, but a killed process (fatal timeout, worker restart) leaves them behind.
+     */
+    private function removeStaleLocalFiles(): void
+    {
+        $stale = Finder::create()
+            ->files()
+            ->in(sys_get_temp_dir())
+            ->depth(0)
+            ->ignoreUnreadableDirs()
+            ->name(self::LOCAL_FILE_PREFIX . '*')
+            ->date('< now - 5 minutes');
+
+        try {
+            $this->localFilesystem->remove($stale);
+        } catch (IOException) {
+            // Another process's copies or a race with their own cleanup; the next validation tries again.
         }
     }
 
@@ -241,6 +285,6 @@ final readonly class ApplePayCertificateStore
             throw new \InvalidArgumentException('Invalid payment profile ID.');
         }
 
-        return 'payone-commerce-platform/apple-pay/' . $profileId;
+        return self::BASE_DIRECTORY . '/' . $profileId;
     }
 }
