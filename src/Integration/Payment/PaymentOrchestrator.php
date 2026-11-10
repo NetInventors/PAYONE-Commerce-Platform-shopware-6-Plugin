@@ -63,10 +63,11 @@ final readonly class PaymentOrchestrator
             $order->getSalesChannelId(),
             $context,
         );
-        $environment = $this->store->get($id)['environment']
-            ?? $this->settings->environment($order->getSalesChannelId())->value;
+        // An existing attempt stays in its environment, a new attempt (first or retry) uses the configured one.
+        $configured  = $this->settings->environment($order->getSalesChannelId())->value;
+        $environment = $this->store->get($id)['environment'] ?? $configured;
 
-        if (Environment::Live->value === $environment && !str_starts_with($returnUrl, 'https://')) {
+        if (in_array(Environment::Live->value, [$environment, $configured], true) && !str_starts_with($returnUrl, 'https://')) {
             throw new \InvalidArgumentException('Live payment return URL requires HTTPS.');
         }
         $this->store->ensure(
@@ -86,7 +87,7 @@ final readonly class PaymentOrchestrator
         return $this->store->locked(
             $id,
             /** @param TransactionRecord $record */
-            function (array $record) use ($transaction, $profile, $input, $request, $returnUrl, $context, $handler): ?string {
+            function (array $record) use ($transaction, $profile, $input, $request, $returnUrl, $context, $handler, $configured): ?string {
                 $gateway = $this->gateways->forTransaction($record, $context);
 
                 // pay() for a failed attempt means Shopware reopened the transaction for a retry.
@@ -97,7 +98,9 @@ final readonly class PaymentOrchestrator
                     $record = $this->store->require($record['order_transaction_id']);
 
                     if (in_array($record['state'], ['failed', 'rejected', 'cancelled'], true)) {
-                        $record = $this->store->restart($record['order_transaction_id']);
+                        // Otherwise a retry after the switch to live would still run against PAYONE's test system.
+                        $record  = $this->store->restart($record['order_transaction_id'], $configured);
+                        $gateway = $this->gateways->forTransaction($record, $context);
                     }
                 }
 

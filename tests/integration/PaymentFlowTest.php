@@ -1010,7 +1010,7 @@ final class PaymentFlowTest extends TestCase
         );
     }
 
-    private function webhooks(): WebhookProcessor
+    private function webhooks(LoggerInterface $logger = new NullLogger()): WebhookProcessor
     {
         return new WebhookProcessor(
             new WebhookKeyResolver($this->db, $this->config),
@@ -1018,7 +1018,7 @@ final class PaymentFlowTest extends TestCase
             $this->store,
             $this->db,
             $this->states,
-            new NullLogger(),
+            $logger,
             new SensitiveDataSanitizer(),
             \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
         );

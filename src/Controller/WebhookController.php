@@ -12,7 +12,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\Exception\NotEncodableValueException;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 
-#[Route(defaults: ['_routeScope' => ['api'], '_authRequired' => false])]
+// PAYONE cannot authenticate against the Admin API, the HMAC signature is checked by the WebhookProcessor instead.
+#[Route(defaults: ['_routeScope' => ['api'], 'auth_required' => false])]
 final class WebhookController extends AbstractController
 {
     public function __construct(

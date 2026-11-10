@@ -108,6 +108,27 @@ trait PaymentCreationFlowTests
         self::assertSame('pending', $record['state']);
     }
 
+    public function testRetryAfterTheSwitchToLiveStartsTheNewAttemptInLive(): void
+    {
+        $this->cases->expects(self::exactly(2))->method('create')->willReturnOnConsecutiveCalls(
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$this->checkout('REJECTED', redirect: false)], null),
+            new CommerceCaseResultDto('case-live', 'sw-' . self::TX . '-2', null, [$this->checkout()], null),
+        );
+        $this->checkouts->method('get')->willReturn($this->checkout('REJECTED', redirect: false));
+        $this->pay();
+        self::assertSame('test', $this->store->get(self::TX)['environment']);
+
+        // The merchant goes live but keeps the test credentials configured.
+        $this->configValues += ['environment' => 'live', 'apiKey' => 'live-key', 'apiSecret' => 'live-secret'];
+        $this->config->reset();
+        $this->pay();
+
+        $record = $this->store->get(self::TX);
+        self::assertSame('live', $record['environment']);
+        self::assertSame('case-live', $record['commerce_case_id']);
+        self::assertSame('sw-' . self::TX . '-2', $record['merchant_reference']);
+    }
+
     public function testRetryKeepsTheOldAttemptWhenPayoneReportsItSucceededAfterAll(): void
     {
         // Restarting overwrites the old attempt's PAYONE ids. If that attempt succeeded after all, its webhooks

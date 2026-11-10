@@ -13,6 +13,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
 use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
 
 /**
@@ -21,6 +22,8 @@ use Shopware\Core\Framework\Context;
  */
 final readonly class WebhookProcessor
 {
+    private const REJECTION_MESSAGE = 'PAYONE webhook signature rejected. Further rejections within 5 minutes are not logged.';
+
     public function __construct(
         private WebhookKeyResolver $keys,
         private WebhookSignature $signature,
@@ -54,10 +57,7 @@ final readonly class WebhookProcessor
         }
 
         if ([] === $verified) {
-            $this->logger->warning(
-                'PAYONE webhook signature rejected.',
-                ['type' => 'webhook', 'body_bytes' => strlen($body)],
-            );
+            $this->logRejection(strlen($body));
 
             throw new \InvalidArgumentException('Invalid signature.', 401);
         }
@@ -168,7 +168,10 @@ final readonly class WebhookProcessor
                 }
                 $this->connection->transactional(
                     function () use ($record, $event, $candidate, $hash, $created): void {
-                        $fresh = null === $record['last_webhook_at'] || $created >= $record['last_webhook_at'];
+                        // Older than the last webhook or the last GET means outdated, e.g. redelivered after a 503.
+                        // Such an event must not roll the state back; a GET checks whether it still says anything new.
+                        $known = max($record['last_webhook_at'] ?? '', $record['snapshot']['syncedAt'] ?? '');
+                        $fresh = $created >= $known;
 
                         if ($fresh) {
                             $snapshot  = CheckoutSnapshot::fromWebhook($event, $record['snapshot']);
@@ -205,6 +208,11 @@ final readonly class WebhookProcessor
                             }
                             // Payment/refund resources can describe one partial operation. A GET obtains
                             // the aggregate checkout before changing Shopware's financial state.
+                        } else {
+                            $this->store->update(
+                                $record['order_transaction_id'],
+                                ['next_sync_at' => TransactionStore::now()],
+                            );
                         }
                         $this->connection->insert(
                             'payone_commerce_platform_webhook',
@@ -231,5 +239,24 @@ final readonly class WebhookProcessor
                 );
             },
         );
+    }
+
+    /**
+     * The endpoint is public: logging every rejected request would let anyone fill the log table. One entry per
+     * five minutes is enough to notice a misconfigured key or secret. The log table itself is the marker, so this
+     * works without a shared cache; the lookup uses the (type, created_at) index and is cheaper than the insert.
+     */
+    private function logRejection(int $bodyBytes): void
+    {
+        $since  = (new \DateTime('-5 minutes'))->format(Defaults::STORAGE_DATE_TIME_FORMAT);
+        $logged = $this->connection->fetchOne(
+            'SELECT 1 FROM payone_commerce_platform_log WHERE type = :type AND created_at >= :since AND message = :message LIMIT 1',
+            ['type' => 'webhook', 'since' => $since, 'message' => self::REJECTION_MESSAGE],
+        );
+
+        if (false !== $logged) {
+            return;
+        }
+        $this->logger->warning(self::REJECTION_MESSAGE, ['type' => 'webhook', 'body_bytes' => $bodyBytes]);
     }
 }
