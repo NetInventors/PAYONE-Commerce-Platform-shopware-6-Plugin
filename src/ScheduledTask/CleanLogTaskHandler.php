@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\ScheduledTask;
 
+use Doctrine\DBAL\Connection;
 use PayoneCommercePlatform\Shopware6\Core\Content\Log\PayoneCommercePlatformLogCollection;
 use PayoneCommercePlatform\Shopware6\Struct\PluginConfigStructInterface;
 use Psr\Log\LoggerInterface;
@@ -19,6 +20,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler(handles: CleanLogTask::class)]
 final class CleanLogTaskHandler extends ScheduledTaskHandler
 {
+    private const WEBHOOK_RETENTION_DAYS = 30;
+
     /**
      * @param EntityRepository<ScheduledTaskCollection> $scheduledTaskRepository
      * @param EntityRepository<PayoneCommercePlatformLogCollection> $logRepository
@@ -28,6 +31,7 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
         private readonly EntityRepository $logRepository,
         private readonly PluginConfigStructInterface $pluginConfig,
         LoggerInterface $exceptionLogger,
+        private readonly Connection $connection,
     ) {
         parent::__construct($scheduledTaskRepository, $exceptionLogger);
     }
@@ -35,11 +39,8 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
     #[\Override]
     public function run(): void
     {
-        if (!$this->pluginConfig->isActive()) {
-            $this->exceptionLogger->info('PayoneCommercePlatform: log cleanup skipped, plugin is inactive');
-
-            return;
-        }
+        // Runs even when the plugin is switched off in its configuration: logging and webhooks carry on then.
+        $this->cleanWebhooks();
         $days = $this->pluginConfig->getKeepLogsDays();
 
         if (null === $days) {
@@ -84,5 +85,25 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
             return;
         }
         $this->exceptionLogger->info('PAYONE log cleanup completed.', ['deleted' => $deleted, 'days' => $days]);
+    }
+
+    /**
+     * The webhook table only detects redelivered events. PAYONE stops redelivering after 24 hours, and an older
+     * event no longer changes the state anyway (see WebhookProcessor), so its row is not needed for long.
+     */
+    private function cleanWebhooks(): void
+    {
+        $threshold = (new \DateTimeImmutable(sprintf('-%d days', self::WEBHOOK_RETENTION_DAYS)))->format(Defaults::STORAGE_DATE_TIME_FORMAT);
+
+        try {
+            do {
+                $deleted = $this->connection->executeStatement(
+                    'DELETE FROM payone_commerce_platform_webhook WHERE created_at < :threshold LIMIT 10000',
+                    ['threshold' => $threshold],
+                );
+            } while (10000 === $deleted);
+        } catch (\Throwable $error) {
+            $this->exceptionLogger->error('PAYONE webhook cleanup failed.', ['exception_class' => $error::class]);
+        }
     }
 }
