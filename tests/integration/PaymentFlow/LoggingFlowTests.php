@@ -31,7 +31,7 @@ trait LoggingFlowTests
                     'apiSecret'         => self::SECRET,
                     'iban'              => 'DE89370400440532013000',
                     'walletToken'       => 'do-not-log-wallet',
-                    'returnReason'      => 'private-customer-reason',
+                    'returnReason'      => 'AC04 Konto erloschen',
                 ],
                 ['password' => 'do-not-log-password'],
             ),
@@ -46,11 +46,11 @@ trait LoggingFlowTests
             self::SECRET,
             'DE89370400440532013000',
             'do-not-log-wallet',
-            'private-customer-reason',
             'do-not-log-password',
         ] as $secret) {
             self::assertStringNotContainsString($secret, $json);
         }
+        self::assertStringContainsString('AC04 Konto erloschen', $json);
     }
 
     public function testCleanupRemovesOldWebhooksAndLogsEvenWhenThePluginIsSwitchedOff(): void

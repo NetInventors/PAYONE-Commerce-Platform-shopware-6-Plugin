@@ -58,7 +58,7 @@ final class SensitiveDataSanitizer
                         ?? '',
                 );
                 $sensitive = !in_array($normalized, self::TECHNICAL_KEYS, true) && (preg_match(
-                    '/token|secret|password|authorization|apikey|signature|iban|bic|bankaccount|accountnumber|accountholder|cardnumber|cardholder|expiry|cvv|cvc|cryptogram|encrypted|ephemeral|publickeyhash|email|phone|ipaddress|useragent|billingaddress|shippingaddress|dateofbirth|fiscalnumber|firstname|surname|lastname|personalname|personalinformation|contactdetails|companyname|returnreason|narrative|paymentinstructions|payee|payerid|additionalinfo|paymentaccountreference/i',
+                    '/token|secret|password|authorization|apikey|signature|iban|bic|bankaccount|accountnumber|accountholder|cardnumber|cardholder|expiry|cvv|cvc|cryptogram|encrypted|ephemeral|publickeyhash|email|phone|ipaddress|useragent|billingaddress|shippingaddress|dateofbirth|fiscalnumber|firstname|surname|lastname|personalname|personalinformation|contactdetails|companyname|narrative|paymentinstructions|payee|payerid|additionalinfo|paymentaccountreference/i',
                     $normalized,
                 )
                     || in_array(

@@ -151,7 +151,7 @@ final class PaymentSecurityTest extends TestCase
                 'mandate'                          => ['dateOfSignature' => '20261021'],
                 'headers'                          => ['Authorization' => 'Bearer secret'],
                 'customer'                         => ['name' => 'Max Mustermann', 'companyName' => 'Mustermann GmbH'],
-                'returnReason'                     => 'Max Mustermann did not like it',
+                'returnReason'                     => 'MD06 Rückgabe auf Verlangen des Zahlers',
                 'deviceToken'                      => 'fingerprint',
             ],
         );
@@ -160,13 +160,14 @@ final class PaymentSecurityTest extends TestCase
         self::assertSame('Product set', $value['lineItems'][0]['label']);
         self::assertSame('Product set', $value['invoiceData']['description']);
         self::assertSame('20261021', $value['mandate']['dateOfSignature']);
+        // PAYONE: the (SEPA) return reason may be visible, it helps the merchant to clarify a return.
+        self::assertSame('MD06 Rückgabe auf Verlangen des Zahlers', $value['returnReason']);
 
         foreach ([
             $value['mobilePaymentMethodSpecificInput']['encryptedPaymentData'],
             $value['headers']['Authorization'],
             $value['customer']['name'],
             $value['customer']['companyName'],
-            $value['returnReason'],
             $value['deviceToken'],
         ] as $redacted) {
             self::assertSame('[redacted]', $redacted);
