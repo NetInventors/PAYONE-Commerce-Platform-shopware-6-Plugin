@@ -51,7 +51,6 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
     {
         $config  = $context->extraConfig(ApplePayExtraConfig::class);
         $token   = $this->token($context->input, $config);
-        $type    = $config->integrationType;
         $network = strtoupper($this->network($context->input));
 
         return new MobilePaymentMethodDto(
@@ -67,10 +66,9 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
                 $token->signature,
                 $token->header->transactionId,
                 $token->header->applicationData,
-                $type,
+                // The merchant's own certificate; PAYONE does not offer mass enablement.
+                'MERCHANT_CERTIFICATE',
                 $network,
-                'MASS_ENABLEMENT' === $type ? $config->domainName : null,
-                'MASS_ENABLEMENT' === $type ? $config->displayName : null,
             ),
         );
     }
@@ -125,10 +123,6 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
 
         if (!preg_match('/^[a-f0-9]{64}$/i', $token->header->transactionId)) {
             throw new PaymentInputException('Invalid Apple Pay transaction identifier.');
-        }
-
-        if (!in_array($config->integrationType, ['MERCHANT_CERTIFICATE', 'MASS_ENABLEMENT'], true)) {
-            throw new \InvalidArgumentException('Invalid Apple Pay integration type.');
         }
 
         $network = $this->network($input);

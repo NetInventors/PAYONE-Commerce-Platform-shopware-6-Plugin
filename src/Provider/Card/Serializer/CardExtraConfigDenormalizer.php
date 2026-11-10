@@ -87,14 +87,6 @@ final class CardExtraConfigDenormalizer implements PcpExtraConfigDenormalizerInt
             successIcon: (string) ($data['successIcon'] ?? ''),
             errorIcon: (string) ($data['errorIcon'] ?? ''),
             customTextConfig: (string) ($data['customTextConfig'] ?? ''),
-            enableCustomerOnboarding: (bool) ($data['enableCustomerOnboarding'] ?? false),
-            merchantPresentationName: (string) ($data['merchantPresentationName'] ?? ''),
-            visaSrcInitiatorId: (string) ($data['visaSrcInitiatorId'] ?? ''),
-            visaSrcDpaId: (string) ($data['visaSrcDpaId'] ?? ''),
-            visaEncryptionKey: (string) ($data['visaEncryptionKey'] ?? ''),
-            visaNModulus: (string) ($data['visaNModulus'] ?? ''),
-            mastercardSrcInitiatorId: (string) ($data['mastercardSrcInitiatorId'] ?? ''),
-            mastercardSrcDpaId: (string) ($data['mastercardSrcDpaId'] ?? ''),
         );
     }
 

@@ -1,7 +1,6 @@
 import template from './template.html.twig';
 
-const { Component }     = Shopware;
-const { ShopwareError } = Shopware.Classes;
+const { Component } = Shopware;
 
 // Every field here defaults to '' in PaymentMethod\Card\CardPaymentMethod::getDefaultExtraConfig() —
 // used only to decide whether the styling cards should start expanded, never sent anywhere.
@@ -19,12 +18,6 @@ const STYLING_STRING_FIELDS = [
     'checkboxLabelStyleFontSize', 'checkboxLabelStyleFontWeight', 'checkboxLabelStyleFontSizeMobile',
     'termsTextStyleFontSize', 'termsTextStyleFontWeight', 'termsTextStyleFontSizeMobile',
     'successIcon', 'errorIcon', 'customTextConfig',
-];
-
-// Click to Pay is offered once one of these blocks is complete, see Integration\Storefront\CheckoutOptions.
-const CTP_SCHEMES = [
-    ['visaSrcInitiatorId', 'visaSrcDpaId', 'visaEncryptionKey', 'visaNModulus'],
-    ['mastercardSrcInitiatorId', 'mastercardSrcDpaId'],
 ];
 
 Component.register('payone-commerce-platform-card-extra-config', {
@@ -49,27 +42,6 @@ Component.register('payone-commerce-platform-card-extra-config', {
             // has custom styling (editing an existing profile), collapsed otherwise (new profile).
             showCustomStyling: this.hasCustomStyling(),
         };
-    },
-
-    validateExtraConfig(extraConfig) {
-        const errors   = {};
-        const filled   = (field) => '' !== (extraConfig[field] || '').trim();
-        const required = () => new ShopwareError({
-            code: Shopware.Service('entityValidationService').constructor.ERROR_CODE_REQUIRED,
-        });
-
-        // A half-filled scheme block would hand the SDK an incomplete configuration.
-        CTP_SCHEMES.filter((fields) => fields.some(filled)).forEach((fields) => {
-            fields.filter((field) => !filled(field)).forEach((field) => {
-                errors[field] = required();
-            });
-        });
-
-        if (CTP_SCHEMES.flat().some(filled) && !filled('merchantPresentationName')) {
-            errors.merchantPresentationName = required();
-        }
-
-        return errors;
     },
 
     computed: {

@@ -163,9 +163,10 @@ trait PaymentMethodFlowTests
         );
         self::assertSame(320, $sdk->getMobilePaymentMethodSpecificInput()->getPaymentProductId());
     }
-    public function testApplePayMapsTokenNetworkAndConfiguredIntegrationType(): void
+    public function testApplePayMapsTokenNetworkAndAlwaysUsesTheMerchantCertificate(): void
     {
         $this->profile->setTechnicalName('pcp_apple_pay');
+        // Profiles saved before mass enablement was removed may still carry it.
         $this->profile->setExtraConfig([
             'integrationType' => 'MASS_ENABLEMENT',
             'domainName'      => 'shop.example',
@@ -200,11 +201,11 @@ trait PaymentMethodFlowTests
         ));
         $sdk = (new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\PaymentMethodSdkMapper(new \PayoneCommercePlatform\Shopware6\Core\Payone\Mapper\CommonSdkMapper()))->map($method)->getMobilePaymentMethodSpecificInput();
         self::assertSame(
-            'MASS_ENABLEMENT',
+            'MERCHANT_CERTIFICATE',
             $sdk->getPaymentProduct302SpecificInput()->getIntegrationType(),
         );
         self::assertSame('MASTERCARD', $sdk->getPaymentProduct302SpecificInput()->getNetwork()->value);
-        self::assertSame('shop.example', $sdk->getPaymentProduct302SpecificInput()->getDomainName());
+        self::assertNull($sdk->getPaymentProduct302SpecificInput()->getDomainName());
         self::assertSame(
             'https://shop.example/return',
             $sdk->getThreeDSecure()->getRedirectionData()->getReturnUrl(),

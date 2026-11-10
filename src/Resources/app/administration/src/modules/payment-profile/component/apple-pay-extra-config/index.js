@@ -77,13 +77,6 @@ Component.register('payone-commerce-platform-apple-pay-extra-config', {
             return `https://${domain}/.well-known/apple-developer-merchantid-domain-association`;
         },
 
-        integrationTypeOptions() {
-            return [
-                { value: 'MERCHANT_CERTIFICATE', label: this.$t('payone-commerce-platform.apple-pay-extra-config.integration-type.merchantCertificate') },
-                { value: 'MASS_ENABLEMENT', label: this.$t('payone-commerce-platform.apple-pay-extra-config.integration-type.massEnablement') },
-            ];
-        },
-
         supportedNetworkOptions() {
             return [
                 { value: 'visa', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.visa') },

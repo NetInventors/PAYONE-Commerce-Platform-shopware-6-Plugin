@@ -67,14 +67,6 @@ final readonly class CardExtraConfig implements PcpExtraConfigInterface
         public string $successIcon,
         public string $errorIcon,
         public string $customTextConfig,
-        public bool $enableCustomerOnboarding,
-        public string $merchantPresentationName,
-        public string $visaSrcInitiatorId,
-        public string $visaSrcDpaId,
-        public string $visaEncryptionKey,
-        public string $visaNModulus,
-        public string $mastercardSrcInitiatorId,
-        public string $mastercardSrcDpaId,
     ) {
     }
 }

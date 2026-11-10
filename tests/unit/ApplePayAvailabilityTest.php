@@ -66,8 +66,6 @@ class ApplePayAvailabilityTest extends TestCase
     {
         $validator = $this->validator();
 
-        // PCP offers no session validation for mass enablement.
-        self::assertFalse($validator->isConfigured($this->config(integrationType: 'MASS_ENABLEMENT'), self::PROFILE));
         self::assertFalse($validator->isConfigured($this->config(merchantIdentifier: ''), self::PROFILE));
         self::assertFalse($validator->isConfigured($this->config(displayName: ''), self::PROFILE));
         self::assertFalse($validator->isConfigured($this->config(domainName: 'not a domain'), self::PROFILE));
@@ -121,7 +119,6 @@ class ApplePayAvailabilityTest extends TestCase
     }
 
     private function config(
-        string $integrationType = 'MERCHANT_CERTIFICATE',
         string $merchantIdentifier = 'merchant.de.example.shop',
         string $displayName = 'Example Shop',
         string $domainName = 'shop.example.de',
@@ -129,7 +126,6 @@ class ApplePayAvailabilityTest extends TestCase
         return new ApplePayExtraConfig(
             $merchantIdentifier,
             $displayName,
-            $integrationType,
             $domainName,
             ['visa', 'masterCard'],
         );

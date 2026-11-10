@@ -1,7 +1,7 @@
 import { PCPCreditCardTokenizer } from 'pcp-client-javascript-sdk';
 
 /**
- * Credit card through PAYONE's hosted card form (PCP client SDK), including Click to Pay.
+ * Credit card through PAYONE's hosted card form (PCP client SDK).
  */
 export default class CardProvider {
     constructor(checkout) {
@@ -55,30 +55,6 @@ export default class CardProvider {
             },
             tokenizationFailureCallback: () => checkout.fail()
         };
-
-        if (extra.enableCTP) {
-            config.CTPConfig = {
-                enableCTP: true,
-                enableCustomerOnboarding: extra.enableCustomerOnboarding === true,
-                schemeConfig: {
-                    merchantPresentationName: extra.merchantPresentationName,
-                    visaConfig: {
-                        srcInitiatorId: extra.visaSrcInitiatorId,
-                        srcDpaId: extra.visaSrcDpaId,
-                        encryptionKey: extra.visaEncryptionKey,
-                        nModulus: extra.visaNModulus
-                    },
-                    mastercardConfig: {
-                        srcInitiatorId: extra.mastercardSrcInitiatorId,
-                        srcDpaId: extra.mastercardSrcDpaId
-                    }
-                },
-                transactionAmount: {
-                    amount: String(checkout.config.amount),
-                    currencyCode: checkout.config.currency
-                }
-            };
-        }
 
         await PCPCreditCardTokenizer.create(config);
     }

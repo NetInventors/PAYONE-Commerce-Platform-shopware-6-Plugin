@@ -6,14 +6,8 @@
             "helpMerchantIdentifier": "Apples eigene Merchant-ID für Ihren Account, z. B. merchant.com.example.shop. Nicht identisch mit der PAYONE-Merchant-ID.",
             "labelDisplayName": "Anzeigename",
             "helpDisplayName": "Der Name, der dem Kunden während der Apple Pay-Zahlungssitzung angezeigt wird.",
-            "labelIntegrationType": "Integrationstyp",
-            "helpIntegrationType": "Merchant Certificate erfordert einen eigenen kostenpflichtigen Apple Pay-Account und einen Zertifikatsaustausch mit PAYONE. Mass Enablement nutzt das gemeinsame Zertifikat von PAYONE.",
-            "integration-type": {
-                "merchantCertificate": "Merchant Certificate",
-                "massEnablement": "Mass Enablement"
-            },
             "labelDomainName": "Domainname",
-            "helpDomainName": "Die Domain Ihres Webshops, erforderlich für die Mass-Enablement-Integration.",
+            "helpDomainName": "Die Domain Ihres Webshops ohne Protokoll, z. B. shop.example.de. Sie wird bei der Merchant-Validierung an Apple übergeben und muss bei Apple für die Merchant-ID verifiziert sein.",
             "labelSupportedNetworks": "Unterstützte Kartennetzwerke",
             "helpSupportedNetworks": "Kartennetzwerke, für die Ihr Apple Pay-Account konfiguriert ist.",
             "supported-network": {
@@ -134,18 +128,7 @@
             "labelErrorIcon": "Fehler-Icon URL",
             "helpErrorIcon": "SVG, PNG, JPEG oder WebP.",
             "labelCustomTextConfig": "Eigene Texte (rohes JSON)",
-            "helpCustomTextConfig": "Optionale, sprachspezifische Label-/Platzhalter-/Aria-Label-/Fehlertext-Überschreibungen als rohes JSON gemäß dem customTextConfig-Format des Client SDK. Leer lassen, um die SDK-Standardwerte zu verwenden.",
-            "ctpCardTitle": "Click to Pay",
-            "ctpInfo": "Click to Pay wird im Checkout angeboten, sobald der angezeigte Händlername und die Daten für Visa oder Mastercard vollständig eingetragen sind. Die Daten stammen aus dem Click-to-Pay-Onboarding bei PAYONE.",
-            "labelEnableCustomerOnboarding": "Kunden-Onboarding aktivieren",
-            "labelMerchantPresentationName": "Angezeigter Händlername",
-            "helpMerchantPresentationName": "Der Shop-Name, der dem Kunden während des Click to Pay Checkouts angezeigt wird.",
-            "labelVisaSrcInitiatorId": "Visa SRC Initiator-ID",
-            "labelVisaSrcDpaId": "Visa SRC DPA-ID",
-            "labelVisaEncryptionKey": "Visa Verschlüsselungsschlüssel",
-            "labelVisaNModulus": "Visa N-Modulus",
-            "labelMastercardSrcInitiatorId": "Mastercard SRC Initiator-ID",
-            "labelMastercardSrcDpaId": "Mastercard SRC DPA-ID"
+            "helpCustomTextConfig": "Optionale, sprachspezifische Label-/Platzhalter-/Aria-Label-/Fehlertext-Überschreibungen als rohes JSON gemäß dem customTextConfig-Format des Client SDK. Leer lassen, um die SDK-Standardwerte zu verwenden."
         },
         "debit-extra-config": {
             "cardTitle": "PAYONE Lastschrift",

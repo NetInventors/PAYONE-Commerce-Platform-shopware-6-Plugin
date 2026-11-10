@@ -17,7 +17,6 @@ final readonly class ApplePayExtraConfig implements PcpExtraConfigInterface
     public function __construct(
         public string $merchantIdentifier,
         public string $displayName,
-        public string $integrationType,
         public string $domainName,
         public array $supportedNetworks,
         public string $domainAssociation = '',

@@ -6,7 +6,7 @@ Stand: 7. Oktober 2026. Grundlage sind das hochgeladene Plugin und die PCP-Notiz
 
 | Zahlungsart | Umsetzung |
 | --- | --- |
-| Kreditkarte und Click to Pay | Gemeinsame Zahlungsart, PAYONE Hosted Tokenizer; Verarbeitung ausschließlich mit Processing-Token. |
+| Kreditkarte | PAYONE Hosted Tokenizer; Verarbeitung ausschließlich mit Processing-Token. |
 | Apple Pay | Normaler Checkout, Merchant Validation über den Server; Token, Netzwerk und gewählter Integrationstyp werden an PCP übergeben. |
 | Google Pay | Normaler Checkout; Wallet-Token wird für PCP Base64-kodiert. |
 | PayPal V2 | Redirect-Checkout. |
@@ -17,7 +17,7 @@ Stand: 7. Oktober 2026. Grundlage sind das hochgeladene Plugin und die PCP-Notiz
 
 **Normaler Rechnungskauf:** PCP sieht keinen ungesicherten Online-Rechnungskauf vor, deshalb bietet das Plugin nur den gesicherten Rechnungskauf an.
 
-Express-Checkout, Ratenkauf und eine Speicherung wiederverwendbarer Karten- oder Wallet-Tokens im Plugin sind entsprechend dem vereinbarten Umfang nicht enthalten. Click-to-Pay-Funktionen beim Kartensystem bleiben über das Zahlungsprofil konfigurierbar.
+Express-Checkout, Ratenkauf und eine Speicherung wiederverwendbarer Karten- oder Wallet-Tokens im Plugin sind entsprechend dem vereinbarten Umfang nicht enthalten. Click to Pay ist nicht Teil der PAYONE Commerce Platform und wird nicht angeboten.
 
 ## Einrichtung im Shopware-Projekt
 
@@ -44,10 +44,10 @@ Die Umgebung wird in der Plugin-Konfiguration unter „Umgebung“ je Verkaufska
 
 Zusätzliche Einstellungen:
 
-- **Karte/CTP:** akzeptierte Schemes und gegebenenfalls die CTP-Onboarding-Daten von PAYONE eintragen. Click to Pay hat keinen eigenen Schalter: Es wird angeboten, sobald der angezeigte Händlername und die Daten für Visa (vier Felder) oder Mastercard (zwei Felder) vollständig sind; halb ausgefüllte Blöcke lehnt der Admin ab. Für den CTP-Button gelten die SDK-Standardstyles. Darstellung, Texte und Icons des Kartenformulars werden an den Tokenizer übergeben.
+- **Karte:** akzeptierte Schemes eintragen. Darstellung, Texte und Icons des Kartenformulars werden an den Tokenizer übergeben.
 - **SEPA:** Gläubiger-ID im Zahlungsprofil eintragen. IBANs werden mit Symfonys SWIFT-Formaten und Prüfziffer validiert; die SEPA-Länderauswahl berücksichtigt die Erweiterungen um Albanien, Montenegro, Nordmazedonien, Moldau und Serbien. Die tatsächliche Annahme einer Bank/Zahlungsart richtet sich weiterhin nach dem Merchant-Vertrag.
 - **BNPL:** `paylaPartnerId`, `paylaMerchantId`, `bnplTermsUrl` und `bnplPrivacyUrl` je Profil konfigurieren. Die beiden URLs benötigen HTTPS. Die Storefront fordert Geburtsdatum und Zustimmung an; bei gesicherter Lastschrift außerdem IBAN, Kontoinhaber und Mandatszustimmung. Die verwendeten Texte sind über die Shopware-Snippets anpassbar.
-- **Apple Pay:** Merchant Identifier, Anzeigename, Domain ohne Protokoll, unterstützte Netzwerke sowie die absoluten Pfade zu Merchant-Identity-Zertifikat und privatem Schlüssel im Apple-Pay-Zahlungsprofil konfigurieren. Gegebenenfalls kann dort auch die Passphrase des privaten Schlüssels hinterlegt werden. Beide Dateien müssen für PHP lesbar außerhalb des öffentlichen Webverzeichnisses liegen. Die Datei zur Domain-Verifizierung, die Apple beim Hinzufügen der Domain zur Merchant-ID ausgibt, wird im Profil hochgeladen. Der Shop liefert sie unter `/.well-known/apple-developer-merchantid-domain-association` auf jeder Domain des Verkaufskanals aus, auch solange das Profil inaktiv ist. Die Domain muss dafür ohne Pfad auf den Verkaufskanal zeigen. Das PAYONE-/Apple-Onboarding für `MERCHANT_CERTIFICATE` bzw. `MASS_ENABLEMENT` bleibt Voraussetzung.
+- **Apple Pay:** Merchant Identifier, Anzeigename, Domain ohne Protokoll und unterstützte Netzwerke im Apple-Pay-Zahlungsprofil konfigurieren und dort das Merchant-Identity-Zertifikat samt privatem Schlüssel hochladen (eine Passphrase wird nur beim Upload gebraucht und nicht gespeichert). Die Datei zur Domain-Verifizierung, die Apple beim Hinzufügen der Domain zur Merchant-ID ausgibt, wird im Profil hochgeladen. Der Shop liefert sie unter `/.well-known/apple-developer-merchantid-domain-association` auf jeder Domain des Verkaufskanals aus, auch solange das Profil inaktiv ist. Die Domain muss dafür ohne Pfad auf den Verkaufskanal zeigen. Voraussetzung ist ein eigener Apple-Developer-Account mit Merchant-ID; das Payment-Processing-Zertifikat wird mit der Datei von PAYONE erstellt. Mass Enablement bietet PAYONE nicht an.
 - **Google Pay:** Google Merchant ID/Name im Profil und die PCP-Merchant-ID konfigurieren; Merchant- und Domain-Freigaben müssen zur Umgebung passen.
 - **Click & Collect:** die Abhol-Versandarten in `pickupShippingMethodIds` auswählen.
 

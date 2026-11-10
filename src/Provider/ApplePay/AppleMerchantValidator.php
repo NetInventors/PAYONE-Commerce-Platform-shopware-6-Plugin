@@ -57,13 +57,12 @@ final readonly class AppleMerchantValidator
     }
 
     /**
-     * Whether validate() can start a session with this configuration. PCP offers no session validation for mass
-     * enablement, so only the merchant's own certificate counts.
+     * Whether validate() can start a session with this configuration, i.e. with the merchant's own certificate.
+     * PAYONE does not offer Apple Pay mass enablement.
      */
     public function isConfigured(ApplePayExtraConfig $config, string $profileId): bool
     {
-        return 'MERCHANT_CERTIFICATE' === $config->integrationType
-            && '' !== $config->merchantIdentifier
+        return '' !== $config->merchantIdentifier
             && '' !== $config->displayName
             && preg_match(self::DOMAIN_PATTERN, $config->domainName)
             && $this->certificates->isUsable($profileId);
