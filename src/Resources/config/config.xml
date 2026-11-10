@@ -326,6 +326,8 @@
             <name>automaticAftersales</name>
             <label>Synchronize delivery, cancellation and returns</label>
             <label lang="de-DE">Versand, Storno und Retouren übertragen</label>
+            <helpText>Captures, cancellations and refunds are sent to PAYONE when an order or delivery changes state. Users who may only change the delivery state (order_delivery:update) can thereby move money, which in the order's PAYONE tab requires the order and transaction permissions.</helpText>
+            <helpText lang="de-DE">Captures, Stornos und Erstattungen werden an PAYONE gesendet, wenn sich der Status einer Bestellung oder Lieferung ändert. Benutzer, die nur den Lieferstatus ändern dürfen (order_delivery:update), können damit Geld bewegen, wofür im PAYONE-Tab der Bestellung die Rechte für Bestellung und Transaktion nötig sind.</helpText>
             <defaultValue>true</defaultValue>
         </input-field>
 
