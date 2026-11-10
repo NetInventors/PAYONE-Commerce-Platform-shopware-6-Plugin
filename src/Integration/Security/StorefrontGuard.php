@@ -40,8 +40,12 @@ final class StorefrontGuard
             throw new AccessDeniedHttpException('Invalid payment request.');
         }
 
-        if ('cross-site' === $request->headers->get('sec-fetch-site')) {
-            throw new AccessDeniedHttpException('Cross-site payment request.');
+        // Payment requests come from the shop's own pages. Same-site would also allow sibling subdomains, e.g. a
+        // blog or another shop on the same registrable domain; browsers without the header are left to Origin.
+        $site = $request->headers->get('sec-fetch-site');
+
+        if (null !== $site && 'same-origin' !== $site) {
+            throw new AccessDeniedHttpException('Cross-origin payment request.');
         }
         $origin = $request->headers->get('origin');
 

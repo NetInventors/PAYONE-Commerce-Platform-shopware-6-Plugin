@@ -235,6 +235,33 @@ final class PaymentSecurityTest extends TestCase
         );
     }
 
+    public function testOnlySameOriginFetchesPass(): void
+    {
+        $guard   = new StorefrontGuard();
+        $request = static function (string|null $site): Request {
+            $request = Request::create('https://shop.example/checkout', 'POST');
+            $request->setSession(new Session(new MockArraySessionStorage()));
+
+            if (null !== $site) {
+                $request->headers->set('sec-fetch-site', $site);
+            }
+
+            return $request;
+        };
+
+        foreach (['same-origin' => true, 'same-site' => false, 'cross-site' => false, 'none' => false, '' => true] as $site => $allowed) {
+            $current = $request('' === $site ? null : $site);
+            $token   = $guard->token($current, 'channel', 'method');
+
+            try {
+                $guard->verify($current, 'channel', 'method', $token);
+                self::assertTrue($allowed, sprintf('Sec-Fetch-Site "%s" must be rejected.', $site));
+            } catch (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException) {
+                self::assertFalse($allowed, sprintf('Sec-Fetch-Site "%s" must pass.', $site));
+            }
+        }
+    }
+
     public function testCrossSiteOriginIsRejectedEvenWithCorrectToken(): void
     {
         $request = Request::create('https://shop.example/checkout', 'POST');
