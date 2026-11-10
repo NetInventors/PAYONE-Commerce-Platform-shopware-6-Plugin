@@ -281,7 +281,8 @@ final class CheckoutSnapshot
             ['CANCELLED', 'REVERSED'],
             true,
         )
-            || ($summary['cancelled'] ?? 0) >= $amount) {
+            // Without the guard an empty summary of a 0 € order counts as fully cancelled.
+            || ($amount > 0 && ($summary['cancelled'] ?? 0) >= $amount)) {
             return 'cancelled';
         }
 
