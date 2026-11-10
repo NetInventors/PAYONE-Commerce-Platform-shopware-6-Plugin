@@ -9,6 +9,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Authentication\GetAuthe
 use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
 use PayoneCommercePlatform\Shopware6\Integration\Storefront\StorefrontPaymentAccess;
+use PayoneCommercePlatform\Shopware6\Integration\Storefront\StorefrontThrottle;
 use PayoneCommercePlatform\Shopware6\Provider\Card\PaymentMethod\CardPaymentMethod;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -34,6 +35,7 @@ final class CardTokenController extends AbstractController
         private readonly PaymentSettings $settings,
         private readonly PayoneGatewayFactoryInterface $gateways,
         private readonly ApiAudit $audit,
+        private readonly StorefrontThrottle $throttle,
     ) {
     }
 
@@ -49,16 +51,15 @@ final class CardTokenController extends AbstractController
             $context,
             CardPaymentMethod::TECHNICAL_NAME,
         );
-        $last = (float) $request->getSession()->get('pcp_token_requested', 0);
+        $wait = $this->throttle->retryAfter('token', $request, $context->getSalesChannelId());
 
-        if (microtime(true) - $last < 2) {
+        if (null !== $wait) {
             return $this->json(
                 ['error' => 'Please wait before requesting another token.'],
                 429,
-                ['Retry-After' => '2'],
+                ['Retry-After' => (string) $wait],
             );
         }
-        $request->getSession()->set('pcp_token_requested', microtime(true));
         $profile = $this->settings->profile(
             $context->getPaymentMethod()->getId(),
             $context->getSalesChannelId(),

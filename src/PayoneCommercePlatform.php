@@ -104,6 +104,12 @@ final class PayoneCommercePlatform extends Plugin
             ] as $table) {
                 $connection->executeStatement('DROP TABLE IF EXISTS `payone_commerce_platform_' . $table . '`');
             }
+            // The profile table is dropped without DAL events, so the Apple Pay certificates and keys go here.
+            $files = $this->getContainer()->get('shopware.filesystem.private');
+
+            if ($files instanceof \League\Flysystem\FilesystemOperator) {
+                $files->deleteDirectory('payone-commerce-platform');
+            }
         }
         $this->getPluginUninstaller()->uninstall($uninstallContext);
     }

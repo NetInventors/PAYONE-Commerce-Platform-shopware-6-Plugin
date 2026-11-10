@@ -21,5 +21,6 @@ return static function (ContainerConfigurator $container): void {
             service('payone_commerce_platform_log.repository'),
             service('payone_commerce_platform.plugin_config'),
             service('monolog.logger.payone_commerce_platform'),
+            service(\Doctrine\DBAL\Connection::class),
         ]);
 };

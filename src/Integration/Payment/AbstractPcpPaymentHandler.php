@@ -155,6 +155,8 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             );
 
             if ($pending) {
+                $this->services->payments->closeReturnWindow($transaction->getOrderTransactionId());
+
                 return null;
             }
 
@@ -169,6 +171,9 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             $transaction->getOrderTransactionId(),
             'The payment could not be completed. Please check its status before trying again.',
         );
+        // Without a redirect Shopware never calls finalize(), so nobody returns through the window opened for this
+        // attempt. Left open, a later rejection would only reach the order when the window ends.
+        $this->services->payments->closeReturnWindow($transaction->getOrderTransactionId());
 
         return null;
     }

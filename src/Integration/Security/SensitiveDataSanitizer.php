@@ -58,7 +58,7 @@ final class SensitiveDataSanitizer
                         ?? '',
                 );
                 $sensitive = !in_array($normalized, self::TECHNICAL_KEYS, true) && (preg_match(
-                    '/token|secret|password|authorization|apikey|signature|iban|bic|bankaccount|accountnumber|accountholder|cardnumber|cardholder|expiry|cvv|cvc|cryptogram|encrypted|ephemeral|publickeyhash|email|phone|ipaddress|useragent|billingaddress|shippingaddress|dateofbirth|fiscalnumber|firstname|surname|lastname|personalname|personalinformation|contactdetails|companyname|returnreason|narrative|paymentinstructions|payee/i',
+                    '/token|secret|password|authorization|apikey|signature|iban|bic|bankaccount|accountnumber|accountholder|cardnumber|cardholder|expiry|cvv|cvc|cryptogram|encrypted|ephemeral|publickeyhash|email|phone|ipaddress|useragent|billingaddress|shippingaddress|dateofbirth|fiscalnumber|firstname|surname|lastname|personalname|personalinformation|contactdetails|companyname|returnreason|narrative|paymentinstructions|payee|payerid|additionalinfo|paymentaccountreference/i',
                     $normalized,
                 )
                     || in_array(
@@ -111,6 +111,13 @@ final class SensitiveDataSanitizer
             $value = preg_replace(
                 '/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/',
                 '[redacted-jwt]',
+                $value,
+            )
+                ?? '';
+            // PAYONE echoes input in free-text error messages, e.g. "invalid email address x@y.de".
+            $value = preg_replace(
+                '/[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/i',
+                '[redacted-email]',
                 $value,
             )
                 ?? '';

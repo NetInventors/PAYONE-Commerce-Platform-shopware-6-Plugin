@@ -162,6 +162,44 @@ class ApplePayCertificateStoreTest extends TestCase
         self::assertFileDoesNotExist($paths[1]);
     }
 
+    public function testFilesOfProfilesThatNoLongerExistAreRemoved(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        $other               = 'fedcba9876543210fedcba9876543210';
+
+        foreach ([self::PROFILE, $other] as $profileId) {
+            $this->store->saveCertificate($profileId, $certificate);
+            $this->store->savePrivateKey($profileId, $key, '');
+        }
+
+        // The other profile was deleted by the database together with its sales channel.
+        $this->store->deleteOrphans([self::PROFILE]);
+
+        self::assertTrue($this->store->isUsable(self::PROFILE));
+        self::assertFalse($this->filesystem->directoryExists('payone-commerce-platform/apple-pay/' . $other));
+    }
+
+    public function testLocalCopiesLeftByAKilledProcessAreRemoved(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+        $local = new LocalFilesystem();
+        $stale = $local->tempnam(sys_get_temp_dir(), 'pcp-apple-');
+        $fresh = $local->tempnam(sys_get_temp_dir(), 'pcp-apple-');
+        $local->touch($stale, time() - 600);
+
+        try {
+            $this->store->withLocalFiles(self::PROFILE, static fn (): null => null);
+
+            self::assertFileDoesNotExist($stale);
+            // A copy of a validation that is still running stays.
+            self::assertFileExists($fresh);
+        } finally {
+            $local->remove([$stale, $fresh]);
+        }
+    }
+
     public function testDeletingAProfileRemovesBothFilesAndForeignIdsAreRejected(): void
     {
         [$certificate, $key] = ApplePayCertificateFactory::pair();

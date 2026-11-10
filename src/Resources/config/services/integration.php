@@ -66,6 +66,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Aftersales\AftersalesQueue::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
     $services->set(CheckoutOptions::class);
     $services->set(StorefrontPaymentAccess::class);
+    $services->set(\PayoneCommercePlatform\Shopware6\Integration\Storefront\StorefrontThrottle::class)
+        ->arg('$cache', service('cache.rate_limiter'));
     $services->set(CheckoutSubscriber::class)->arg('$logger', service('monolog.logger.payone_commerce_platform'));
     $services->set(\PayoneCommercePlatform\Shopware6\Subscriber\PaymentStatusSubscriber::class);
     $services->set(AftersalesSubscriber::class);
