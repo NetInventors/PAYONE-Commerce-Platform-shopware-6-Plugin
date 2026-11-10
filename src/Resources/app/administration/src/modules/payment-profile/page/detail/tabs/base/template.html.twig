@@ -136,7 +136,7 @@
                     {% block payone_payment_profile_detail_base_credentials_inherit_values %}
                         <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
                             <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiKey') }}: {{ credentialValueLabel('apiKey') }}</li>
-                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret') }}: {{ credentialValueLabel('apiSecret') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret') }}: {{ secretValueLabel('apiSecret') }}</li>
                         </ul>
                     {% endblock %}
 
@@ -162,11 +162,22 @@
                     {% endblock %}
 
                     {% block payone_payment_profile_detail_base_api_secret %}
-                        <mt-password-field
-                            v-model="apiSecretInput"
-                            :placeholder="pluginDefault('apiSecret')"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret')"
-                        ></mt-password-field>
+                        <div>
+                            <mt-password-field
+                                v-model="apiSecretInput"
+                                :placeholder="secretPlaceholder('apiSecret')"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret')"
+                            ></mt-password-field>
+
+                            <mt-button
+                                v-if="secretStored('apiSecret')"
+                                size="small"
+                                variant="secondary"
+                                @click="onResetSecret('apiSecret')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.base.resetSecret') }}
+                            </mt-button>
+                        </div>
                     {% endblock %}
                 </sw-container>
             </mt-card>
@@ -197,7 +208,7 @@
                     {% block payone_payment_profile_detail_base_test_credentials_inherit_values %}
                         <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
                             <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiKey') }}: {{ credentialValueLabel('testApiKey') }}</li>
-                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret') }}: {{ credentialValueLabel('testApiSecret') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret') }}: {{ secretValueLabel('testApiSecret') }}</li>
                         </ul>
                     {% endblock %}
 
@@ -223,11 +234,22 @@
                     {% endblock %}
 
                     {% block payone_payment_profile_detail_base_test_api_secret %}
-                        <mt-password-field
-                            v-model="testApiSecretInput"
-                            :placeholder="pluginDefault('testApiSecret')"
-                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret')"
-                        ></mt-password-field>
+                        <div>
+                            <mt-password-field
+                                v-model="testApiSecretInput"
+                                :placeholder="secretPlaceholder('testApiSecret')"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret')"
+                            ></mt-password-field>
+
+                            <mt-button
+                                v-if="secretStored('testApiSecret')"
+                                size="small"
+                                variant="secondary"
+                                @click="onResetSecret('testApiSecret')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.base.resetSecret') }}
+                            </mt-button>
+                        </div>
                     {% endblock %}
                 </sw-container>
             </mt-card>

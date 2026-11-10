@@ -242,6 +242,30 @@ final class PaymentProfileEntity extends Entity
         return $this->testApiSecret;
     }
 
+    public function isApiSecretStored(): bool
+    {
+        return self::ownValue($this->apiSecret);
+    }
+
+    public function isTestApiSecretStored(): bool
+    {
+        return self::ownValue($this->testApiSecret);
+    }
+
+    /**
+     * The secrets are not ApiAware, so the Admin API drops them; it only gets whether the profile has its own.
+     *
+     * @return array<array-key, mixed>
+     */
+    #[\Override]
+    public function jsonSerialize(): array
+    {
+        return [
+            'apiSecretStored'     => $this->isApiSecretStored(),
+            'testApiSecretStored' => $this->isTestApiSecretStored(),
+        ] + parent::jsonSerialize();
+    }
+
     public function setTestApiSecret(#[\SensitiveParameter] string $testApiSecret): void
     {
         $this->testApiSecret = $testApiSecret;
@@ -453,5 +477,10 @@ final class PaymentProfileEntity extends Entity
     public function setExtraConfig(array|null $extraConfig): void
     {
         $this->extraConfig = $extraConfig;
+    }
+
+    private static function ownValue(string $value): bool
+    {
+        return '' !== $value && PaymentProfileFieldValue::Inherit->value !== $value;
     }
 }
