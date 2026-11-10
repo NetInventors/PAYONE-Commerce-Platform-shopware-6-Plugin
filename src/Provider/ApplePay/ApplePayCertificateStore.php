@@ -28,7 +28,7 @@ final readonly class ApplePayCertificateStore
     public function saveCertificate(string $profileId, string $content): void
     {
         $this->assertSize($content);
-        $pem         = str_contains($content, '-----BEGIN CERTIFICATE-----') ? $content : $this->derToPem($content);
+        $pem         = $this->pemBlock($content, 'CERTIFICATE') ?? $this->derToPem($content);
         $certificate = @openssl_x509_read($pem);
 
         if (false === $certificate || false === openssl_x509_export($certificate, $pem)) {
@@ -49,7 +49,12 @@ final readonly class ApplePayCertificateStore
     public function savePrivateKey(string $profileId, string $content, string $passphrase): void
     {
         $this->assertSize($content);
-        $key = @openssl_pkey_get_private($content, $passphrase);
+        $block = $this->pemBlock($content, '(?:ENCRYPTED |RSA |EC )?PRIVATE KEY');
+
+        if (null === $block) {
+            throw new ApplePayCertificateException('invalidPrivateKey');
+        }
+        $key = @openssl_pkey_get_private($block, $passphrase);
 
         if (false === $key) {
             throw new ApplePayCertificateException('' === $passphrase ? 'invalidPrivateKey' : 'invalidPassphrase');
@@ -198,6 +203,15 @@ final readonly class ApplePayCertificateStore
         }
 
         return null;
+    }
+
+    /**
+     * Only the PEM block goes to OpenSSL: it reads content starting with "file://" as a path on the server.
+     * Text around the block, like the bag attributes of an `openssl pkcs12` export, is dropped.
+     */
+    private function pemBlock(string $content, string $label): string|null
+    {
+        return preg_match('/-----BEGIN (' . $label . ')-----.+?-----END \\1-----/s', $content, $match) ? $match[0] : null;
     }
 
     private function derToPem(string $der): string

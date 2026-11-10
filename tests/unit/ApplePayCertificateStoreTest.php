@@ -104,6 +104,47 @@ class ApplePayCertificateStoreTest extends TestCase
         self::assertSame([], $this->filesystem->listContents('', true)->toArray());
     }
 
+    public function testUploadsNamingAServerFileAreRejectedWithoutReadingIt(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        $directory           = sys_get_temp_dir() . '/pcp-apple-test-' . bin2hex(random_bytes(4));
+        mkdir($directory);
+        file_put_contents($directory . '/merchant_id.pem', $certificate);
+        file_put_contents($directory . '/merchant_id.key', $key);
+
+        try {
+            foreach ([
+                ['certificate', 'file://' . $directory . '/merchant_id.pem', '', 'invalidCertificate'],
+                ['privateKey', 'file://' . $directory . '/merchant_id.key', 'secret', 'invalidPrivateKey'],
+                ['privateKey', 'file://' . $directory . '/merchant_id.key', 'wrong', 'invalidPrivateKey'],
+                ['privateKey', 'file://' . $directory . '/missing.key', 'wrong', 'invalidPrivateKey'],
+            ] as [$type, $content, $passphrase, $error]) {
+                try {
+                    'certificate' === $type
+                        ? $this->store->saveCertificate(self::PROFILE, $content)
+                        : $this->store->savePrivateKey(self::PROFILE, $content, $passphrase);
+                    self::fail(sprintf('%s upload "%s" must be rejected.', $type, $content));
+                } catch (ApplePayCertificateException $exception) {
+                    self::assertSame($error, $exception->getMessage());
+                }
+            }
+        } finally {
+            array_map(unlink(...), glob($directory . '/*') ?: []);
+            rmdir($directory);
+        }
+        self::assertSame([], $this->filesystem->listContents('', true)->toArray());
+    }
+
+    public function testTextAroundThePemBlockIsIgnored(): void
+    {
+        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        // What `openssl pkcs12 -in merchant_id.p12 -out ...` writes in front of each block.
+        $this->store->saveCertificate(self::PROFILE, "Bag Attributes\n    friendlyName: Merchant ID\n" . $certificate);
+        $this->store->savePrivateKey(self::PROFILE, "Bag Attributes\n    localKeyID: 01 02\nKey Attributes: <No Attributes>\n" . $key, 'secret');
+
+        self::assertTrue($this->store->isUsable(self::PROFILE));
+    }
+
     public function testLocalCopiesAreOwnerOnlyAndRemovedAfterUse(): void
     {
         [$certificate, $key] = ApplePayCertificateFactory::pair();
