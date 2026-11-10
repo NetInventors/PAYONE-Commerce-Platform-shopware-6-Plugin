@@ -76,6 +76,42 @@ class ApplePayAvailabilityTest extends TestCase
         self::assertFalse($validator->isConfigured($this->config(), self::PROFILE));
     }
 
+    public function testStoreApiCannotSelectApplePayWithoutMerchantCertificate(): void
+    {
+        $system = $this->createMock(\Shopware\Core\System\SystemConfig\SystemConfigService::class);
+        $system->method('get')->willReturn([]);
+        $profiles = new PaymentProfileResolver(
+            // No Apple Pay profile, neither for the sales channel nor global.
+            new \Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository(
+                array_fill(0, 4, []),
+                new \PayoneCommercePlatform\Shopware6\Core\Content\PaymentProfile\PaymentProfileDefinition(),
+            ),
+            new \PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory($system, new \Symfony\Component\HttpFoundation\RequestStack()),
+            new \PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry(),
+            PaymentHandlerFactory::denormalizers(),
+        );
+        $subscriber = new \PayoneCommercePlatform\Shopware6\Provider\ApplePay\Subscriber\ApplePayAvailabilitySubscriber(
+            $profiles,
+            $this->validator(),
+            new ApplePayBrowserSupport(),
+        );
+        $commands = new \Shopware\Core\Checkout\Gateway\Command\CheckoutGatewayCommandCollection();
+
+        $subscriber->filterGateway(new \Shopware\Core\Checkout\Gateway\Command\Event\CheckoutGatewayCommandsCollectedEvent(
+            new \Shopware\Core\Checkout\Gateway\Command\Struct\CheckoutGatewayPayloadStruct(
+                new \Shopware\Core\Checkout\Cart\Cart('test'),
+                \Shopware\Core\Test\Generator::generateSalesChannelContext(),
+                new \Shopware\Core\Checkout\Payment\PaymentMethodCollection(),
+                new \Shopware\Core\Checkout\Shipping\ShippingMethodCollection(),
+            ),
+            $commands,
+        ));
+
+        $removed = $commands->first();
+        self::assertInstanceOf(\Shopware\Core\Checkout\Gateway\Command\RemovePaymentMethodCommand::class, $removed);
+        self::assertSame('pcp_apple_pay', $removed->paymentMethodTechnicalName);
+    }
+
     private function validator(): AppleMerchantValidator
     {
         // isConfigured() only reads the given profile config and the certificate store.
