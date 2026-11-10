@@ -486,6 +486,11 @@ final class PaymentFlowTest extends TestCase
                 'reopen',
                 'open',
             ],
+            [
+                'refunded_partially',
+                'reopen',
+                'open',
+            ],
         ] as [
             $from,
             $action,
