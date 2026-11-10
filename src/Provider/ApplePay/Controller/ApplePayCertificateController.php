@@ -11,6 +11,8 @@ use PayoneCommercePlatform\Shopware6\Provider\ApplePay\PaymentMethod\ApplePayPay
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +32,7 @@ final readonly class ApplePayCertificateController
     public function __construct(
         private EntityRepository $paymentProfileRepository,
         private ApplePayCertificateStore $certificates,
+        private Filesystem $filesystem,
     ) {
     }
 
@@ -117,14 +120,13 @@ final readonly class ApplePayCertificateController
         if (!$file instanceof UploadedFile || !$file->isValid()) {
             throw new ApplePayCertificateException('invalidFile');
         }
-        $content = file_get_contents($file->getPathname());
-        @unlink($file->getPathname());
-
-        if (false === $content) {
+        try {
+            return $this->filesystem->readFile($file->getPathname());
+        } catch (IOException) {
             throw new ApplePayCertificateException('invalidFile');
+        } finally {
+            $this->filesystem->remove($file->getPathname());
         }
-
-        return $content;
     }
 
     private function statusResponse(string $profileId): JsonResponse
