@@ -48,9 +48,14 @@ final class StorefrontPaymentController extends AbstractController
         if (null === $record || $record['sales_channel_id'] !== $context->getSalesChannelId()) {
             throw new AccessDeniedHttpException();
         }
-        $transaction = $this->orders->load($transactionId, $context->getContext());
-        $customer    = $context->getCustomer();
-        $order       = $transaction->getOrder() ?? throw new \RuntimeException('Missing payment order.');
+        try {
+            $transaction = $this->orders->load($transactionId, $context->getContext());
+        } catch (\RuntimeException) {
+            // A record whose order is gone answers like a foreign one.
+            throw new AccessDeniedHttpException();
+        }
+        $customer = $context->getCustomer();
+        $order    = $transaction->getOrder() ?? throw new AccessDeniedHttpException();
 
         if (null === $customer || $order->getOrderCustomer()?->getCustomerId() !== $customer->getId()) {
             throw new AccessDeniedHttpException();

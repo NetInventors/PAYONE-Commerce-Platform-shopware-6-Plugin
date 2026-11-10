@@ -252,6 +252,30 @@ trait WebhookFlowTests
         $reject();
         self::assertSame(2, $rows());
     }
+    public function testWebhookKeysOfProfilesAreFoundWithOwnAndInheritedKeys(): void
+    {
+        $profile = fn (string|null $channel, string $testKey, string $testSecret) => $this->db->insert('payone_commerce_platform_payment_profile', [
+            'id'                => \Shopware\Core\Framework\Uuid\Uuid::randomBytes(),
+            'payment_method_id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::METHOD),
+            'sales_channel_id'  => null === $channel ? null : \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes($channel),
+            'technical_name'    => 'pcp_paypal_v2',
+            'merchant_id'       => 'inherit',
+            'api_key'           => 'inherit',
+            'api_secret'        => 'inherit',
+            'test_api_key'      => $testKey,
+            'test_api_secret'   => $testSecret,
+            'created_at'        => \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore::now(),
+        ]);
+        // Inherits the configured key "test-key" but has its own secret.
+        $profile(null, 'inherit', 'inherited-key-secret');
+        $profile(self::CHANNEL, 'own-key', 'own-key-secret');
+        $keys    = new \PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver($this->db, $this->config);
+        $secrets = fn (string $keyId): array => array_column($keys->candidates($keyId), 'secret');
+
+        self::assertContains('inherited-key-secret', $secrets('test-key'));
+        self::assertSame(['own-key-secret'], $secrets('own-key'));
+        self::assertSame([], $secrets('unknown-key'));
+    }
     public function testWebhookSignatureAndMerchantAreCheckedBeforePersisting(): void
     {
         $this->mapped();

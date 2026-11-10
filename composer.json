@@ -22,7 +22,7 @@
     }
   },
   "minimum-stability": "RC",
-  "prefer-stable": false,
+  "prefer-stable": true,
   "repositories": {
     "local-repository": {
       "type": "path",

@@ -13,9 +13,11 @@ use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentHandlerServices;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputException;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputValidator;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext;
+use PayoneCommercePlatform\Shopware6\Provider\Payone\BnplAvailability;
 use PayoneCommercePlatform\Shopware6\Provider\Payone\BnplInputValidator;
 use PayoneCommercePlatform\Shopware6\Provider\Payone\Struct\BnplExtraConfig;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
+use Shopware\Core\Checkout\Order\OrderEntity;
 
 final class PayoneSecuredDirectDebitPaymentHandler extends AbstractPcpPaymentHandler
 {
@@ -25,8 +27,17 @@ final class PayoneSecuredDirectDebitPaymentHandler extends AbstractPcpPaymentHan
         PaymentHandlerServices $services,
         private readonly PaymentInputValidator $inputValidator,
         private readonly BnplInputValidator $bnplValidator,
+        private readonly BnplAvailability $availability,
     ) {
         parent::__construct($services);
+    }
+
+    #[\Override]
+    public function assertAvailableFor(OrderEntity $order, PaymentProfileConfigStruct $profile): void
+    {
+        if (!$this->availability->allowsOrder($order, false)) {
+            throw new PaymentInputException('Secured payment is not available for the addresses or currency of this order.');
+        }
     }
 
     #[\Override]

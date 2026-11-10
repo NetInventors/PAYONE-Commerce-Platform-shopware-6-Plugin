@@ -183,6 +183,9 @@ final class PaymentSecurityTest extends TestCase
     public static function appleUrls(): iterable
     {
         yield ['https://apple-pay-gateway.apple.com/paymentservices/startSession', true];
+        yield ['https://cn-apple-pay-gateway.apple.com/paymentservices/startSession', true];
+        yield ['https://cn-apple-pay-gateway-cert.apple.com/paymentservices/startSession', true];
+        yield ['https://cn-apple-pay-gateway.apple.com.evil.example/paymentservices/startSession', false];
         yield [
             'https://apple-pay-gateway-cert.apple.com:443/paymentservices/startSession',
             true,
@@ -233,6 +236,33 @@ final class PaymentSecurityTest extends TestCase
             'method',
             $token,
         );
+    }
+
+    public function testOnlySameOriginFetchesPass(): void
+    {
+        $guard   = new StorefrontGuard();
+        $request = static function (string|null $site): Request {
+            $request = Request::create('https://shop.example/checkout', 'POST');
+            $request->setSession(new Session(new MockArraySessionStorage()));
+
+            if (null !== $site) {
+                $request->headers->set('sec-fetch-site', $site);
+            }
+
+            return $request;
+        };
+
+        foreach (['same-origin' => true, 'same-site' => false, 'cross-site' => false, 'none' => false, '' => true] as $site => $allowed) {
+            $current = $request('' === $site ? null : $site);
+            $token   = $guard->token($current, 'channel', 'method');
+
+            try {
+                $guard->verify($current, 'channel', 'method', $token);
+                self::assertTrue($allowed, sprintf('Sec-Fetch-Site "%s" must be rejected.', $site));
+            } catch (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException) {
+                self::assertFalse($allowed, sprintf('Sec-Fetch-Site "%s" must pass.', $site));
+            }
+        }
     }
 
     public function testCrossSiteOriginIsRejectedEvenWithCorrectToken(): void

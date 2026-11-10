@@ -59,10 +59,10 @@ final class OrderPaymentController extends AbstractController
                 $record['sales_channel_id'],
                 $context,
             )?->getId();
-            $data['operations'] = $this->operations->forTransaction($record['order_transaction_id']);
-            $data['refundedQuantities'] = (object) $this->operations->refundedQuantities($record['order_transaction_id']);
+            $data['operations']          = $this->operations->forTransaction($record['order_transaction_id']);
+            $data['refundedQuantities']  = (object) $this->operations->refundedQuantities($record['order_transaction_id']);
             $data['automaticOperations'] = $this->queue->forTransaction($record['order_transaction_id']);
-            $transactions[] = $data;
+            $transactions[]              = $data;
         }
 
         return $this->json(
@@ -145,8 +145,11 @@ final class OrderPaymentController extends AbstractController
         } catch (\InvalidArgumentException|NotEncodableValueException|NotNormalizableValueException) {
             return $this->json(['error' => 'Invalid or ineligible aftersales operation.'], 400);
         } catch (\Throwable $error) {
-            if (isset($operationId) && is_string($operationId)
-                && 'rejected' === ($this->operations->get($operationId)['state'] ?? null)) {
+            // Only the operation of this transaction, the ID comes from the request.
+            $operation = isset($operationId) && is_string($operationId) ? $this->operations->get($operationId) : null;
+
+            if (null !== $operation && $transactionId === $operation['order_transaction_id']
+                && 'rejected' === $operation['state']) {
                 return $this->json(['error' => 'PAYONE rejected the operation.'], 422);
             }
 

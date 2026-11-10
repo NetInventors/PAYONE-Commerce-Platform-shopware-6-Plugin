@@ -16,6 +16,9 @@ final readonly class BnplInputValidator
     /** Storefront form fields of the BNPL part. */
     public const INPUT_FIELDS = ['deviceToken', 'dateOfBirth', 'bnplConsent'];
 
+    /** The PCP client SDK puts the Payla IDs into the path of the fingerprinting script URL. */
+    private const PAYLA_ID_PATTERN = '/^[a-zA-Z0-9_-]{1,100}$/';
+
     public function __construct(
         private PaymentInputValidator $inputValidator,
     ) {
@@ -40,8 +43,7 @@ final readonly class BnplInputValidator
             throw new PaymentInputException('BNPL consent is required.');
         }
 
-        if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $config->paylaPartnerId)
-            || !preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $config->paylaMerchantId)) {
+        if (!self::paylaIdsValid($config)) {
             throw new \InvalidArgumentException('BNPL device fingerprinting is not configured.');
         }
 
@@ -57,16 +59,17 @@ final readonly class BnplInputValidator
     }
 
     /**
-     * The Payla ids for the fingerprinting script and the legal links; links that are no HTTPS URL are left out.
+     * The Payla ids for the fingerprinting script and the legal links. Invalid values are left out, so the script
+     * is not loaded from an unexpected path and the payment fails with a configuration error instead.
      *
      * @return array{extra: array<string, string>}
      */
     public function storefrontOptions(BnplExtraConfig $config): array
     {
-        $extra = [
+        $extra = self::paylaIdsValid($config) ? [
             'paylaPartnerId'  => $config->paylaPartnerId,
             'paylaMerchantId' => $config->paylaMerchantId,
-        ];
+        ] : [];
 
         foreach (['bnplTermsUrl' => $config->bnplTermsUrl, 'bnplPrivacyUrl' => $config->bnplPrivacyUrl] as $key => $url) {
             if (self::httpsUrl($url)) {
@@ -77,8 +80,16 @@ final readonly class BnplInputValidator
         return ['extra' => $extra];
     }
 
+    private static function paylaIdsValid(BnplExtraConfig $config): bool
+    {
+        return 1 === preg_match(self::PAYLA_ID_PATTERN, $config->paylaPartnerId)
+            && 1 === preg_match(self::PAYLA_ID_PATTERN, $config->paylaMerchantId);
+    }
+
     private static function httpsUrl(string $url): bool
     {
-        return 1 === preg_match('#^https://[^\s/]+/#i', $url);
+        // No whitespace, quotes or angle brackets anywhere, and a well-formed URL with host and path.
+        return 1 === preg_match('#^https://[^\s/"\'<>]+/[^\s"\'<>]*$#i', $url)
+            && false !== filter_var($url, \FILTER_VALIDATE_URL);
     }
 }

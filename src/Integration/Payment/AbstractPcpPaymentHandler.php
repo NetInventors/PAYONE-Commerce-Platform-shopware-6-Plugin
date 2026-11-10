@@ -7,6 +7,7 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Shopware\Core\Checkout\Cart\Cart;
+use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
 use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\PaymentHandlerType;
 use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
@@ -71,6 +72,16 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
     public function storefrontSubmitTemplate(): string|null
     {
         return null;
+    }
+
+    /**
+     * Checks the order itself right before PAYONE is called. The checkout gateway decides with the customer's
+     * current addresses, which on the order edit page can differ from the addresses of the order.
+     *
+     * @throws PaymentInputException when the payment method is not available for this order
+     */
+    public function assertAvailableFor(OrderEntity $order, PaymentProfileConfigStruct $profile): void
+    {
     }
 
     #[\Override]
@@ -151,7 +162,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
                 $pending ? 'PAYONE payment failed, transaction remains pending.' : 'PAYONE payment failed.',
                 $error,
                 ['order_transaction_id' => $transaction->getOrderTransactionId()],
-                $pending,
+                $pending || $error instanceof PaymentInputException,
             );
 
             if ($pending) {

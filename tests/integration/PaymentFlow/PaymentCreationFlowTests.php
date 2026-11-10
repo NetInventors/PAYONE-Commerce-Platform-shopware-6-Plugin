@@ -37,6 +37,7 @@ trait PaymentCreationFlowTests
         $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
         $this->db->insert('payone_commerce_platform_payment_profile', $values);
     }
+
     public function testCreationIsDurableAndRepeatedPayDoesNotCreateAnotherPayment(): void
     {
         $this->cases->expects(self::once())->method('create')->willReturnCallback(
@@ -55,6 +56,7 @@ trait PaymentCreationFlowTests
         self::assertSame('checkout-test', $this->store->get(self::TX)['checkout_id']);
         self::assertSame('in_progress', $this->coreState());
     }
+
     public function testPayoneReceivesShortReturnUrlThatRedirectsToTheShopwareReturnUrl(): void
     {
         // Shopware's finalize URL carries a signed JWT; PAYONE accepts at most 200 characters.
@@ -95,6 +97,7 @@ trait PaymentCreationFlowTests
         $token = $this->store->issueReturnToken(self::TX, 'https://shop.example/payment/finalize-transaction?_sw_payment_token=jwt2', 0);
         $this->assertThrows(fn () => $controller->return($token), NotFoundHttpException::class);
     }
+
     public function testRetryOnAFailedTransactionStartsANewPayoneAttempt(): void
     {
         // Shopware reopens the failed transaction when the customer retries with the same payment method,
@@ -145,6 +148,17 @@ trait PaymentCreationFlowTests
         self::assertSame('sw-' . self::TX . '-2', $record['merchant_reference']);
     }
 
+    public function testWeroIsCheckedAgainstTheBillingCountryOfTheOrder(): void
+    {
+        // The fixture order is billed to Germany; this profile only allows France.
+        $this->profile->setTechnicalName('pcp_wero');
+        $this->profile->setExtraConfig(['allowedCountries' => ['FR']]);
+        $this->cases->expects(self::never())->method('create');
+
+        $this->assertThrows(fn () => $this->pay(), \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputException::class);
+        self::assertSame('new', $this->store->get(self::TX)['state']);
+    }
+
     public function testRetryKeepsTheOldAttemptWhenPayoneReportsItSucceededAfterAll(): void
     {
         // Restarting overwrites the old attempt's PAYONE ids. If that attempt succeeded after all, its webhooks
@@ -180,6 +194,7 @@ trait PaymentCreationFlowTests
         self::assertNull($this->pay());
         self::assertSame('paid', $this->coreState());
     }
+
     public function testUnresolvedTimeoutNeverReplaysCreate(): void
     {
         $this->cases->expects(self::once())->method('create')->willThrowException($this->timeout());
@@ -188,6 +203,7 @@ trait PaymentCreationFlowTests
         $this->assertThrows(fn () => $this->pay(), \RuntimeException::class);
         self::assertSame('unknown', $this->store->get(self::TX)['state']);
     }
+
     public function testLockRejectsConcurrentWorkAndIsReleasedAfterAnException(): void
     {
         $this->mapped();
@@ -207,6 +223,7 @@ trait PaymentCreationFlowTests
         );
         self::assertSame('released', $this->store->locked(self::TX, static fn () => 'released'));
     }
+
     public function testSecondAttemptForSameOrderCannotEnterCreating(): void
     {
         $this->mapped();
@@ -223,6 +240,7 @@ trait PaymentCreationFlowTests
         $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
         $this->store->update($second, ['state' => 'creating']);
     }
+
     public function testExistingAmountCannotBeOverwritten(): void
     {
         $this->mapped();
@@ -231,6 +249,7 @@ trait PaymentCreationFlowTests
         $this->assertThrows(fn () => $this->store->ensure(self::TX, $data), \RuntimeException::class);
         self::assertSame(1198, (int) $this->store->get(self::TX)['amount']);
     }
+
     public function testEditPageRendersNoPaymentFieldsForAMethodItDoesNotOffer(): void
     {
         // Shopware only offers methods with "after order" enabled here, but keeps the method of the failed
@@ -324,6 +343,7 @@ trait PaymentCreationFlowTests
         );
         self::assertTrue($page->getExtension('pcp')->get('unavailable'));
     }
+
     public function testForeignCheckoutAmountIsRejectedBeforeStateChanges(): void
     {
         $this->mapped();
