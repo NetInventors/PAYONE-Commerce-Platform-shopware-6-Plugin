@@ -9,6 +9,7 @@ use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateException;
 use PayoneCommercePlatform\Shopware6\Provider\ApplePay\ApplePayCertificateStore;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem as LocalFilesystem;
 
 class ApplePayCertificateStoreTest extends TestCase
 {
@@ -21,7 +22,7 @@ class ApplePayCertificateStoreTest extends TestCase
     protected function setUp(): void
     {
         $this->filesystem = new Filesystem(new InMemoryFilesystemAdapter());
-        $this->store      = new ApplePayCertificateStore($this->filesystem);
+        $this->store      = new ApplePayCertificateStore($this->filesystem, new LocalFilesystem());
     }
 
     public function testCertificateAsDownloadedFromAppleAndAMatchingKeyMakeTheProfileUsable(): void
@@ -107,10 +108,10 @@ class ApplePayCertificateStoreTest extends TestCase
     public function testUploadsNamingAServerFileAreRejectedWithoutReadingIt(): void
     {
         [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        $local               = new LocalFilesystem();
         $directory           = sys_get_temp_dir() . '/pcp-apple-test-' . bin2hex(random_bytes(4));
-        mkdir($directory);
-        file_put_contents($directory . '/merchant_id.pem', $certificate);
-        file_put_contents($directory . '/merchant_id.key', $key);
+        $local->dumpFile($directory . '/merchant_id.pem', $certificate);
+        $local->dumpFile($directory . '/merchant_id.key', $key);
 
         try {
             foreach ([
@@ -129,8 +130,7 @@ class ApplePayCertificateStoreTest extends TestCase
                 }
             }
         } finally {
-            array_map(unlink(...), glob($directory . '/*') ?: []);
-            rmdir($directory);
+            $local->remove($directory);
         }
         self::assertSame([], $this->filesystem->listContents('', true)->toArray());
     }

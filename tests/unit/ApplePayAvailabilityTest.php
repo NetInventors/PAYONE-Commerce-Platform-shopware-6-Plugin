@@ -13,6 +13,7 @@ use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfi
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem as LocalFilesystem;
 use Symfony\Component\HttpClient\MockHttpClient;
 
 class ApplePayAvailabilityTest extends TestCase
@@ -23,7 +24,7 @@ class ApplePayAvailabilityTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->certificates  = new ApplePayCertificateStore(new Filesystem(new InMemoryFilesystemAdapter()));
+        $this->certificates  = new ApplePayCertificateStore(new Filesystem(new InMemoryFilesystemAdapter()), new LocalFilesystem());
         [$certificate, $key] = ApplePayCertificateFactory::pair();
         $this->certificates->saveCertificate(self::PROFILE, $certificate);
         $this->certificates->savePrivateKey(self::PROFILE, $key, '');

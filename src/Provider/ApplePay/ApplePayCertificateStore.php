@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Provider\ApplePay;
 
 use League\Flysystem\FilesystemOperator;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Keeps the Apple Pay merchant identity certificate and its private key per payment profile in Shopware's private
@@ -17,6 +19,7 @@ final readonly class ApplePayCertificateStore
 
     public function __construct(
         private FilesystemOperator $privateFilesystem,
+        private Filesystem $localFilesystem,
     ) {
     }
 
@@ -136,19 +139,18 @@ final readonly class ApplePayCertificateStore
 
         try {
             foreach (['certificate', 'privateKey'] as $type) {
-                $file = tempnam(sys_get_temp_dir(), 'pcp-apple-');
-
-                if (false === $file || !chmod($file, 0o600)
-                    || false === file_put_contents($file, $this->privateFilesystem->read($this->path($profileId, $type)))) {
-                    throw new \RuntimeException('Apple Pay merchant files could not be prepared.');
-                }
-                $files[] = $file;
+                // Not dumpFile(): it writes the content to a file with umask permissions before restricting them.
+                $files[] = $file = $this->localFilesystem->tempnam(sys_get_temp_dir(), 'pcp-apple-');
+                $this->localFilesystem->chmod($file, 0o600);
+                $this->localFilesystem->appendToFile($file, $this->privateFilesystem->read($this->path($profileId, $type)));
             }
 
             return $callback($files[0], $files[1]);
         } finally {
-            foreach ($files as $file) {
-                @unlink($file);
+            try {
+                $this->localFilesystem->remove($files);
+            } catch (IOException) {
+                // Keep the result or error of the callback; a left-over copy is owner-only.
             }
         }
     }
