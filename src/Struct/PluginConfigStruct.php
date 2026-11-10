@@ -14,8 +14,10 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
         private int|null $keepLogsDays = null,
         private string $merchantId = '',
         private string $apiKey = '',
+        #[\SensitiveParameter]
         private string $apiSecret = '',
         private string $testApiKey = '',
+        #[\SensitiveParameter]
         private string $testApiSecret = '',
         private string $environment = 'test',
         private string $authorizationMethod = 'preauthorization',

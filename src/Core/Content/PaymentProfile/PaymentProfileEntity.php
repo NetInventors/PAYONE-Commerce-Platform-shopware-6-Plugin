@@ -216,7 +216,7 @@ final class PaymentProfileEntity extends Entity
         return $this->apiSecret;
     }
 
-    public function setApiSecret(string $apiSecret): void
+    public function setApiSecret(#[\SensitiveParameter] string $apiSecret): void
     {
         $this->apiSecret = $apiSecret;
     }
@@ -242,7 +242,7 @@ final class PaymentProfileEntity extends Entity
         return $this->testApiSecret;
     }
 
-    public function setTestApiSecret(string $testApiSecret): void
+    public function setTestApiSecret(#[\SensitiveParameter] string $testApiSecret): void
     {
         $this->testApiSecret = $testApiSecret;
     }
