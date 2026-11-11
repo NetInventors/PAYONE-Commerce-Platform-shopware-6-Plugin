@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
 
 /**
- * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
- * @psalm-import-type Snapshot from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type TransactionRecord from TransactionStore
+ * @psalm-import-type Snapshot from CheckoutSnapshot
  */
 final readonly class OperationReconciler
 {

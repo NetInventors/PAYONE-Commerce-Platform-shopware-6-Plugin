@@ -9,8 +9,8 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType;
 
 /**
- * @psalm-import-type Snapshot from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
- * @psalm-import-type RequestedItem from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type Snapshot from CheckoutSnapshot
+ * @psalm-import-type RequestedItem from CheckoutSnapshot
  */
 final class CheckoutBinding
 {

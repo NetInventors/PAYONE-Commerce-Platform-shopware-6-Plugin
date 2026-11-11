@@ -13,7 +13,7 @@ use Shopware\Core\System\StateMachine\Event\StateMachineTransitionEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from TransactionStore
  */
 final readonly class AftersalesSubscriber implements EventSubscriberInterface
 {

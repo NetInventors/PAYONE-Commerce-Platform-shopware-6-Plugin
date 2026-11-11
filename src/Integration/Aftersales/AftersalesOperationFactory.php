@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
@@ -23,7 +24,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\Refund
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 
 /**
- * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from TransactionStore
  */
 final readonly class AftersalesOperationFactory
 {

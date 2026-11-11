@@ -19,8 +19,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
- * @psalm-import-type Snapshot from \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot
+ * @psalm-import-type TransactionRecord from TransactionStore
+ * @psalm-import-type Snapshot from CheckoutSnapshot
  */
 final readonly class PaymentOrchestrator
 {

@@ -16,7 +16,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Shopware\Core\Framework\Context;
 
 /**
- * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from TransactionStore
  */
 final readonly class CheckoutSynchronizer
 {

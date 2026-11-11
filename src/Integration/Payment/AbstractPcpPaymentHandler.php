@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Shopware\Core\Checkout\Cart\Cart;
@@ -24,7 +25,7 @@ use Symfony\Component\HttpFoundation\Request;
  * all providers and lives here; a provider's handler only adds what is specific to it: the form fields it reads,
  * how it validates them and the PAYONE payment method it builds from them.
  *
- * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
+ * @psalm-import-type TransactionRecord from TransactionStore
  */
 abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
 {

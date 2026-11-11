@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\ScheduledTask;
 
+use Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTaskCollection;
 use PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionLockedException;
@@ -20,7 +21,7 @@ final class SyncPaymentsTaskHandler extends ScheduledTaskHandler
     /** About two days of hourly retries; a webhook or a manual status refresh schedules the sync again. */
     private const MAX_ATTEMPTS = 48;
 
-    /** @param EntityRepository<\Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTaskCollection> $scheduledTasks */
+    /** @param EntityRepository<ScheduledTaskCollection> $scheduledTasks */
     public function __construct(
         EntityRepository $scheduledTasks,
         private readonly LoggerInterface $logger,

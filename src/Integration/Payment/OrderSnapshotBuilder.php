@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutInputDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\AddressDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
@@ -23,7 +24,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 
 final readonly class OrderSnapshotBuilder
 {
-    /** @param EntityRepository<\Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection> $transactions */
+    /** @param EntityRepository<OrderTransactionCollection> $transactions */
     public function __construct(
         private EntityRepository $transactions,
     ) {

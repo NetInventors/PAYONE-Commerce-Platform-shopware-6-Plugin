@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
+use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookPayload;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
@@ -20,7 +21,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
  *     paymentId?: string|null, amounts?: Amounts, allowedActions?: list<string>, items?: list<SnapshotItem>,
  *     requestedItems?: list<RequestedItem>, needsRefresh?: bool, syncedAt?: string|null
  * }
- * @psalm-import-type Event from \PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookPayload
+ * @psalm-import-type Event from WebhookPayload
  */
 final class CheckoutSnapshot
 {
