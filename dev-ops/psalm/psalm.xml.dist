@@ -51,8 +51,8 @@
                 <referencedProperty name="Shopware\Core\Framework\DataAbstractionLayer\EntityDefinition::$registry"/>
                 <referencedProperty name="Shopware\Core\Framework\DataAbstractionLayer\EntityIdTrait::$id"/>
                 <referencedProperty name="Shopware\Core\Framework\Rule\Rule::$operator"/>
-                <referencedProperty name="Symfony\Component\Clock\ClockAwareTrait::$clock"/>
                 <referencedProperty name="Symfony\Bundle\FrameworkBundle\Controller\AbstractController::$container"/>
+                <referencedProperty name="Symfony\Component\Clock\ClockAwareTrait::$clock" />
                 <referencedProperty name="Symfony\Component\DependencyInjection\ContainerAwareTrait::$container" />
                 <referencedProperty name="Symfony\Component\HttpKernel\Bundle\Bundle::$container" />
                 <referencedProperty name="Symfony\Component\HttpKernel\Bundle\Bundle::$name" />
@@ -78,7 +78,7 @@
         <pluginClass class="NetInventors\Shopware6PsalmPlugins\ImplicitlyNullableParameterChecker\ImplicitlyNullableParameterChecker" />
         <pluginClass class="NetInventors\Shopware6PsalmPlugins\MigrationUpdateDestructiveChecker\MigrationUpdateDestructiveChecker" />
         <pluginClass class="NetInventors\Shopware6PsalmPlugins\RequireOnceEnforcer\RequireOnceEnforcer" />
-
+        
         <pluginClass class="NetInventors\Shopware6PsalmPlugins\ServiceInterfaceEnforcer\ServiceInterfaceEnforcer">
             <config>
                 <suppress>
@@ -92,7 +92,7 @@
                 </suppress>
             </config>
         </pluginClass>
-
+        
         <pluginClass class="NetInventors\Shopware6PsalmStubs\Stubs" />
 
         <pluginClass class="DQ5Studios\PsalmJunit\Plugin">

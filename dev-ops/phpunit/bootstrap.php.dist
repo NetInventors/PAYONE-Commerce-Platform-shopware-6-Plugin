@@ -47,15 +47,20 @@ $bootstrapper = new class(
             );
         }
 
-        $baseClass = $json['extra']['shopware-plugin-class'] ?? throw new \RuntimeException(
-            'composer.json does not contain `extra.shopware-plugin-class`. Path: ' . $pathToComposerJson,
-        );
+        $type = $json['type'] ?? null;
 
-        $pluginName = array_last(explode('\\', (string) $baseClass));
-        $plugins    = [ ...$requiredPlugins, $pluginName ];
+        if ('shopware-platform-plugin' === $type) {
+            $baseClass = $json['extra']['shopware-plugin-class'] ?? throw new \RuntimeException(
+                'composer.json does not contain `extra.shopware-plugin-class`. Path: ' . $pathToComposerJson,
+            );
 
-        $this->addCallingPlugin($pluginRoot . '/composer.json');
-        $this->addActivePlugins(...$plugins);
+            $pluginName = array_last(explode('\\', (string) $baseClass));
+            $plugins    = [ ...$requiredPlugins, $pluginName ];
+
+            $this->addCallingPlugin($pluginRoot . '/composer.json');
+            $this->addActivePlugins(...$plugins);
+        }
+
         $this->setForceInstall($forceInstall);
         $this->setForceInstallPlugins($forceInstallPlugins);
         $this->bootstrap();

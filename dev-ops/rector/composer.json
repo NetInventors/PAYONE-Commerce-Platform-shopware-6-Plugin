@@ -1,7 +1,7 @@
 {
   "require-dev": {
     "devable/rectorphp-junit": "^1.0",
-    "frosh/shopware-rector": "^0.6",
+    "frosh/shopware-rector": "^0.7",
     "rector/rector": "^2.0"
   }
 }

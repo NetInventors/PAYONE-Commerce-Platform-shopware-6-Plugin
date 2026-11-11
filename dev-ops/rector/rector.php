@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Devable\RectorphpJunit\JunitOutputFormatter;
 use Frosh\Rector\Set\ShopwareSetList;
 use Rector\Config\RectorConfig;
+use Rector\Symfony\CodeQuality\Rector\Class_\EventSubscriberToAttributeRector;
 use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
 
 return static function (RectorConfig $rectorConfig): void {
@@ -26,6 +27,7 @@ return static function (RectorConfig $rectorConfig): void {
         $baseDir . '/tests',
         $baseDir . '/vendor',
 
+        EventSubscriberToAttributeRector::class,
         GetFiltersAndFunctionsToAsTwigAttributeRector::class,
     ]);
 

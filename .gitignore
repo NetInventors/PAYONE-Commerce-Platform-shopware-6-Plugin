@@ -5,6 +5,7 @@
 node_modules
 psalm-report.html
 /*.zip
+/.codegraph
 /.env
 /.env.*
 /.phpunit.cache
