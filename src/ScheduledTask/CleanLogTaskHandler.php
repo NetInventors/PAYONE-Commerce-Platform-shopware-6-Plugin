@@ -55,7 +55,7 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
         $criteria->addFilter(
             new RangeFilter(
                 'createdAt',
-                ['lt' => $thresholdDate->format(Defaults::STORAGE_DATE_TIME_FORMAT)],
+                [ 'lt' => $thresholdDate->format(Defaults::STORAGE_DATE_TIME_FORMAT) ],
             ),
         );
         $criteria->setLimit(1000);
@@ -71,7 +71,7 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
                     break;
                 }
                 $this->logRepository->delete(
-                    array_map(static fn (string $id): array => ['id' => $id], $ids),
+                    array_map(static fn (string $id): array => [ 'id' => $id ], $ids),
                     $context,
                 );
                 $deleted += count($ids);
@@ -79,12 +79,12 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
         } catch (\Throwable $error) {
             $this->exceptionLogger->error(
                 'PAYONE log cleanup failed.',
-                ['exception_class' => $error::class, 'deleted' => $deleted],
+                [ 'exception_class' => $error::class, 'deleted' => $deleted ],
             );
 
             return;
         }
-        $this->exceptionLogger->info('PAYONE log cleanup completed.', ['deleted' => $deleted, 'days' => $days]);
+        $this->exceptionLogger->info('PAYONE log cleanup completed.', [ 'deleted' => $deleted, 'days' => $days ]);
     }
 
     /**
@@ -99,11 +99,11 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
             do {
                 $deleted = $this->connection->executeStatement(
                     'DELETE FROM payone_commerce_platform_webhook WHERE created_at < :threshold LIMIT 10000',
-                    ['threshold' => $threshold],
+                    [ 'threshold' => $threshold ],
                 );
             } while (10000 === $deleted);
         } catch (\Throwable $error) {
-            $this->exceptionLogger->error('PAYONE webhook cleanup failed.', ['exception_class' => $error::class]);
+            $this->exceptionLogger->error('PAYONE webhook cleanup failed.', [ 'exception_class' => $error::class ]);
         }
     }
 }

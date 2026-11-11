@@ -35,8 +35,8 @@ final readonly class ApplePayAvailabilitySubscriber implements EventSubscriberIn
     public static function getSubscribedEvents(): array
     {
         return [
-            CheckoutConfirmPageLoadedEvent::class        => ['filter', 10],
-            AccountEditOrderPageLoadedEvent::class       => ['filter', 10],
+            CheckoutConfirmPageLoadedEvent::class        => [ 'filter', 10 ],
+            AccountEditOrderPageLoadedEvent::class       => [ 'filter', 10 ],
             CheckoutGatewayCommandsCollectedEvent::class => 'filterGateway',
         ];
     }

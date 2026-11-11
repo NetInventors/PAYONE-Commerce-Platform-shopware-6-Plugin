@@ -9,7 +9,7 @@ use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 final readonly class ApplePayExtraConfig implements PcpExtraConfigInterface
 {
     /** Networks offered when the profile has never set any. */
-    public const DEFAULT_SUPPORTED_NETWORKS = ['visa', 'masterCard', 'amex'];
+    public const DEFAULT_SUPPORTED_NETWORKS = [ 'visa', 'masterCard', 'amex' ];
 
     /**
      * @param list<string> $supportedNetworks

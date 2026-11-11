@@ -51,7 +51,7 @@ final class PaymentMethodInstallerTest extends TestCase
     public function testExistingPaymentMethodsKeepTheirAfterOrderSetting(): void
     {
         $payloads = array_column(
-            $this->upsertedPayloads([CardPaymentMethod::UUID, PayoneSecuredInvoicePaymentMethod::UUID]),
+            $this->upsertedPayloads([ CardPaymentMethod::UUID, PayoneSecuredInvoicePaymentMethod::UUID ]),
             null,
             'technicalName',
         );
@@ -72,7 +72,7 @@ final class PaymentMethodInstallerTest extends TestCase
         $repository->method('searchIds')->willReturnCallback(
             static fn (Criteria $criteria, Context $context): IdSearchResult => new IdSearchResult(
                 count($existingIds),
-                array_map(static fn (string $id): array => ['primaryKey' => $id, 'data' => []], $existingIds),
+                array_map(static fn (string $id): array => [ 'primaryKey' => $id, 'data' => [] ], $existingIds),
                 $criteria,
                 $context,
             ),

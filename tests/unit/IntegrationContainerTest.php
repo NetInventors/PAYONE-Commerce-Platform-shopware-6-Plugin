@@ -67,7 +67,7 @@ final class IntegrationContainerTest extends TestCase
                 new \Symfony\Component\DependencyInjection\Reference(RequestStack::class),
             ],
         );
-        $container->register(PcpPaymentMethodRegistry::class)->setFactory([PcpPaymentMethodRegistryFactory::class, 'create'])->setArguments([$root . '/src']);
+        $container->register(PcpPaymentMethodRegistry::class)->setFactory([ PcpPaymentMethodRegistryFactory::class, 'create' ])->setArguments([ $root . '/src' ]);
         $container->register(PaymentProfileResolver::class)->setArguments(
             [
                 new \Symfony\Component\DependencyInjection\Reference('payone_commerce_platform_payment_profile.repository'),

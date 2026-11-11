@@ -25,7 +25,7 @@ final readonly class JsonSerializer
         return $this->serializer->serialize(
             $data,
             JsonEncoder::FORMAT,
-            [JsonEncode::OPTIONS => JSON_THROW_ON_ERROR],
+            [ JsonEncode::OPTIONS => JSON_THROW_ON_ERROR ],
         );
     }
 

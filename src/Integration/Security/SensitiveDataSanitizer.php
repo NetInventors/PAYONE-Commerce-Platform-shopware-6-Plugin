@@ -32,7 +32,7 @@ final class SensitiveDataSanitizer
         }
 
         if ($value instanceof \Throwable) {
-            return ['class' => $value::class, 'code' => $value->getCode()];
+            return [ 'class' => $value::class, 'code' => $value->getCode() ];
         }
 
         if (\is_object($value)) {

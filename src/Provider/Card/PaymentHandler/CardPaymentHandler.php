@@ -148,7 +148,7 @@ final class CardPaymentHandler extends AbstractPcpPaymentHandler
     #[\Override]
     protected function inputFields(): array
     {
-        return ['paymentProcessingToken', 'cardScheme'];
+        return [ 'paymentProcessingToken', 'cardScheme' ];
     }
 
     /** @return list<string> the configured schemes PAYONE supports */
@@ -170,7 +170,7 @@ final class CardPaymentHandler extends AbstractPcpPaymentHandler
         foreach (self::STYLE_GROUPS as $group) {
             $groupStyle = [];
 
-            foreach (['fontSize', 'fontWeight', 'fontSizeMobile'] as $field) {
+            foreach ([ 'fontSize', 'fontWeight', 'fontSizeMobile' ] as $field) {
                 /** @var mixed $value */
                 $value = $values[$group . ucfirst($field)] ?? '';
 
@@ -195,7 +195,7 @@ final class CardPaymentHandler extends AbstractPcpPaymentHandler
             'showCardBrandIcons'       => $config->showCardBrandIcons,
         ];
 
-        foreach (['successIcon' => $config->successIcon, 'errorIcon' => $config->errorIcon] as $field => $value) {
+        foreach ([ 'successIcon' => $config->successIcon, 'errorIcon' => $config->errorIcon ] as $field => $value) {
             if (strlen($value) <= 2048
                 && (str_starts_with($value, 'https://') || str_starts_with($value, '/') && !str_starts_with($value, '//'))) {
                 $icons[$field] = $value;

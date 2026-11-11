@@ -17,7 +17,7 @@ final class PaymentInput
     {
         $result = [];
 
-        foreach (['csrf', ...$fields] as $key) {
+        foreach ([ 'csrf', ...$fields ] as $key) {
             if (!array_key_exists($key, $data)) {
                 continue;
             }

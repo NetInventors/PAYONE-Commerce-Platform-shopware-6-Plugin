@@ -20,7 +20,7 @@ final readonly class DeliveryAftersalesResolver
     /** @return array{orderId: string, selection: array<string, int>}|null */
     public function resolve(string $deliveryId, string $targetState, Context $context): array|null
     {
-        $criteria = (new Criteria([$deliveryId]))
+        $criteria = (new Criteria([ $deliveryId ]))
             ->addAssociation('positions')
             ->addAssociation('stateMachineState');
         $delivery = $this->deliveries->search($criteria, $context)->first();

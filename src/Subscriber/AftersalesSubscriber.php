@@ -28,7 +28,7 @@ final readonly class AftersalesSubscriber implements EventSubscriberInterface
     #[\Override]
     public static function getSubscribedEvents(): array
     {
-        return [StateMachineTransitionEvent::class => 'transition'];
+        return [ StateMachineTransitionEvent::class => 'transition' ];
     }
 
     public function transition(StateMachineTransitionEvent $event): void
@@ -83,7 +83,7 @@ final readonly class AftersalesSubscriber implements EventSubscriberInterface
         }
 
         if ('order_delivery' !== $event->getEntityName()
-            || !in_array($targetState, ['shipped', 'returned'], true)) {
+            || !in_array($targetState, [ 'shipped', 'returned' ], true)) {
             return null;
         }
 
@@ -107,7 +107,7 @@ final readonly class AftersalesSubscriber implements EventSubscriberInterface
     /** @param TransactionRecord $transaction */
     private function isEligible(array $transaction): bool
     {
-        return !in_array($transaction['state'], ['new', 'failed', 'rejected', 'cancelled'], true)
+        return !in_array($transaction['state'], [ 'new', 'failed', 'rejected', 'cancelled' ], true)
             && null !== $transaction['checkout_id']
             && false !== $this->settings->value('automaticAftersales', $transaction['sales_channel_id']);
     }

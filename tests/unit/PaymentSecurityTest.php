@@ -109,11 +109,11 @@ final class PaymentSecurityTest extends TestCase
                 ],
                 'exception' => new \RuntimeException('secret in message'),
                 'returnUrl' => 'https://shop.example/return?token=secret',
-                'checkout'  => ['returnUrl' => 'https://shop.example/pcp/return/0123456789abcdef0123456789abcdef'],
-                'errors'    => [['message' => 'Invalid email max.mustermann@example.com in request']],
-                'shipping'  => ['address' => ['additionalInfo' => 'c/o Erika Musterfrau']],
-                'card'      => ['paymentAccountReference' => 'V0010013019012345678901234567'],
-                'paypal'    => ['customerAccount' => ['payerId' => 'PAYERID12345']],
+                'checkout'  => [ 'returnUrl' => 'https://shop.example/pcp/return/0123456789abcdef0123456789abcdef' ],
+                'errors'    => [ [ 'message' => 'Invalid email max.mustermann@example.com in request' ] ],
+                'shipping'  => [ 'address' => [ 'additionalInfo' => 'c/o Erika Musterfrau' ] ],
+                'card'      => [ 'paymentAccountReference' => 'V0010013019012345678901234567' ],
+                'paypal'    => [ 'customerAccount' => [ 'payerId' => 'PAYERID12345' ] ],
                 'note'      => 'DE89370400440532013000 4111111111111111',
             ],
         );
@@ -146,11 +146,11 @@ final class PaymentSecurityTest extends TestCase
                     'authorizationMode'    => 'PRE_AUTHORIZATION',
                     'encryptedPaymentData' => 'wallet-payload',
                 ],
-                'lineItems'                        => [['label' => 'Product set', 'quantity' => 1]],
-                'invoiceData'                      => ['description' => 'Product set'],
-                'mandate'                          => ['dateOfSignature' => '20261021'],
-                'headers'                          => ['Authorization' => 'Bearer secret'],
-                'customer'                         => ['name' => 'Max Mustermann', 'companyName' => 'Mustermann GmbH'],
+                'lineItems'                        => [ [ 'label' => 'Product set', 'quantity' => 1 ] ],
+                'invoiceData'                      => [ 'description' => 'Product set' ],
+                'mandate'                          => [ 'dateOfSignature' => '20261021' ],
+                'headers'                          => [ 'Authorization' => 'Bearer secret' ],
+                'customer'                         => [ 'name' => 'Max Mustermann', 'companyName' => 'Mustermann GmbH' ],
                 'returnReason'                     => 'MD06 Rückgabe auf Verlangen des Zahlers',
                 'deviceToken'                      => 'fingerprint',
             ],
@@ -182,10 +182,10 @@ final class PaymentSecurityTest extends TestCase
 
     public static function appleUrls(): iterable
     {
-        yield ['https://apple-pay-gateway.apple.com/paymentservices/startSession', true];
-        yield ['https://cn-apple-pay-gateway.apple.com/paymentservices/startSession', true];
-        yield ['https://cn-apple-pay-gateway-cert.apple.com/paymentservices/startSession', true];
-        yield ['https://cn-apple-pay-gateway.apple.com.evil.example/paymentservices/startSession', false];
+        yield [ 'https://apple-pay-gateway.apple.com/paymentservices/startSession', true ];
+        yield [ 'https://cn-apple-pay-gateway.apple.com/paymentservices/startSession', true ];
+        yield [ 'https://cn-apple-pay-gateway-cert.apple.com/paymentservices/startSession', true ];
+        yield [ 'https://cn-apple-pay-gateway.apple.com.evil.example/paymentservices/startSession', false ];
         yield [
             'https://apple-pay-gateway-cert.apple.com:443/paymentservices/startSession',
             true,
@@ -201,7 +201,7 @@ final class PaymentSecurityTest extends TestCase
             'https://apple-pay-gateway.apple.com/paymentservices/startSession#fragment',
             'https://apple-pay-gateway.apple.com/../../private',
         ] as $url) {
-            yield [$url, false];
+            yield [ $url, false ];
         }
     }
 
@@ -252,7 +252,7 @@ final class PaymentSecurityTest extends TestCase
             return $request;
         };
 
-        foreach (['same-origin' => true, 'same-site' => false, 'cross-site' => false, 'none' => false, '' => true] as $site => $allowed) {
+        foreach ([ 'same-origin' => true, 'same-site' => false, 'cross-site' => false, 'none' => false, '' => true ] as $site => $allowed) {
             $current = $request('' === $site ? null : $site);
             $token   = $guard->token($current, 'channel', 'method');
 
@@ -293,11 +293,11 @@ final class PaymentSecurityTest extends TestCase
 
     public static function amounts(): iterable
     {
-        yield [19.99, 1999];
-        yield [0.29, 29];
-        yield [0.005, 1];
-        yield [-1.25, -125];
-        yield [9999999999.99, 999999999999];
+        yield [ 19.99, 1999 ];
+        yield [ 0.29, 29 ];
+        yield [ 0.005, 1 ];
+        yield [ -1.25, -125 ];
+        yield [ 9999999999.99, 999999999999 ];
     }
 
     public function testNonFiniteAmountIsRejected(): void
@@ -341,7 +341,7 @@ final class PaymentSecurityTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         PaymentHandlerFactory::create('pcp_card')->validateInput(
-            ['paymentProcessingToken' => 'transient', 'cardScheme' => 'paypal'],
+            [ 'paymentProcessingToken' => 'transient', 'cardScheme' => 'paypal' ],
             PaymentHandlerFactory::profile(
                 'pcp_card',
                 (new CardExtraConfigDenormalizer())->denormalize([], CardExtraConfig::class),
@@ -359,7 +359,7 @@ final class PaymentSecurityTest extends TestCase
             }
         }
 
-        self::assertEqualsCanonicalizing(['pcp_secured_direct_debit', 'pcp_secured_invoice'], $pausable);
+        self::assertEqualsCanonicalizing([ 'pcp_secured_direct_debit', 'pcp_secured_invoice' ], $pausable);
     }
 
     public function testPartialRefundAndPauseHaveCorrectFinancialStates(): void
@@ -423,7 +423,7 @@ final class PaymentSecurityTest extends TestCase
             CheckoutSnapshot::state(
                 [
                     'paymentStatus' => 'PAYMENT_COMPLETED',
-                    'amounts'       => ['collected' => 0, 'refunded' => 0],
+                    'amounts'       => [ 'collected' => 0, 'refunded' => 0 ],
                 ],
                 1000,
             ),
@@ -434,18 +434,18 @@ final class PaymentSecurityTest extends TestCase
                 [
                     'status'        => 'PENDING_CAPTURE',
                     'paymentStatus' => 'PAYMENT_COMPLETED',
-                    'amounts'       => ['collected' => 1000],
+                    'amounts'       => [ 'collected' => 1000 ],
                 ],
                 1000,
             ),
         );
         self::assertSame(
             'paid',
-            CheckoutSnapshot::state(['status' => 'PAUSED', 'amounts' => ['collected' => 1000]], 1000),
+            CheckoutSnapshot::state([ 'status' => 'PAUSED', 'amounts' => [ 'collected' => 1000 ] ], 1000),
         );
         self::assertSame(
             'chargeback',
-            CheckoutSnapshot::state(['status' => 'CAPTURED', 'amounts' => ['chargeback' => 1000]], 1000),
+            CheckoutSnapshot::state([ 'status' => 'CAPTURED', 'amounts' => [ 'chargeback' => 1000 ] ], 1000),
         );
     }
 }

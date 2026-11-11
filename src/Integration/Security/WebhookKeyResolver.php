@@ -27,7 +27,7 @@ final readonly class WebhookKeyResolver
         $result   = [];
         $channels = $this->connection->fetchFirstColumn(
             "SELECT DISTINCT sales_channel_id FROM system_config WHERE configuration_key IN ('PayoneCommercePlatform.config.apiKey', 'PayoneCommercePlatform.config.testApiKey') AND JSON_UNQUOTE(JSON_EXTRACT(configuration_value, '\$._value')) = :key",
-            ['key' => $keyId],
+            [ 'key' => $keyId ],
         );
 
         /** @var mixed $channel */
@@ -38,9 +38,9 @@ final readonly class WebhookKeyResolver
             $config = $this->config->create(null !== $channel ? Uuid::fromBytesToHex($channel) : null);
 
             foreach ([
-                'live' => [$config->getApiKey(), $config->getApiSecret()],
-                'test' => [$config->getTestApiKey(), $config->getTestApiSecret()],
-            ] as $environment => [$key, $secret]) {
+                'live' => [ $config->getApiKey(), $config->getApiSecret() ],
+                'test' => [ $config->getTestApiKey(), $config->getTestApiSecret() ],
+            ] as $environment => [ $key, $secret ]) {
                 if ($key === $keyId && '' !== $secret) {
                     $result[] = [
                         'secret'      => $secret,
@@ -55,7 +55,7 @@ final readonly class WebhookKeyResolver
         $inherit  = [] === $channels ? '' : " OR api_key = 'inherit' OR test_api_key = 'inherit'";
         $profiles = $this->connection->fetchAllAssociative(
             'SELECT sales_channel_id, merchant_id, api_key, api_secret, test_api_key, test_api_secret FROM payone_commerce_platform_payment_profile WHERE api_key = :key OR test_api_key = :key' . $inherit,
-            ['key' => $keyId],
+            [ 'key' => $keyId ],
         );
         $configs = [];
 

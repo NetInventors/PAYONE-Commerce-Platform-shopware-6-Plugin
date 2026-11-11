@@ -33,7 +33,7 @@ trait LoggingFlowTests
                     'walletToken'       => 'do-not-log-wallet',
                     'returnReason'      => 'AC04 Konto erloschen',
                 ],
-                ['password' => 'do-not-log-password'],
+                [ 'password' => 'do-not-log-password' ],
             ),
         );
         $row = $this->db->fetchAssociative('SELECT * FROM payone_commerce_platform_log');
@@ -55,7 +55,7 @@ trait LoggingFlowTests
 
     public function testCleanupRemovesOldWebhooksAndLogsEvenWhenThePluginIsSwitchedOff(): void
     {
-        foreach (['old' => '-31 days', 'new' => '-1 day'] as $id => $age) {
+        foreach ([ 'old' => '-31 days', 'new' => '-1 day' ] as $id => $age) {
             $this->db->insert('payone_commerce_platform_webhook', [
                 'event_id'    => $id,
                 'merchant_id' => 'merchant-test',
@@ -81,6 +81,6 @@ trait LoggingFlowTests
             $this->db,
         ))->run();
 
-        self::assertSame(['new'], $this->db->fetchFirstColumn('SELECT event_id FROM payone_commerce_platform_webhook'));
+        self::assertSame([ 'new' ], $this->db->fetchFirstColumn('SELECT event_id FROM payone_commerce_platform_webhook'));
     }
 }

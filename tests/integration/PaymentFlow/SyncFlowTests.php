@@ -34,7 +34,7 @@ trait SyncFlowTests
             // A webhook arrives while PAYONE's GET fails and asks for an immediate sync.
             $this->db->executeStatement(
                 'UPDATE payone_commerce_platform_transaction SET next_sync_at = UTC_TIMESTAMP(3) + INTERVAL 1 SECOND WHERE order_transaction_id = ?',
-                [Uuid::fromHexToBytes(self::TX)],
+                [ Uuid::fromHexToBytes(self::TX) ],
             );
 
             throw $this->timeout();
@@ -64,7 +64,7 @@ trait SyncFlowTests
         $this->mapped();
         $this->db->executeStatement(
             'UPDATE payone_commerce_platform_transaction SET next_sync_at = UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE, sync_attempts = ? WHERE order_transaction_id = ?',
-            [$attempts, Uuid::fromHexToBytes(self::TX)],
+            [ $attempts, Uuid::fromHexToBytes(self::TX) ],
         );
     }
 

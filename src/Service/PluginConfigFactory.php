@@ -32,7 +32,7 @@ final class PluginConfigFactory implements ResetInterface
         private readonly SystemConfigService $systemConfig,
         private readonly RequestStack $requestStack,
     ) {
-        $this->serializer = new Serializer([new PluginConfigDenormalizer()]);
+        $this->serializer = new Serializer([ new PluginConfigDenormalizer() ]);
     }
 
     /**

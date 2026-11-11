@@ -16,9 +16,9 @@ final class JsonSerializerTest extends TestCase
     public function testStoredSnapshotKeepsAssociativeKeysAndIntegerAmounts(): void
     {
         $snapshot = [
-            'amounts'        => ['collected' => 100, 'open' => 0],
-            'requestedItems' => [['id' => 'local-item', 'quantity' => 1]],
-            'selection'      => ['local-item' => 1],
+            'amounts'        => [ 'collected' => 100, 'open' => 0 ],
+            'requestedItems' => [ [ 'id' => 'local-item', 'quantity' => 1 ] ],
+            'selection'      => [ 'local-item' => 1 ],
         ];
         $json = JsonSerializerFactory::create();
         self::assertSame($snapshot, $json->decodeArray($json->encode($snapshot)));
@@ -33,7 +33,7 @@ final class JsonSerializerTest extends TestCase
                 [
                     'transaction',
                     'capture',
-                    ['item' => 1],
+                    [ 'item' => 1 ],
                     false,
                     '',
                     100,
@@ -77,11 +77,11 @@ final class JsonSerializerTest extends TestCase
     public static function scalarDocuments(): array
     {
         return [
-            ['null'],
-            ['false'],
-            ['1'],
-            ['1.5'],
-            ['"text"'],
+            [ 'null' ],
+            [ 'false' ],
+            [ '1' ],
+            [ '1.5' ],
+            [ '"text"' ],
         ];
     }
 

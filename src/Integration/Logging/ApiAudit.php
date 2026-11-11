@@ -47,7 +47,7 @@ final readonly class ApiAudit
         } catch (\Throwable $error) {
             $this->logger->error(
                 'PAYONE API request failed.',
-                $context + ['duration_ms' => $this->duration($started)]
+                $context + [ 'duration_ms' => $this->duration($started) ]
                     + $this->trafficContext($this->exchanges->end(), $request)
                     + $this->exceptionContext($error),
             );
@@ -56,7 +56,7 @@ final readonly class ApiAudit
         }
         $this->logger->info(
             'PAYONE API request completed.',
-            $context + ['duration_ms' => $this->duration($started)]
+            $context + [ 'duration_ms' => $this->duration($started) ]
                 + $this->trafficContext($this->exchanges->end(), $request, true, $result),
         );
 
@@ -76,8 +76,8 @@ final readonly class ApiAudit
         mixed $result = null,
     ): array {
         if ([] === $exchanges) {
-            return ['request' => $this->sanitize($request)]
-                + ($completed ? ['response' => $this->sanitize($result)] : []);
+            return [ 'request' => $this->sanitize($request) ]
+                + ($completed ? [ 'response' => $this->sanitize($result) ] : []);
         }
 
         return [

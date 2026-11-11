@@ -24,7 +24,7 @@ use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 /**
  * @psalm-import-type TransactionRecord from TransactionStore
  */
-#[Route(defaults: ['_routeScope' => ['api']])]
+#[Route(defaults: [ '_routeScope' => [ 'api' ] ])]
 final class OrderPaymentController extends AbstractController
 {
     public function __construct(
@@ -42,13 +42,13 @@ final class OrderPaymentController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/order/{orderId}',
         name: 'api.action.pcp.order',
-        methods: ['GET'],
-        defaults: ['_acl' => ['order:read']],
+        methods: [ 'GET' ],
+        defaults: [ '_acl' => [ 'order:read' ] ],
     )]
     public function detail(string $orderId, Context $context): JsonResponse
     {
         if (!Uuid::isValid($orderId)) {
-            return $this->json(['error' => 'Invalid order.'], 400);
+            return $this->json([ 'error' => 'Invalid order.' ], 400);
         }
         $transactions = [];
 
@@ -66,29 +66,29 @@ final class OrderPaymentController extends AbstractController
         }
 
         return $this->json(
-            ['transactions' => $transactions],
+            [ 'transactions' => $transactions ],
             200,
-            ['Cache-Control' => 'no-store'],
+            [ 'Cache-Control' => 'no-store' ],
         );
     }
 
     #[Route(
         path: '/api/_action/payone-commerce-platform/transaction/{transactionId}/refresh',
         name: 'api.action.pcp.refresh',
-        methods: ['POST'],
-        defaults: ['_acl' => ['order:read']],
+        methods: [ 'POST' ],
+        defaults: [ '_acl' => [ 'order:read' ] ],
     )]
     public function refresh(string $transactionId, Context $context): JsonResponse
     {
         if (!Uuid::isValid($transactionId) || null === $this->store->get($transactionId)) {
-            return $this->json(['error' => 'Unknown transaction.'], 404);
+            return $this->json([ 'error' => 'Unknown transaction.' ], 404);
         }
 
         try {
             return $this->json($this->publicRecord($this->payments->refresh($transactionId, $context)));
         } catch (\Throwable $error) {
             return $this->json(
-                ['error' => 'The payment status could not be reconciled.'],
+                [ 'error' => 'The payment status could not be reconciled.' ],
                 409 === $error->getCode() ? 409 : 503,
             );
         }
@@ -97,8 +97,8 @@ final class OrderPaymentController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/transaction/{transactionId}/{action}',
         name: 'api.action.pcp.aftersales',
-        methods: ['POST'],
-        defaults: ['_acl' => ['order:update', 'order_transaction:update']],
+        methods: [ 'POST' ],
+        defaults: [ '_acl' => [ 'order:update', 'order_transaction:update' ] ],
     )]
     public function action(
         string $transactionId,
@@ -107,11 +107,11 @@ final class OrderPaymentController extends AbstractController
         Context $context,
     ): JsonResponse {
         if (!Uuid::isValid($transactionId) || null === $this->store->get($transactionId)) {
-            return $this->json(['error' => 'Unknown transaction.'], 404);
+            return $this->json([ 'error' => 'Unknown transaction.' ], 404);
         }
 
         if (strlen($request->getContent()) > 65536) {
-            return $this->json(['error' => 'Invalid request.'], 413);
+            return $this->json([ 'error' => 'Invalid request.' ], 413);
         }
 
         try {
@@ -143,14 +143,14 @@ final class OrderPaymentController extends AbstractController
 
             return $this->json($this->publicRecord($record));
         } catch (\InvalidArgumentException|NotEncodableValueException|NotNormalizableValueException) {
-            return $this->json(['error' => 'Invalid or ineligible aftersales operation.'], 400);
+            return $this->json([ 'error' => 'Invalid or ineligible aftersales operation.' ], 400);
         } catch (\Throwable $error) {
             // Only the operation of this transaction, the ID comes from the request.
             $operation = isset($operationId) && is_string($operationId) ? $this->operations->get($operationId) : null;
 
             if (null !== $operation && $transactionId === $operation['order_transaction_id']
                 && 'rejected' === $operation['state']) {
-                return $this->json(['error' => 'PAYONE rejected the operation.'], 422);
+                return $this->json([ 'error' => 'PAYONE rejected the operation.' ], 422);
             }
 
             return $this->json(

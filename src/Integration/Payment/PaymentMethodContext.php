@@ -43,7 +43,7 @@ final readonly class PaymentMethodContext
     {
         return in_array(
             $this->profile->getAuthorizationMethod(),
-            ['sale', 'authorization'],
+            [ 'sale', 'authorization' ],
             true,
         ) ? AuthorizationMode::Sale : AuthorizationMode::PreAuthorization;
     }

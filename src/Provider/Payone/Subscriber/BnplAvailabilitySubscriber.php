@@ -25,7 +25,7 @@ final readonly class BnplAvailabilitySubscriber implements EventSubscriberInterf
     #[\Override]
     public static function getSubscribedEvents(): array
     {
-        return [CheckoutGatewayCommandsCollectedEvent::class => 'filter'];
+        return [ CheckoutGatewayCommandsCollectedEvent::class => 'filter' ];
     }
 
     public function filter(CheckoutGatewayCommandsCollectedEvent $event): void

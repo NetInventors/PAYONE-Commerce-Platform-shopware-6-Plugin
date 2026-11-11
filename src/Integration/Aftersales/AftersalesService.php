@@ -145,7 +145,7 @@ final readonly class AftersalesService
                 );
 
                 if ($prepared->switchToExecution) {
-                    $this->store->update($record['order_transaction_id'], ['payment_flow' => 'execution']);
+                    $this->store->update($record['order_transaction_id'], [ 'payment_flow' => 'execution' ]);
                 }
 
                 try {
@@ -153,7 +153,7 @@ final readonly class AftersalesService
                         'aftersales.' . $action,
                         $prepared->request,
                         $prepared->call,
-                        $this->payments->logContext($record) + ['operation_id' => $operationId],
+                        $this->payments->logContext($record) + [ 'operation_id' => $operationId ],
                     );
                     $this->operations->updateState($operationId, 'accepted');
                 } catch (\Throwable $error) {
@@ -171,14 +171,14 @@ final readonly class AftersalesService
                     $this->operations->updateState($operationId, $definitive ? 'rejected' : 'unknown');
 
                     if ($definitive && 'pause' === $action) {
-                        $this->store->update($record['order_transaction_id'], ['payment_flow' => $record['payment_flow']]);
+                        $this->store->update($record['order_transaction_id'], [ 'payment_flow' => $record['payment_flow'] ]);
                     }
-                    $this->store->update($record['order_transaction_id'], ['next_sync_at' => TransactionStore::now()]);
+                    $this->store->update($record['order_transaction_id'], [ 'next_sync_at' => TransactionStore::now() ]);
 
                     throw $error;
                 }
                 // A successful mutation is never replayed if the subsequent GET fails.
-                $this->store->update($record['order_transaction_id'], ['next_sync_at' => TransactionStore::now()]);
+                $this->store->update($record['order_transaction_id'], [ 'next_sync_at' => TransactionStore::now() ]);
                 $checkout = $this->audit->call(
                     'checkout.get',
                     $query,

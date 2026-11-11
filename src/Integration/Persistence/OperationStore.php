@@ -35,7 +35,7 @@ final readonly class OperationStore
     {
         $row = $this->connection->fetchAssociative(
             'SELECT * FROM payone_commerce_platform_operation WHERE id = :id',
-            ['id' => $id],
+            [ 'id' => $id ],
         );
 
         if (false === $row) {
@@ -49,7 +49,7 @@ final readonly class OperationStore
     {
         return false !== $this->connection->fetchOne(
             "SELECT id FROM payone_commerce_platform_operation WHERE order_transaction_id = :id AND state IN ('started', 'accepted', 'unknown') LIMIT 1",
-            ['id' => Uuid::fromHexToBytes($transactionId)],
+            [ 'id' => Uuid::fromHexToBytes($transactionId) ],
         );
     }
 
@@ -93,7 +93,7 @@ final readonly class OperationStore
                 'state'      => $state,
                 'updated_at' => TransactionStore::now(),
             ],
-            ['id' => $id],
+            [ 'id' => $id ],
         );
     }
 
@@ -104,7 +104,7 @@ final readonly class OperationStore
             $this->decode(...),
             $this->connection->fetchAllAssociative(
                 "SELECT * FROM payone_commerce_platform_operation WHERE order_transaction_id = :id AND state IN ('started', 'accepted', 'unknown')",
-                ['id' => Uuid::fromHexToBytes($transactionId)],
+                [ 'id' => Uuid::fromHexToBytes($transactionId) ],
             ),
         );
     }
@@ -115,7 +115,7 @@ final readonly class OperationStore
         /** @var list<array{id: string, operation: string, state: string, created_at: string, updated_at: string}> $rows */
         $rows = $this->connection->fetchAllAssociative(
             'SELECT id, operation, state, created_at, updated_at FROM payone_commerce_platform_operation WHERE order_transaction_id = :id ORDER BY created_at DESC LIMIT ' . max(1, $limit),
-            ['id' => Uuid::fromHexToBytes($transactionId)],
+            [ 'id' => Uuid::fromHexToBytes($transactionId) ],
         );
 
         return $rows;
@@ -132,7 +132,7 @@ final readonly class OperationStore
         /** @var list<string> $rows */
         $rows = $this->connection->fetchFirstColumn(
             "SELECT request FROM payone_commerce_platform_operation WHERE order_transaction_id = :id AND operation = 'refund' AND state <> 'rejected'",
-            ['id' => Uuid::fromHexToBytes($transactionId)],
+            [ 'id' => Uuid::fromHexToBytes($transactionId) ],
         );
         $quantities = [];
 

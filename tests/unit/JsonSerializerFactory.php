@@ -20,7 +20,7 @@ final class JsonSerializerFactory
                 new ArrayDenormalizer(),
                 new ObjectNormalizer(propertyTypeExtractor: new ReflectionExtractor()),
             ],
-            [new JsonEncoder()],
+            [ new JsonEncoder() ],
         );
 
         return new JsonSerializer($serializer, $serializer);

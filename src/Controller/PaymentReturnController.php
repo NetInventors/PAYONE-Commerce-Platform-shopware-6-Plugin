@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
  * Short return URL handed to PAYONE. Redirects the customer to Shopware's finalize URL, which is too long for PAYONE.
  * The target is only ever read from the database, so this cannot be used as an open redirect.
  */
-#[Route(defaults: ['_routeScope' => ['storefront']])]
+#[Route(defaults: [ '_routeScope' => [ 'storefront' ] ])]
 final class PaymentReturnController extends AbstractController
 {
     public function __construct(
@@ -25,8 +25,8 @@ final class PaymentReturnController extends AbstractController
     #[Route(
         path: '/pcp/return/{token}',
         name: 'frontend.pcp.return',
-        requirements: ['token' => '[a-f0-9]{32}'],
-        methods: ['GET'],
+        requirements: [ 'token' => '[a-f0-9]{32}' ],
+        methods: [ 'GET' ],
     )]
     public function return(string $token): RedirectResponse
     {

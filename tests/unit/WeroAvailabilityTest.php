@@ -14,15 +14,15 @@ class WeroAvailabilityTest extends TestCase
     public function testProfilesWithoutCountriesDefaultToTheCountriesPayoneSupports(): void
     {
         // Profiles saved before the setting existed only contain the capture trigger.
-        $config = (new WeroExtraConfigDenormalizer())->denormalize(['captureTrigger' => 'shipping'], WeroExtraConfig::class);
+        $config = (new WeroExtraConfigDenormalizer())->denormalize([ 'captureTrigger' => 'shipping' ], WeroExtraConfig::class);
 
-        self::assertSame(['DE', 'BE'], $config->allowedCountries);
+        self::assertSame([ 'DE', 'BE' ], $config->allowedCountries);
     }
 
     public function testWeroIsOnlyOfferedForAllowedBillingCountriesInEuro(): void
     {
         $availability = new WeroAvailability();
-        $config       = new WeroExtraConfig('shipping', ['DE', 'BE']);
+        $config       = new WeroExtraConfig('shipping', [ 'DE', 'BE' ]);
 
         self::assertTrue($availability->allows($config, 'DE', 'EUR'));
         self::assertTrue($availability->allows($config, 'be', 'EUR'));
@@ -34,6 +34,6 @@ class WeroAvailabilityTest extends TestCase
     public function testWeroStaysListedWhileTheBillingCountryIsStillUnknown(): void
     {
         // Placing an order always has a customer; only lists shown before login lack the country.
-        self::assertTrue((new WeroAvailability())->allows(new WeroExtraConfig('shipping', ['DE']), null, 'EUR'));
+        self::assertTrue((new WeroAvailability())->allows(new WeroExtraConfig('shipping', [ 'DE' ]), null, 'EUR'));
     }
 }

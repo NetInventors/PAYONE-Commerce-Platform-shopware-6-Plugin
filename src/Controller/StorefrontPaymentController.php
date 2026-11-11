@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 #[Route(
     defaults: [
-        '_routeScope'              => ['storefront'],
+        '_routeScope'              => [ 'storefront' ],
         '_loginRequired'           => true,
         '_loginRequiredAllowGuest' => true,
         'XmlHttpRequest'           => true,
@@ -33,7 +33,7 @@ final class StorefrontPaymentController extends AbstractController
     #[Route(
         path: '/pcp/status/{transactionId}',
         name: 'frontend.pcp.status',
-        methods: ['GET'],
+        methods: [ 'GET' ],
     )]
     public function status(
         string $transactionId,
@@ -63,9 +63,9 @@ final class StorefrontPaymentController extends AbstractController
 
         // Read-only polling never creates a payment and uses the shared reconciliation schedule.
         return $this->json(
-            ['state' => $record['state']],
+            [ 'state' => $record['state'] ],
             200,
-            ['Cache-Control' => 'no-store, private'],
+            [ 'Cache-Control' => 'no-store, private' ],
         );
     }
 }

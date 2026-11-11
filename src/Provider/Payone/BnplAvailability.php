@@ -14,7 +14,7 @@ use Shopware\Core\Checkout\Order\OrderEntity;
  */
 final readonly class BnplAvailability
 {
-    public const COUNTRIES = ['DE', 'AT'];
+    public const COUNTRIES = [ 'DE', 'AT' ];
 
     /**
      * Before login there is no address yet; placing the order always has one.

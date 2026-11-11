@@ -82,7 +82,7 @@ class BnplAvailabilityTest extends TestCase
             $currency->setIsoCode('EUR');
             $order = new OrderEntity();
             $order->setBillingAddress($address($billingCountry, 'Musterstraße 1'));
-            $order->setDeliveries(new OrderDeliveryCollection([$delivery]));
+            $order->setDeliveries(new OrderDeliveryCollection([ $delivery ]));
             $order->setCurrency($currency);
 
             return $order;

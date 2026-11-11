@@ -33,11 +33,11 @@ final class OrderSnapshotBuilderTest extends TestCase
         // Pickware product sets carry the price on the parent; the set's components cost 0.00.
         $set = $this->lineItem('set', 'Product set', 495.95);
         $component = $this->lineItem('component', 'Set component', 0.0, 'set');
-        $set->setChildren(new OrderLineItemCollection([$component]));
+        $set->setChildren(new OrderLineItemCollection([ $component ]));
         $promotion = $this->lineItem('promotion', 'Promotion 10%', -49.6);
 
         $request = $this->builder()->build(
-            $this->transaction(446.35, [$set, $component, $promotion]),
+            $this->transaction(446.35, [ $set, $component, $promotion ]),
             'merchant',
             'sw-transaction',
             $this->method(),
@@ -46,8 +46,8 @@ final class OrderSnapshotBuilderTest extends TestCase
 
         self::assertSame(
             [
-                ['set', 49595, ProductType::Goods],
-                ['promotion', 4960, ProductType::Discount],
+                [ 'set', 49595, ProductType::Goods ],
+                [ 'promotion', 4960, ProductType::Discount ],
             ],
             $this->exported($request->checkout->lineItems ?? []),
         );
@@ -56,7 +56,7 @@ final class OrderSnapshotBuilderTest extends TestCase
     public function testPlainProductIsExportedUnchanged(): void
     {
         $request = $this->builder()->build(
-            $this->transaction(9.98, [$this->lineItem('product', 'Product', 9.98)]),
+            $this->transaction(9.98, [ $this->lineItem('product', 'Product', 9.98) ]),
             'merchant',
             'sw-transaction',
             $this->method(),
@@ -64,14 +64,14 @@ final class OrderSnapshotBuilderTest extends TestCase
         );
 
         self::assertSame(
-            [['product', 998, ProductType::Goods]],
+            [ [ 'product', 998, ProductType::Goods ] ],
             $this->exported($request->checkout->lineItems ?? []),
         );
     }
 
     public function testCustomerLocaleIsSentAsTwoLetterLanguageCode(): void
     {
-        $transaction = $this->transaction(9.98, [$this->lineItem('product', 'Product', 9.98)]);
+        $transaction = $this->transaction(9.98, [ $this->lineItem('product', 'Product', 9.98) ]);
         $locale      = new LocaleEntity();
         $locale->setCode('de-DE');
         $language = new LanguageEntity();
@@ -100,14 +100,14 @@ final class OrderSnapshotBuilderTest extends TestCase
     private function exported(array $items): array
     {
         return array_map(
-            static fn (LineItemDto $item): array => [$item->localId, $item->unitPrice * $item->quantity, $item->type],
+            static fn (LineItemDto $item): array => [ $item->localId, $item->unitPrice * $item->quantity, $item->type ],
             $items,
         );
     }
 
     private function lineItem(string $id, string $label, float $total, string|null $parentId = null): OrderLineItemEntity
     {
-        $taxes = new CalculatedTaxCollection([new CalculatedTax(round($total * 21 / 121, 2), 21.0, $total)]);
+        $taxes = new CalculatedTaxCollection([ new CalculatedTax(round($total * 21 / 121, 2), 21.0, $total) ]);
         $item  = new OrderLineItemEntity();
         $item->setId($id);
         if (null !== $parentId) {

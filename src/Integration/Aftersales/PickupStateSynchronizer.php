@@ -127,12 +127,12 @@ final readonly class PickupStateSynchronizer
 
     private function shouldTransition(string $current, string $target): bool
     {
-        if ($target === $current || in_array($current, ['returned', 'cancelled'], true)) {
+        if ($target === $current || in_array($current, [ 'returned', 'cancelled' ], true)) {
             return false;
         }
 
         return 'returned_partially' !== $current
-            || !in_array($target, ['shipped', 'shipped_partially'], true);
+            || !in_array($target, [ 'shipped', 'shipped_partially' ], true);
     }
 
     private function transition(string $deliveryId, string $current, string $target, Context $context): void
@@ -140,8 +140,8 @@ final readonly class PickupStateSynchronizer
         $syncContext = clone $context;
         $syncContext->addExtension('pcp_remote_sync', new ArrayStruct());
 
-        if (in_array($target, ['returned', 'returned_partially'], true)
-            && !in_array($current, ['shipped', 'shipped_partially', 'returned_partially'], true)) {
+        if (in_array($target, [ 'returned', 'returned_partially' ], true)
+            && !in_array($current, [ 'shipped', 'shipped_partially', 'returned_partially' ], true)) {
             $this->states->transition(
                 new Transition('order_delivery', $deliveryId, 'ship', 'stateId'),
                 $syncContext,

@@ -21,7 +21,7 @@ final class SdkResponseCompatibility
     public const MIDDLEWARE = 'pcp_sdk_response_compatibility';
 
     /** Properties the SDK can only read with content. */
-    private const EMPTY_PROPERTIES = ['paymentProduct3392SpecificInput'];
+    private const EMPTY_PROPERTIES = [ 'paymentProduct3392SpecificInput' ];
 
     /** @return callable(callable): callable */
     public static function middleware(): callable

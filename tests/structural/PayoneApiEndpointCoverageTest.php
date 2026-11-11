@@ -51,15 +51,15 @@ final class PayoneApiEndpointCoverageTest extends TestCase
     /** @return iterable<string, array{class-string, class-string}> */
     public static function apiClientProvider(): iterable
     {
-        yield 'authentication' => [AuthenticationApiClient::class, AuthenticationGatewayInterface::class];
-        yield 'checkout' => [CheckoutApiClient::class, CheckoutGatewayInterface::class];
-        yield 'commerce case' => [CommerceCaseApiClient::class, CommerceCaseGatewayInterface::class];
+        yield 'authentication' => [ AuthenticationApiClient::class, AuthenticationGatewayInterface::class ];
+        yield 'checkout' => [ CheckoutApiClient::class, CheckoutGatewayInterface::class ];
+        yield 'commerce case' => [ CommerceCaseApiClient::class, CommerceCaseGatewayInterface::class ];
         yield 'order management' => [
             OrderManagementCheckoutActionsApiClient::class,
             OrderManagementGatewayInterface::class,
         ];
-        yield 'payment execution' => [PaymentExecutionApiClient::class, PaymentExecutionGatewayInterface::class];
-        yield 'payment information' => [PaymentInformationApiClient::class, PaymentInformationGatewayInterface::class];
-        yield 'payment intent' => [PaymentIntentApiClient::class, PaymentIntentGatewayInterface::class];
+        yield 'payment execution' => [ PaymentExecutionApiClient::class, PaymentExecutionGatewayInterface::class ];
+        yield 'payment information' => [ PaymentInformationApiClient::class, PaymentInformationGatewayInterface::class ];
+        yield 'payment intent' => [ PaymentIntentApiClient::class, PaymentIntentGatewayInterface::class ];
     }
 }

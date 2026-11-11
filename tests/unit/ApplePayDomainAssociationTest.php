@@ -21,7 +21,7 @@ class ApplePayDomainAssociationTest extends TestCase
     public function testProfilesWithoutAFileServeNothing(): void
     {
         // Profiles saved before the setting existed have no domainAssociation key.
-        $config = (new ApplePayExtraConfigDenormalizer())->denormalize(['merchantIdentifier' => 'merchant.shop'], ApplePayExtraConfig::class);
+        $config = (new ApplePayExtraConfigDenormalizer())->denormalize([ 'merchantIdentifier' => 'merchant.shop' ], ApplePayExtraConfig::class);
 
         self::assertNull((new ApplePayDomainAssociation())->content($config));
         self::assertNull((new ApplePayDomainAssociation())->content($this->config(" \n")));
@@ -39,6 +39,6 @@ class ApplePayDomainAssociationTest extends TestCase
 
     private function config(string $file): ApplePayExtraConfig
     {
-        return new ApplePayExtraConfig('merchant.shop', 'Shop', 'shop.example', ['visa'], $file);
+        return new ApplePayExtraConfig('merchant.shop', 'Shop', 'shop.example', [ 'visa' ], $file);
     }
 }

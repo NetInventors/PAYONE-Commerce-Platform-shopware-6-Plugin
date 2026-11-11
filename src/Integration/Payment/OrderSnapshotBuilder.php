@@ -31,7 +31,7 @@ final readonly class OrderSnapshotBuilder
 
     public function load(string $id, Context $context): OrderTransactionEntity
     {
-        $criteria = new Criteria([$id]);
+        $criteria = new Criteria([ $id ]);
 
         foreach ([
             'stateMachineState',

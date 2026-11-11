@@ -21,7 +21,7 @@ final readonly class PaymentStatusSubscriber implements EventSubscriberInterface
     #[\Override]
     public static function getSubscribedEvents(): array
     {
-        return [CheckoutFinishPageLoadedEvent::class => 'finish'];
+        return [ CheckoutFinishPageLoadedEvent::class => 'finish' ];
     }
 
     public function finish(CheckoutFinishPageLoadedEvent $event): void
@@ -36,7 +36,7 @@ final readonly class PaymentStatusSubscriber implements EventSubscriberInterface
             new ArrayStruct(
                 [
                     'state' => $record['state'],
-                    'url'   => $this->router->generate('frontend.pcp.status', ['transactionId' => $record['order_transaction_id']]),
+                    'url'   => $this->router->generate('frontend.pcp.status', [ 'transactionId' => $record['order_transaction_id'] ]),
                 ],
             ),
         );

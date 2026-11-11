@@ -208,8 +208,8 @@ trait WebhookFlowTests
         $this->mapped();
         $this->db->update(
             'order_transaction',
-            ['state_id' => $this->stateIds['refunded_partially']],
-            ['id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX)],
+            [ 'state_id' => $this->stateIds['refunded_partially'] ],
+            [ 'id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX) ],
         );
 
         $this->states->apply(
@@ -233,7 +233,7 @@ trait WebhookFlowTests
         $processor = $this->webhooks($logger);
         $reject    = function () use ($processor): void {
             // The endpoint is public, so anyone can send these without a valid key or signature.
-            foreach (['', 'unknown-key', 'test-key'] as $keyId) {
+            foreach ([ '', 'unknown-key', 'test-key' ] as $keyId) {
                 $this->assertThrows(
                     fn () => $processor->process('{}', $keyId, 'invalid'),
                     \InvalidArgumentException::class,
@@ -273,7 +273,7 @@ trait WebhookFlowTests
         $secrets = fn (string $keyId): array => array_column($keys->candidates($keyId), 'secret');
 
         self::assertContains('inherited-key-secret', $secrets('test-key'));
-        self::assertSame(['own-key-secret'], $secrets('own-key'));
+        self::assertSame([ 'own-key-secret' ], $secrets('own-key'));
         self::assertSame([], $secrets('unknown-key'));
     }
     public function testWebhookSignatureAndMerchantAreCheckedBeforePersisting(): void

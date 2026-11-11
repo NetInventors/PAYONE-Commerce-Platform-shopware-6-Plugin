@@ -13,7 +13,7 @@ use Symfony\Component\Serializer\Exception\NotEncodableValueException;
 use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 
 // PAYONE cannot authenticate against the Admin API, the HMAC signature is checked by the WebhookProcessor instead.
-#[Route(defaults: ['_routeScope' => ['api'], 'auth_required' => false])]
+#[Route(defaults: [ '_routeScope' => [ 'api' ], 'auth_required' => false ])]
 final class WebhookController extends AbstractController
 {
     public function __construct(
@@ -24,7 +24,7 @@ final class WebhookController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/webhook',
         name: 'api.action.payone_commerce_platform.webhook',
-        methods: ['POST'],
+        methods: [ 'POST' ],
     )]
     public function receive(Request $request): Response
     {
@@ -54,7 +54,7 @@ final class WebhookController extends AbstractController
             return new Response(
                 'Webhook processing is temporarily unavailable.',
                 503,
-                ['Retry-After' => '2'],
+                [ 'Retry-After' => '2' ],
             );
         }
     }

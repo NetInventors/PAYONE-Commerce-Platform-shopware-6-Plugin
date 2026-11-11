@@ -179,7 +179,7 @@ final readonly class CheckoutSynchronizer
     {
         // The state sync leaves a failure to Shopware while the customer can still return. If the customer
         // never does, the failure has to be applied as soon as the window ends, not by the daily sync.
-        $windowEnd = in_array($state, ['failed', 'cancelled'], true)
+        $windowEnd = in_array($state, [ 'failed', 'cancelled' ], true)
             ? $this->transactions->returnWindowEnd($record['order_transaction_id'])
             : null;
 
@@ -188,7 +188,7 @@ final readonly class CheckoutSynchronizer
         }
 
         $utc     = new \DateTimeZone('UTC');
-        $pending = in_array($state, ['pending', 'unknown'], true)
+        $pending = in_array($state, [ 'pending', 'unknown' ], true)
             || $this->operations->hasPending($record['order_transaction_id']);
         // An authorization stays unresolved until it is captured or cancelled. Those go through the plugin's
         // own operations (polled every minute above) or webhooks, so an hourly check is enough otherwise.
@@ -212,7 +212,7 @@ final readonly class CheckoutSynchronizer
 
         return is_array($parts)
             && 'https' === ($parts['scheme'] ?? '')
-            && !in_array($parts['host'] ?? null, [null, '', '0'], true)
+            && !in_array($parts['host'] ?? null, [ null, '', '0' ], true)
             && !isset($parts['user'])
             && !isset($parts['pass'])
             && !preg_match('/[\x00-\x20\x7f]/', $url);

@@ -161,7 +161,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             $this->logFailure(
                 $pending ? 'PAYONE payment failed, transaction remains pending.' : 'PAYONE payment failed.',
                 $error,
-                ['order_transaction_id' => $transaction->getOrderTransactionId()],
+                [ 'order_transaction_id' => $transaction->getOrderTransactionId() ],
                 $pending || $error instanceof PaymentInputException,
             );
 
@@ -202,7 +202,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             $this->logFailure(
                 $pending ? 'PAYONE payment finalization failed, transaction remains pending.' : 'PAYONE payment finalization failed.',
                 $error,
-                ['order_transaction_id' => $transaction->getOrderTransactionId()],
+                [ 'order_transaction_id' => $transaction->getOrderTransactionId() ],
                 $pending,
             );
 
@@ -260,7 +260,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         }
         $this->services->logger->warning(
             'PAYONE payment was rejected.',
-            ['order_transaction_id' => $transactionId, 'state' => $record['state']],
+            [ 'order_transaction_id' => $transactionId, 'state' => $record['state'] ],
         );
 
         throw PaymentException::asyncProcessInterrupted($transactionId, $message);

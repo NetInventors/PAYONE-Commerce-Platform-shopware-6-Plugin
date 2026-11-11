@@ -211,7 +211,7 @@ final readonly class WebhookProcessor
                         } else {
                             $this->store->update(
                                 $record['order_transaction_id'],
-                                ['next_sync_at' => TransactionStore::now()],
+                                [ 'next_sync_at' => TransactionStore::now() ],
                             );
                         }
                         $this->connection->insert(
@@ -251,12 +251,12 @@ final readonly class WebhookProcessor
         $since  = (new \DateTime('-5 minutes'))->format(Defaults::STORAGE_DATE_TIME_FORMAT);
         $logged = $this->connection->fetchOne(
             'SELECT 1 FROM payone_commerce_platform_log WHERE type = :type AND created_at >= :since AND message = :message LIMIT 1',
-            ['type' => 'webhook', 'since' => $since, 'message' => self::REJECTION_MESSAGE],
+            [ 'type' => 'webhook', 'since' => $since, 'message' => self::REJECTION_MESSAGE ],
         );
 
         if (false !== $logged) {
             return;
         }
-        $this->logger->warning(self::REJECTION_MESSAGE, ['type' => 'webhook', 'body_bytes' => $bodyBytes]);
+        $this->logger->warning(self::REJECTION_MESSAGE, [ 'type' => 'webhook', 'body_bytes' => $bodyBytes ]);
     }
 }

@@ -22,9 +22,9 @@ trait PaymentMethodFlowTests
     {
         // A mistyped IBAN is normal customer behaviour, not a plugin error.
         $this->profile->setTechnicalName('pcp_debit');
-        $this->profile->setExtraConfig(['creditorId' => 'DE98ZZZ09999999999']);
+        $this->profile->setExtraConfig([ 'creditorId' => 'DE98ZZZ09999999999' ]);
 
-        $log = $this->failedDebitValidation(['iban' => 'DE70120300000111111113', 'accountHolder' => 'Test Customer', 'mandateAccepted' => '1']);
+        $log = $this->failedDebitValidation([ 'iban' => 'DE70120300000111111113', 'accountHolder' => 'Test Customer', 'mandateAccepted' => '1' ]);
 
         self::assertTrue($log->hasWarningThatContains('PAYONE payment validation failed.'));
         self::assertFalse($log->hasErrorRecords());
@@ -34,9 +34,9 @@ trait PaymentMethodFlowTests
     {
         // The merchant has to act: no creditor ID configured for SEPA direct debit.
         $this->profile->setTechnicalName('pcp_debit');
-        $this->profile->setExtraConfig(['creditorId' => '']);
+        $this->profile->setExtraConfig([ 'creditorId' => '' ]);
 
-        $log = $this->failedDebitValidation(['iban' => 'DE85123456782599100003', 'accountHolder' => 'Test Customer', 'mandateAccepted' => '1']);
+        $log = $this->failedDebitValidation([ 'iban' => 'DE85123456782599100003', 'accountHolder' => 'Test Customer', 'mandateAccepted' => '1' ]);
 
         self::assertTrue($log->hasErrorThatContains('PAYONE payment validation failed.'));
     }
@@ -51,11 +51,11 @@ trait PaymentMethodFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $log     = new TestHandler();
-        $handler = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_debit', $this->handlerServices(new Logger('pcp', [$log])));
+        $handler = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_debit', $this->handlerServices(new Logger('pcp', [ $log ])));
         $input['csrf'] = $this->guard->token($this->request, self::CHANNEL, self::METHOD);
 
         try {
-            $handler->validate(new Cart('test-cart'), new RequestDataBag(['pcpPayment' => $input]), $context);
+            $handler->validate(new Cart('test-cart'), new RequestDataBag([ 'pcpPayment' => $input ]), $context);
             self::fail('Validation must fail.');
         } catch (PaymentException) {
         }
@@ -72,10 +72,10 @@ trait PaymentMethodFlowTests
         $context->method('getSalesChannelId')->willReturn(self::CHANNEL);
         $context->method('getContext')->willReturn(Context::createDefaultContext());
         $log     = new TestHandler();
-        $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [$log])));
+        $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [ $log ])));
 
         try {
-            $handler->validate(new Cart('test-cart'), new RequestDataBag(['pcpPayment' => ['csrf' => 'forged']]), $context);
+            $handler->validate(new Cart('test-cart'), new RequestDataBag([ 'pcpPayment' => [ 'csrf' => 'forged' ] ]), $context);
             self::fail('Validation must fail for a forged CSRF token.');
         } catch (PaymentException $exception) {
             self::assertInstanceOf(AccessDeniedHttpException::class, $exception->getPrevious());
@@ -90,7 +90,7 @@ trait PaymentMethodFlowTests
     public function testPaymentFailureLogsAndChainsTheOriginalException(): void
     {
         $log     = new TestHandler();
-        $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [$log])));
+        $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [ $log ])));
 
         try {
             // No CSRF token in the payload: the orchestrator rejects the request before contacting PAYONE.
@@ -151,7 +151,7 @@ trait PaymentMethodFlowTests
         $token  = '{"protocolVersion":"ECv2","signedMessage":"encrypted-test-data"}';
         $method = \PayoneCommercePlatform\Shopware6\Tests\Unit\PaymentHandlerFactory::create('pcp_google_pay')->buildPaymentMethod(new \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentMethodContext(
             $profile,
-            ['walletToken' => $token],
+            [ 'walletToken' => $token ],
             $this->request,
             'https://shop.example/return',
             'reference',

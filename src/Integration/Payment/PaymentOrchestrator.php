@@ -67,7 +67,7 @@ final readonly class PaymentOrchestrator
         $configured  = $this->settings->environment($order->getSalesChannelId())->value;
         $environment = $this->store->get($id)['environment'] ?? $configured;
 
-        if (in_array(Environment::Live->value, [$environment, $configured], true) && !str_starts_with($returnUrl, 'https://')) {
+        if (in_array(Environment::Live->value, [ $environment, $configured ], true) && !str_starts_with($returnUrl, 'https://')) {
             throw new \InvalidArgumentException('Live payment return URL requires HTTPS.');
         }
         $this->store->ensure(
@@ -91,13 +91,13 @@ final readonly class PaymentOrchestrator
                 $gateway = $this->gateways->forTransaction($record, $context);
 
                 // pay() for a failed attempt means Shopware reopened the transaction for a retry.
-                if (in_array($record['state'], ['failed', 'rejected', 'cancelled'], true)) {
+                if (in_array($record['state'], [ 'failed', 'rejected', 'cancelled' ], true)) {
                     // A restart drops the old attempt's PAYONE ids. Confirm with PAYONE first that it really failed,
                     // otherwise a late success could no longer be matched and the customer would pay twice.
                     $this->checkouts->refresh($record, $gateway, $context);
                     $record = $this->store->require($record['order_transaction_id']);
 
-                    if (in_array($record['state'], ['failed', 'rejected', 'cancelled'], true)) {
+                    if (in_array($record['state'], [ 'failed', 'rejected', 'cancelled' ], true)) {
                         // Otherwise a retry after the switch to live would still run against PAYONE's test system.
                         $record  = $this->store->restart($record['order_transaction_id'], $configured);
                         $gateway = $this->gateways->forTransaction($record, $context);
@@ -151,7 +151,7 @@ final readonly class PaymentOrchestrator
                     $record['order_transaction_id'],
                     [
                         'state'        => 'creating',
-                        'snapshot'     => ['requestedItems' => $requestedItems],
+                        'snapshot'     => [ 'requestedItems' => $requestedItems ],
                         'next_sync_at' => TransactionStore::now(),
                     ],
                 );
@@ -189,7 +189,7 @@ final readonly class PaymentOrchestrator
                     $saved = $this->store->require($record['order_transaction_id']);
 
                     if (null !== $saved['checkout_id']) {
-                        $this->store->update($record['order_transaction_id'], ['next_sync_at' => TransactionStore::now()]);
+                        $this->store->update($record['order_transaction_id'], [ 'next_sync_at' => TransactionStore::now() ]);
 
                         throw $error;
                     }

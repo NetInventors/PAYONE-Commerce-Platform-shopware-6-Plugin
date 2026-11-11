@@ -185,7 +185,7 @@ final readonly class AftersalesOperationFactory
         return new PreparedAftersalesOperation(
             $request,
             static fn (): PaymentOperationResultDto => $gateway->paymentExecution()->refund($request),
-            [] === $selection ? ['refundAmount' => $refundAmount] : ['refundAmount' => $refundAmount, 'items' => $selection],
+            [] === $selection ? [ 'refundAmount' => $refundAmount ] : [ 'refundAmount' => $refundAmount, 'items' => $selection ],
         );
     }
 
@@ -271,7 +271,7 @@ final readonly class AftersalesOperationFactory
             $request instanceof CancelOrderRequest  => static fn (): CancellationResultDto => $gateway->orderManagement()->cancel($request),
             default                                 => throw new \LogicException('Unsupported Order Management request.'),
         };
-        $plan = ['items' => []];
+        $plan = [ 'items' => [] ];
 
         foreach ($items as $item) {
             foreach ($checkout->lineItems as $line) {

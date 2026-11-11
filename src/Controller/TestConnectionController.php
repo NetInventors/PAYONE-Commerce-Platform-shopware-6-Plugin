@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route(defaults: ['_routeScope' => ['api']])]
+#[Route(defaults: [ '_routeScope' => [ 'api' ] ])]
 final class TestConnectionController extends AbstractController
 {
     public function __construct(
@@ -39,8 +39,8 @@ final class TestConnectionController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/test-connection',
         name: 'api.action.payone_commerce_platform.test_payment_method_connection',
-        methods: ['POST'],
-        defaults: ['_acl' => ['system_config:update']],
+        methods: [ 'POST' ],
+        defaults: [ '_acl' => [ 'system_config:update' ] ],
     )]
     public function testConnection(Request $request, Context $context): JsonResponse
     {
@@ -55,10 +55,10 @@ final class TestConnectionController extends AbstractController
 
         if (!in_array(
             $environment,
-            ['test', 'live'],
+            [ 'test', 'live' ],
             true,
         )) {
-            return new JsonResponse(['success' => false, 'message' => 'Invalid environment.'], 400);
+            return new JsonResponse([ 'success' => false, 'message' => 'Invalid environment.' ], 400);
         }
         $effectiveConfig = '' !== $paymentMethodId ? $this->paymentProfileResolver->resolveEffectiveConfig(
             $paymentMethodId,
@@ -119,8 +119,8 @@ final class TestConnectionController extends AbstractController
     #[Route(
         path: '/api/_action/payone-commerce-platform/test-connection/all',
         name: 'api.action.payone_commerce_platform.test_all_payment_methods_connection',
-        methods: ['POST'],
-        defaults: ['_acl' => ['system_config:update']],
+        methods: [ 'POST' ],
+        defaults: [ '_acl' => [ 'system_config:update' ] ],
     )]
     public function testAllConnections(Context $context): JsonResponse
     {
@@ -166,7 +166,7 @@ final class TestConnectionController extends AbstractController
             $resultsByProfileId[$profile->getId()] = $result;
         }
 
-        return new JsonResponse(['results' => $resultsByProfileId]);
+        return new JsonResponse([ 'results' => $resultsByProfileId ]);
     }
 
     private function firstNonEmpty(#[\SensitiveParameter] string ...$values): string
@@ -208,15 +208,15 @@ final class TestConnectionController extends AbstractController
                 'authentication.test_connection',
                 new GetAuthenticationTokensRequest($merchantId),
                 static fn (GetAuthenticationTokensRequest $request) => $authentication->createToken($request),
-                ['type' => 'configuration', 'environment' => $environment],
+                [ 'type' => 'configuration', 'environment' => $environment ],
             );
 
-            return ['success' => true];
+            return [ 'success' => true ];
         } catch (PayoneException $exception) {
             $message = 'PAYONE connection failed. Check the credentials and API configuration.';
         }
 
-        return ['success' => false, 'message' => $message];
+        return [ 'success' => false, 'message' => $message ];
     }
 
     /**
