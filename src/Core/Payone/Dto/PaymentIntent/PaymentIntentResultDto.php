@@ -17,7 +17,7 @@ final readonly class PaymentIntentResultDto
         public string|null $paymentId,
         public int|null $paymentProductId,
         public bool|null $requiresApproval,
-        public string|null $returnUrl,
+        public string|null $redirectUrl,
         public bool|null $addressSelectionAtPayPal,
         public bool|null $javaScriptSdkFlow,
         public string|null $payPalTransactionId = null,

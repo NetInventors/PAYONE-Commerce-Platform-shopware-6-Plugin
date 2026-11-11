@@ -11,6 +11,11 @@
             <styles>
                 <style>kebab</style>
                 <style>camel</style>
+
+                <ignore>
+                    <key fqp="true">error.CHECKOUT__VALIDATE_PREPARED_PAYMENT_ERROR</key>
+                    <key fqp="true">error.CHECKOUT__ASYNC_PAYMENT_PROCESS_INTERRUPTED</key>
+                </ignore>
             </styles>
 
             <locales basePath="../../src/Resources/snippet">
