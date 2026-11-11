@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentSettings;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryEntity;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;

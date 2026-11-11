@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 
 /**
  * @psalm-import-type TransactionRecord from TransactionStore

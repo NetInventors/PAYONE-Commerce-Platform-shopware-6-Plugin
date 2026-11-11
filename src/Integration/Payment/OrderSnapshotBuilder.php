@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutInputDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\AddressDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDto;
@@ -17,6 +16,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;

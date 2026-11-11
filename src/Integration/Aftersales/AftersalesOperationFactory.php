@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 
-use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\MoneyDto;
@@ -21,6 +20,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\Deliver
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\OrderManagement\ReturnOrderRequest;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\PausePaymentRequest;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\PaymentExecution\RefundPaymentExecutionRequest;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 
 /**

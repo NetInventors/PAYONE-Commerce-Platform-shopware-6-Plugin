@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\ScheduledTask;
 
-use Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTaskCollection;
 use PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionLockedException;
@@ -12,6 +11,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTaskCollection;
 use Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTaskHandler;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 

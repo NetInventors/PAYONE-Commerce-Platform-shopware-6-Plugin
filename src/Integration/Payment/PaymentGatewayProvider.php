@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
+use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use Shopware\Core\Framework\Context;
 
 /**

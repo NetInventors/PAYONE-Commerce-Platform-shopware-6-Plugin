@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
-use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookPayload;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
+use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookPayload;
 
 /**
  * @psalm-type Amounts = array{open?: int|null, collected?: int|null, cancelled?: int|null, refunded?: int|null, chargeback?: int|null}
