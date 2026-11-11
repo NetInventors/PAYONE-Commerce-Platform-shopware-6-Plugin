@@ -22,7 +22,7 @@
                 {% block payone_payment_profile_detail_smart_bar_save %}
                     <sw-button-process
                         :isLoading="isSaving"
-                        :disabled="isSaving || !profile"
+                        :disabled="isSaving || !profile || !canEdit"
                         :processSuccess="processSuccess"
                         variant="primary"
                         size="default"
@@ -61,6 +61,7 @@
                             </sw-tabs-item>
 
                             <sw-tabs-item
+                                v-if="acl.can('pcp_log.viewer')"
                                 :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.log', params: $route.params }"
                                 :title="$t('payone-commerce-platform.payment-profile.detail.tab.log')"
                                 :disabled="isCreateMode"
@@ -70,14 +71,21 @@
                         </sw-tabs>
                     {% endblock %}
 
-                    <router-view
+                    {# Without the right to edit, the whole form is read-only. #}
+                    <fieldset
                         v-if="profile"
-                        :profile="profile"
-                        :isLoading="isLoading"
-                        :isCreateMode="isCreateMode"
-                        :paymentProfileCombinationError="paymentProfileCombinationError"
-                        :extraConfigErrors="extraConfigErrors"
-                    ></router-view>
+                        class="payone-payment-profile-detail__form"
+                        :class="{ 'is--read-only': !canEdit }"
+                        :disabled="!canEdit"
+                    >
+                        <router-view
+                            :profile="profile"
+                            :isLoading="isLoading"
+                            :isCreateMode="isCreateMode"
+                            :paymentProfileCombinationError="paymentProfileCombinationError"
+                            :extraConfigErrors="extraConfigErrors"
+                        ></router-view>
+                    </fieldset>
 
                     <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>
                 </sw-card-view>

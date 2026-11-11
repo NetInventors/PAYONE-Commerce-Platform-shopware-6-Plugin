@@ -29,7 +29,7 @@ const INHERITED_STATUS_FIELDS = [
 Component.register('payone-payment-profile-detail', {
     template,
 
-    inject: ['repositoryFactory'],
+    inject: ['repositoryFactory', 'acl'],
 
     mixins: [
         Mixin.getByName('notification'),
@@ -117,6 +117,10 @@ Component.register('payone-payment-profile-detail', {
             return this.profile.paymentMethod
                 ? this.profile.paymentMethod.name
                 : this.$t('payone-commerce-platform.payment-profile.detail.title');
+        },
+
+        canEdit() {
+            return this.acl.can(this.isCreateMode ? 'pcp_payment_profile.creator' : 'pcp_payment_profile.editor');
         },
 
         hasExtraConfigError() {
@@ -207,6 +211,10 @@ Component.register('payone-payment-profile-detail', {
         },
 
         async onClickSave() {
+            if (!this.canEdit) {
+                return;
+            }
+
             const errorMessages = [];
 
             if (!this.profile.paymentMethodId) {

@@ -1,4 +1,15 @@
 .payone-payment-profile-detail {
+    &__form {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+
+        // Not every control of the administration is a native input, so the fieldset alone does not lock them.
+        &.is--read-only {
+            pointer-events: none;
+        }
+    }
 }
 
 .pcp-payment-profile-detail-log-empty {

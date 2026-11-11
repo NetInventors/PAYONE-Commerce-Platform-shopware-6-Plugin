@@ -27,7 +27,7 @@
                     variant="secondary"
                     size="default"
                     :is-loading="isTestingAll"
-                    :disabled="!total"
+                    :disabled="!total || !acl.can('pcp_payment_profile.editor')"
                     @click="onClickTestAll"
                 >
                     {{ $t('payone-commerce-platform.payment-profile.test-connection.buttonTestAll') }}
@@ -36,6 +36,7 @@
                 <mt-button
                     variant="primary"
                     size="default"
+                    :disabled="!acl.can('pcp_payment_profile.creator')"
                     @click="onClickCreate"
                 >
                     {{ $t('payone-commerce-platform.payment-profile.list.buttonCreate') }}
@@ -56,6 +57,8 @@
                             :columns="columns"
                             :detailRoute="'payone.payment_profile.detail'"
                             :showSelection="false"
+                            :allowEdit="acl.can('pcp_payment_profile.editor')"
+                            :allowDelete="acl.can('pcp_payment_profile.deleter')"
                             :isLoading="isLoading"
                         >
                             {% block payone_payment_profile_list_column_payment_method %}
@@ -124,7 +127,10 @@
 
                             {% block payone_payment_profile_list_more_actions %}
                                 <template #more-actions="{ item }">
-                                    <sw-context-menu-item @click="onContextMenuTestConnection(item)">
+                                    <sw-context-menu-item
+                                        :disabled="!acl.can('pcp_payment_profile.editor')"
+                                        @click="onContextMenuTestConnection(item)"
+                                    >
                                         {{ $t('payone-commerce-platform.payment-profile.test-connection.contextMenuLabel') }}
                                     </sw-context-menu-item>
                                 </template>
@@ -154,6 +160,7 @@
                                 <mt-button
                                     variant="primary"
                                     size="default"
+                                    :disabled="!acl.can('pcp_payment_profile.creator')"
                                     @click="onClickCreate"
                                 >
                                     {{ $t('payone-commerce-platform.payment-profile.list.buttonCreate') }}

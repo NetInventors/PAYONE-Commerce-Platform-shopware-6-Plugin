@@ -6,6 +6,8 @@ const STORAGE_KEY = 'payone-commerce-platform.sidebar-collapsed';
 Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
     template,
 
+    inject: ['acl'],
+
     data() {
         return {
             isCollapsed: localStorage.getItem(STORAGE_KEY) === 'true',
@@ -20,6 +22,7 @@ Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
                     label: this.$t('payone-commerce-platform.sidebar-menu.profiles'),
                     icon: 'regular-credit-card',
                     route: 'payone.payment_profile.list',
+                    privilege: 'pcp_payment_profile.viewer',
                     activeRoutes: [
                         'payone.payment_profile.detail',
                         'payone.payment_profile.detail.base',
@@ -36,11 +39,12 @@ Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
                     label: this.$t('payone-commerce-platform.sidebar-menu.logs'),
                     icon: 'regular-file-text',
                     route: 'payone.commerce_platform_log.list',
+                    privilege: 'pcp_log.viewer',
                     activeRoutes: [
                         'payone.commerce_platform_log.detail',
                     ],
                 },
-            ];
+            ].filter((item) => this.acl.can(item.privilege));
         },
 
         toggleTitle() {
