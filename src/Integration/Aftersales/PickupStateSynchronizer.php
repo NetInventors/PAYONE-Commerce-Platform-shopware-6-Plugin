@@ -58,7 +58,7 @@ final readonly class PickupStateSynchronizer
                 continue;
             }
 
-            $target = $this->targetState($delivery, $items);
+            $target  = $this->targetState($delivery, $items);
             $current = $delivery->getStateMachineState()?->getTechnicalName();
 
             if (null === $current || null === $target || !$this->shouldTransition($current, $target)) {
@@ -81,9 +81,9 @@ final readonly class PickupStateSynchronizer
         }
 
         $fullyProcessed = true;
-        $someProcessed = false;
-        $fullyReturned = true;
-        $someReturned = false;
+        $someProcessed  = false;
+        $fullyReturned  = true;
+        $someReturned   = false;
 
         foreach ($positions as $position) {
             $lineItemId = $position->getOrderLineItemId();
@@ -103,11 +103,11 @@ final readonly class PickupStateSynchronizer
                 }
             }
 
-            $quantity = $position->getQuantity();
+            $quantity       = $position->getQuantity();
             $fullyProcessed = $fullyProcessed && $delivered + $returned >= $quantity;
-            $fullyReturned = $fullyReturned && $returned >= $quantity;
-            $someProcessed = $someProcessed || $delivered + $returned > 0;
-            $someReturned = $someReturned || $returned > 0;
+            $fullyReturned  = $fullyReturned && $returned >= $quantity;
+            $someProcessed  = $someProcessed || $delivered + $returned > 0;
+            $someReturned   = $someReturned || $returned > 0;
         }
 
         if ($fullyReturned) {

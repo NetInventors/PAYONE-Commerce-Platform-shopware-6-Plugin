@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Core\Payone\Adapter\Sdk;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
 use PayoneCommercePlatform\Sdk\ApiClient\AuthenticationApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\CheckoutApiClient;
 use PayoneCommercePlatform\Sdk\ApiClient\CommerceCaseApiClient;
@@ -66,7 +68,7 @@ final readonly class SdkApiClientFactory
         }
         $hosts   = CommunicatorConfiguration::getPredefinedHosts();
         $hostKey = Environment::Test === $credentials->environment ? 'preprod' : 'prod';
-        $handler = \GuzzleHttp\HandlerStack::create();
+        $handler = HandlerStack::create();
         $handler->push($this->exchanges->middleware(), HttpExchangeRecorder::MIDDLEWARE);
         // Pushed last, so it runs outermost: the recorder logs PAYONE's raw answer, the SDK reads the cleaned one.
         $handler->push(SdkResponseCompatibility::middleware(), SdkResponseCompatibility::MIDDLEWARE);
@@ -76,7 +78,7 @@ final readonly class SdkApiClientFactory
             apiSecret: $credentials->apiSecret,
             host: $hosts[$hostKey]['url'],
             integrator: 'NetInventors PayoneCommercePlatform',
-            httpClient: new \GuzzleHttp\Client(
+            httpClient: new Client(
                 [
                     'handler'         => $handler,
                     'connect_timeout' => 5.0,

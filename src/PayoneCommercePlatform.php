@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6;
 
 use Composer\Autoload\ClassLoader;
+use Doctrine\DBAL\Connection;
+use League\Flysystem\FilesystemOperator;
 use NetInventors\Shopware6PluginInstaller\Database\DatabaseUninstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderInstaller;
 use NetInventors\Shopware6PluginInstaller\FlowBuilder\FlowBuilderUninstaller;
@@ -90,9 +92,9 @@ final class PayoneCommercePlatform extends Plugin
         parent::uninstall($uninstallContext);
 
         if (!$uninstallContext->keepUserData()) {
-            $connection = $this->getContainer()->get(\Doctrine\DBAL\Connection::class);
+            $connection = $this->getContainer()->get(Connection::class);
 
-            if (!$connection instanceof \Doctrine\DBAL\Connection) {
+            if (!$connection instanceof Connection) {
                 throw new \RuntimeException('Missing database connection.');
             }
 
@@ -107,7 +109,7 @@ final class PayoneCommercePlatform extends Plugin
             // The profile table is dropped without DAL events, so the Apple Pay certificates and keys go here.
             $files = $this->getContainer()->get('shopware.filesystem.private');
 
-            if ($files instanceof \League\Flysystem\FilesystemOperator) {
+            if ($files instanceof FilesystemOperator) {
                 $files->deleteDirectory('payone-commerce-platform');
             }
         }

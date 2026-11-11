@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Doctrine\DBAL\Connection;
 use PayoneCommercePlatform\Shopware6\ScheduledTask\CleanLogTask;
 use PayoneCommercePlatform\Shopware6\ScheduledTask\CleanLogTaskHandler;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -21,6 +22,6 @@ return static function (ContainerConfigurator $container): void {
             service('payone_commerce_platform_log.repository'),
             service('payone_commerce_platform.plugin_config'),
             service('monolog.logger.payone_commerce_platform'),
-            service(\Doctrine\DBAL\Connection::class),
+            service(Connection::class),
         ]);
 };

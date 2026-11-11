@@ -50,7 +50,7 @@ final readonly class AftersalesOperationFactory
         bool $acceptExecutionFlow,
         array $refundedQuantities = [],
     ): PreparedAftersalesOperation {
-        $caseId = $record['commerce_case_id'] ?? throw new \InvalidArgumentException('Missing PAYONE commerce case.');
+        $caseId     = $record['commerce_case_id'] ?? throw new \InvalidArgumentException('Missing PAYONE commerce case.');
         $checkoutId = $record['checkout_id'] ?? throw new \InvalidArgumentException('Missing PAYONE checkout.');
 
         if ('pause' === $action) {
@@ -220,12 +220,12 @@ final readonly class AftersalesOperationFactory
             $quantities[$item->payoneItemId] = $item->quantity;
         }
 
-        $all = count($items) === count($checkout->lineItems);
+        $all         = count($items) === count($checkout->lineItems);
         $hasDiscount = false;
 
         foreach ($checkout->lineItems as $line) {
-            $quantity = null === $line->payoneItemId ? 0 : $quantities[$line->payoneItemId] ?? 0;
-            $all = $all && $quantity === $line->quantity;
+            $quantity    = null === $line->payoneItemId ? 0 : $quantities[$line->payoneItemId] ?? 0;
+            $all         = $all && $quantity === $line->quantity;
             $hasDiscount = $hasDiscount || ProductType::Discount === $line->type;
         }
 
@@ -233,11 +233,11 @@ final readonly class AftersalesOperationFactory
             throw new \InvalidArgumentException('PAYONE only allows full cart aftersales when a discount is present.');
         }
 
-        $type = $all ? OperationType::Full : OperationType::Partial;
+        $type         = $all ? OperationType::Full : OperationType::Partial;
         $requestItems = $all ? [] : $items;
-        $isFinal = $all || $final;
+        $isFinal      = $all || $final;
         $cancelReason = CancellationReason::tryFrom($reason) ?? CancellationReason::ConsumerRequest;
-        $request = match ($action) {
+        $request      = match ($action) {
             'capture' => new DeliverOrderRequest(
                 $record['merchant_id'],
                 $caseId,
@@ -247,7 +247,7 @@ final readonly class AftersalesOperationFactory
                 $requestItems,
                 $isFinal ? CancellationReason::OrderShippedInFull : null,
             ),
-            'refund' => new ReturnOrderRequest(
+            'refund'  => new ReturnOrderRequest(
                 $record['merchant_id'],
                 $caseId,
                 $checkoutId,
@@ -255,7 +255,7 @@ final readonly class AftersalesOperationFactory
                 $requestItems,
                 $reason ?: 'Customer return',
             ),
-            'cancel' => new CancelOrderRequest(
+            'cancel'  => new CancelOrderRequest(
                 $record['merchant_id'],
                 $caseId,
                 $checkoutId,
@@ -263,13 +263,13 @@ final readonly class AftersalesOperationFactory
                 $requestItems,
                 $cancelReason,
             ),
-            default => throw new \InvalidArgumentException('Invalid Order Management action.'),
+            default   => throw new \InvalidArgumentException('Invalid Order Management action.'),
         };
         $call = match (true) {
             $request instanceof DeliverOrderRequest => static fn (): DeliveryResultDto => $gateway->orderManagement()->deliver($request),
-            $request instanceof ReturnOrderRequest => static fn (): RefundResultDto => $gateway->orderManagement()->return($request),
-            $request instanceof CancelOrderRequest => static fn (): CancellationResultDto => $gateway->orderManagement()->cancel($request),
-            default => throw new \LogicException('Unsupported Order Management request.'),
+            $request instanceof ReturnOrderRequest  => static fn (): RefundResultDto => $gateway->orderManagement()->return($request),
+            $request instanceof CancelOrderRequest  => static fn (): CancellationResultDto => $gateway->orderManagement()->cancel($request),
+            default                                 => throw new \LogicException('Unsupported Order Management request.'),
         };
         $plan = ['items' => []];
 

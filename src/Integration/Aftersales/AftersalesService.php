@@ -7,6 +7,7 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutRequest;
 use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutBinding;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
@@ -115,13 +116,13 @@ final readonly class AftersalesService
                     static fn (GetCheckoutRequest $request) => $gateway->checkout()->get($request),
                     $this->payments->logContext($record),
                 );
-                $checkout = \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutBinding::bind($checkout, $record['snapshot']);
+                $checkout = CheckoutBinding::bind($checkout, $record['snapshot']);
                 $this->payments->saveCheckout(
                     $record,
                     $checkout,
                     $context,
                 );
-                $record = $this->store->require($record['order_transaction_id']);
+                $record   = $this->store->require($record['order_transaction_id']);
                 $prepared = $this->operationFactory->create(
                     $record,
                     $checkout,

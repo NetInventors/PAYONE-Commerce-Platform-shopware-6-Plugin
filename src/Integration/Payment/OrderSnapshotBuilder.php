@@ -14,6 +14,7 @@ use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethod
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\BusinessRelation;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\CommerceCase\CreateCommerceCaseRequest;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Framework\Context;
@@ -124,7 +125,7 @@ final readonly class OrderSnapshotBuilder
             $items[] = new LineItemDto(
                 $item->getId(),
                 isset($payload['productNumber']) ? mb_substr(
-                    \PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData::string($payload, 'productNumber'),
+                    ArrayData::string($payload, 'productNumber'),
                     0,
                     50,
                 ) : null,
