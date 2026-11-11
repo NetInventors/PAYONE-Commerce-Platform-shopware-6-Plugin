@@ -2,18 +2,26 @@
 
 declare(strict_types=1);
 
+use PayoneCommercePlatform\Shopware6\Controller\PluginConfigController;
 use PayoneCommercePlatform\Shopware6\Controller\TestConnectionController;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
 use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
+use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $container): void {
-    $container->services()
-        ->set(TestConnectionController::class)
+    $services = $container->services();
+
+    $services->set(PluginConfigController::class)
+        ->public()
+        ->call('setContainer', [ service('service_container') ])
+        ->args([ service(SystemConfigService::class) ]);
+
+    $services->set(TestConnectionController::class)
         ->public()
         ->call('setContainer', [ service('service_container') ])
         ->args([

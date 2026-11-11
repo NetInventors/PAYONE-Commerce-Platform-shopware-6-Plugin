@@ -40,7 +40,7 @@ final class TestConnectionController extends AbstractController
         path: '/api/_action/payone-commerce-platform/test-connection',
         name: 'api.action.payone_commerce_platform.test_payment_method_connection',
         methods: [ 'POST' ],
-        defaults: [ '_acl' => [ 'system_config:update' ] ],
+        defaults: [ '_acl' => [ 'payone_commerce_platform_payment_profile:update' ] ],
     )]
     public function testConnection(Request $request, Context $context): JsonResponse
     {
@@ -120,7 +120,7 @@ final class TestConnectionController extends AbstractController
         path: '/api/_action/payone-commerce-platform/test-connection/all',
         name: 'api.action.payone_commerce_platform.test_all_payment_methods_connection',
         methods: [ 'POST' ],
-        defaults: [ '_acl' => [ 'system_config:update' ] ],
+        defaults: [ '_acl' => [ 'payone_commerce_platform_payment_profile:update' ] ],
     )]
     public function testAllConnections(Context $context): JsonResponse
     {

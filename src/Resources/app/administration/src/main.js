@@ -1,3 +1,4 @@
+import './acl';
 import './directives';
 import './services';
 import './store';

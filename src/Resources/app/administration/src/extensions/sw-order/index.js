@@ -284,7 +284,7 @@ Shopware.Component.register('pcp-order-tab', {
                 let logs;
 
                 try {
-                    logs = await this.loadLogs(orderId);
+                    logs = this.acl.can('pcp_log.viewer') ? await this.loadLogs(orderId) : [];
                 } catch {
                     logs = [];
                 }

@@ -3,7 +3,7 @@
 
     {% block payone_commerce_platform_payment_method_profiles_card %}
         <payone-commerce-platform-payment-method-profiles
-            v-if="!isNewPaymentMethod"
+            v-if="!isNewPaymentMethod && acl.can('pcp_payment_profile.viewer')"
             :payment-method-id="paymentMethod.id"
         ></payone-commerce-platform-payment-method-profiles>
     {% endblock %}

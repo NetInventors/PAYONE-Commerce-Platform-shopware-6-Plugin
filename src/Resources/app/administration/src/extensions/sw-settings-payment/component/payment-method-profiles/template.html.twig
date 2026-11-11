@@ -19,6 +19,7 @@
 
                     {% block payone_commerce_platform_payment_method_profiles_delete_button %}
                         <mt-button
+                            v-if="acl.can('pcp_payment_profile.deleter')"
                             :disabled="deleteButtonDisabled"
                             square
                             size="small"
@@ -96,11 +97,15 @@
                                 {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.contextMenuOpen') }}
                             </sw-context-menu-item>
 
-                            <sw-context-menu-item @click="onContextMenuTestConnection(item)">
+                            <sw-context-menu-item
+                                :disabled="!acl.can('pcp_payment_profile.editor')"
+                                @click="onContextMenuTestConnection(item)"
+                            >
                                 {{ $t('payone-commerce-platform.payment-profile.test-connection.contextMenuLabel') }}
                             </sw-context-menu-item>
 
                             <sw-context-menu-item
+                                v-if="acl.can('pcp_payment_profile.deleter')"
                                 variant="danger"
                                 @click="onDelete(item.id)"
                             >

@@ -567,5 +567,15 @@
                 "automatic": "Automatic"
             }
         }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "pcp_payment_profile": {
+                "label": "PAYONE Commerce payment profiles"
+            },
+            "pcp_log": {
+                "label": "PAYONE Commerce log"
+            }
+        }
     }
 }

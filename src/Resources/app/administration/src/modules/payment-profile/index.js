@@ -23,10 +23,16 @@ Shopware.Module.register('payone-payment_profile', {
         list: {
             component: 'payone-payment-profile-list',
             path: 'list',
+            meta: {
+                privilege: 'pcp_payment_profile.viewer',
+            },
         },
         detail: {
             component: 'payone-payment-profile-detail',
             path: 'detail/:id',
+            meta: {
+                privilege: 'pcp_payment_profile.viewer',
+            },
             redirect: {
                 name: 'payone.payment_profile.detail.base',
             },
@@ -50,6 +56,7 @@ Shopware.Module.register('payone-payment_profile', {
                     path: 'log',
                     meta: {
                         parentPath: 'payone.payment_profile.list',
+                        privilege: 'pcp_log.viewer',
                     },
                 },
             },
@@ -57,6 +64,9 @@ Shopware.Module.register('payone-payment_profile', {
         create: {
             component: 'payone-payment-profile-detail',
             path: 'create',
+            meta: {
+                privilege: 'pcp_payment_profile.creator',
+            },
             redirect: {
                 name: 'payone.payment_profile.create.base',
             },
@@ -80,6 +90,7 @@ Shopware.Module.register('payone-payment_profile', {
                     path: 'log',
                     meta: {
                         parentPath: 'payone.payment_profile.list',
+                        privilege: 'pcp_log.viewer',
                     },
                 },
             },
@@ -92,5 +103,6 @@ Shopware.Module.register('payone-payment_profile', {
         icon: 'regular-credit-card',
         label: 'payone-commerce-platform.settings-item.label',
         backgroundEnabled: false,
+        privilege: 'pcp_payment_profile.viewer',
     },
 });

@@ -7,7 +7,7 @@ const { Criteria }         = Shopware.Data;
 Component.register('payone-payment-profile-list', {
     template,
 
-    inject: ['repositoryFactory', 'PayoneCommercePlatformTestConnectionService'],
+    inject: ['repositoryFactory', 'PayoneCommercePlatformTestConnectionService', 'acl'],
 
     mixins: [
         Mixin.getByName('notification'),

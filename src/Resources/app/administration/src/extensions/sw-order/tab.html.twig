@@ -53,7 +53,7 @@
                     <th>{{ $t('pcpAdmin.profileLabel') }}</th>
                     <td>
                         <router-link
-                            v-if="transaction.profileId"
+                            v-if="transaction.profileId && acl.can('pcp_payment_profile.viewer')"
                             :to="{
                                 name: 'payone.payment_profile.detail.base',
                                 params: { id: transaction.profileId },
@@ -188,7 +188,7 @@
     </mt-card>
 
     <mt-card
-        v-if="!loading"
+        v-if="!loading && acl.can('pcp_log.viewer')"
         position-identifier="payone-commerce-platform-order-api-log"
         :title="$t('pcpAdmin.logs.apiTitle')"
     >
@@ -239,7 +239,7 @@
     </mt-card>
 
     <mt-card
-        v-if="!loading"
+        v-if="!loading && acl.can('pcp_log.viewer')"
         position-identifier="payone-commerce-platform-order-status-log"
         :title="$t('pcpAdmin.logs.statusTitle')"
     >

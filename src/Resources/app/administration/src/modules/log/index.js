@@ -15,12 +15,16 @@ Shopware.Module.register('payone-commerce_platform_log', {
         list: {
             component: 'payone-commerce-platform-log-list',
             path: 'list',
+            meta: {
+                privilege: 'pcp_log.viewer',
+            },
         },
         detail: {
             component: 'payone-commerce-platform-log-detail',
             path: 'detail/:id',
             meta: {
                 parentPath: 'payone.commerce_platform_log.list',
+                privilege: 'pcp_log.viewer',
             },
         },
     },
