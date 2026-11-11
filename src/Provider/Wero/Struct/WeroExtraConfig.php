@@ -9,7 +9,7 @@ use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 final readonly class WeroExtraConfig implements PcpExtraConfigInterface
 {
     /** Billing countries PAYONE accepts Wero for. */
-    public const DEFAULT_ALLOWED_COUNTRIES = ['DE', 'BE'];
+    public const DEFAULT_ALLOWED_COUNTRIES = [ 'DE', 'BE' ];
 
     /**
      * @param list<string> $allowedCountries billing country ISO codes

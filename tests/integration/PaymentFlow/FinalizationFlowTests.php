@@ -27,7 +27,7 @@ trait FinalizationFlowTests
         $log = new TestHandler();
 
         try {
-            $this->handler(new Logger('pcp', [$log]))->finalize(
+            $this->handler(new Logger('pcp', [ $log ]))->finalize(
                 $this->request,
                 new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
                 Context::createDefaultContext(),
@@ -49,17 +49,17 @@ trait FinalizationFlowTests
         // must reach Shopware, otherwise the customer sees the order confirmation for an unpaid order.
         $rejected = $this->checkout('REJECTED', redirect: false);
         $this->cases->method('create')->willReturn(
-            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$rejected], null),
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [ $rejected ], null),
         );
         $this->checkouts->method('get')->willReturn($rejected);
         $this->request->request->set(
             'pcpPayment',
-            ['csrf' => $this->guard->token($this->request, self::CHANNEL, self::METHOD)],
+            [ 'csrf' => $this->guard->token($this->request, self::CHANNEL, self::METHOD) ],
         );
         $log = new TestHandler();
 
         try {
-            $this->handler(new Logger('pcp', [$log]))->pay(
+            $this->handler(new Logger('pcp', [ $log ]))->pay(
                 $this->request,
                 new PaymentTransactionStruct(self::TX, 'https://shop.example/return'),
                 Context::createDefaultContext(),
@@ -79,12 +79,12 @@ trait FinalizationFlowTests
     {
         $pending = $this->checkout('PENDING_CAPTURE', redirect: false);
         $this->cases->method('create')->willReturn(
-            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$pending], null),
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [ $pending ], null),
         );
         $this->checkouts->method('get')->willReturn($pending);
         $this->request->request->set(
             'pcpPayment',
-            ['csrf' => $this->guard->token($this->request, self::CHANNEL, self::METHOD)],
+            [ 'csrf' => $this->guard->token($this->request, self::CHANNEL, self::METHOD) ],
         );
 
         self::assertNull($this->handler()->pay(
@@ -123,7 +123,7 @@ trait FinalizationFlowTests
         self::assertSame('open', $this->coreState());
         $windowEnd = $this->db->fetchOne(
             'SELECT return_pending_until FROM payone_commerce_platform_transaction WHERE order_transaction_id = ?',
-            [Uuid::fromHexToBytes(self::TX)],
+            [ Uuid::fromHexToBytes(self::TX) ],
         );
         self::assertSame($windowEnd, $this->store->get(self::TX)['next_sync_at']);
     }
@@ -172,11 +172,11 @@ trait FinalizationFlowTests
     public function testFinalizeTimeoutDoesNotReplaceAConfirmedChargebackWithFailure(): void
     {
         $this->mapped();
-        $this->store->update(self::TX, ['state' => 'chargeback']);
+        $this->store->update(self::TX, [ 'state' => 'chargeback' ]);
         $this->db->update(
             'order_transaction',
-            ['state_id' => $this->stateIds['chargeback']],
-            ['id' => Uuid::fromHexToBytes(self::TX)],
+            [ 'state_id' => $this->stateIds['chargeback'] ],
+            [ 'id' => Uuid::fromHexToBytes(self::TX) ],
         );
         $this->checkouts->expects(self::once())->method('get')->willThrowException($this->timeout());
         $handler = new PayPalV2PaymentHandler($this->handlerServices());
@@ -193,8 +193,8 @@ trait FinalizationFlowTests
         $this->mapped();
         $this->db->update(
             'payone_commerce_platform_transaction',
-            ['created_at' => '2026-08-01 00:00:00.000'],
-            ['order_transaction_id' => Uuid::fromHexToBytes(self::TX)],
+            [ 'created_at' => '2026-08-01 00:00:00.000' ],
+            [ 'order_transaction_id' => Uuid::fromHexToBytes(self::TX) ],
         );
         $this->payments->saveCheckout(
             $this->store->get(self::TX),
@@ -224,13 +224,13 @@ trait FinalizationFlowTests
 
             return (int) $this->db->fetchOne(
                 'SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(3), next_sync_at) FROM payone_commerce_platform_transaction WHERE order_transaction_id = ?',
-                [Uuid::fromHexToBytes(self::TX)],
+                [ Uuid::fromHexToBytes(self::TX) ],
             );
         };
 
         self::assertGreaterThan(3500, $secondsToSync());
         self::assertSame('authorized', $this->store->get(self::TX)['state']);
-        $this->operations->create(Uuid::randomHex(), self::TX, 'capture', str_repeat('0', 64), ['items' => [self::ITEM => 1]], [], 'accepted');
+        $this->operations->create(Uuid::randomHex(), self::TX, 'capture', str_repeat('0', 64), [ 'items' => [ self::ITEM => 1 ] ], [], 'accepted');
         self::assertLessThanOrEqual(60, $secondsToSync());
     }
 }

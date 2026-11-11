@@ -278,7 +278,7 @@ final class CheckoutSnapshot
 
         if (in_array(
             $status,
-            ['CANCELLED', 'REVERSED'],
+            [ 'CANCELLED', 'REVERSED' ],
             true,
         )
             // Without the guard an empty summary of a 0 € order counts as fully cancelled.

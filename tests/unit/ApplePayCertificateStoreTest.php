@@ -27,7 +27,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testCertificateAsDownloadedFromAppleAndAMatchingKeyMakeTheProfileUsable(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         // Apple hands out the certificate as DER (.cer).
         $this->store->saveCertificate(self::PROFILE, ApplePayCertificateFactory::der($certificate));
         $this->store->savePrivateKey(self::PROFILE, $key, '');
@@ -42,7 +42,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testStatusNeverContainsCertificateOrKey(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         $this->store->saveCertificate(self::PROFILE, $certificate);
         $this->store->savePrivateKey(self::PROFILE, $key, '');
 
@@ -53,7 +53,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testAPassphraseIsOnlyNeededForTheUploadAndNotKept(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair('secret');
         $this->store->saveCertificate(self::PROFILE, $certificate);
 
         try {
@@ -71,8 +71,8 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testMismatchedOrExpiredPairsAreNotUsable(): void
     {
-        [$certificate] = ApplePayCertificateFactory::pair();
-        [, $otherKey]  = ApplePayCertificateFactory::pair();
+        [ $certificate ] = ApplePayCertificateFactory::pair();
+        [ , $otherKey ]  = ApplePayCertificateFactory::pair();
         $this->store->saveCertificate(self::PROFILE, $certificate);
         $this->store->savePrivateKey(self::PROFILE, $otherKey, '');
 
@@ -80,7 +80,7 @@ class ApplePayCertificateStoreTest extends TestCase
         self::assertFalse($this->store->isUsable(self::PROFILE));
 
         // Valid for zero days, so it expires the moment it is issued.
-        [$expired] = ApplePayCertificateFactory::pair(days: 0);
+        [ $expired ] = ApplePayCertificateFactory::pair(days: 0);
         $this->expectExceptionMessage('certificateExpired');
         $this->store->saveCertificate(self::PROFILE, $expired);
     }
@@ -88,11 +88,11 @@ class ApplePayCertificateStoreTest extends TestCase
     public function testInvalidUploadsAreRejected(): void
     {
         foreach ([
-            ['certificate', 'not a certificate', 'invalidCertificate'],
-            ['certificate', '', 'invalidFile'],
-            ['certificate', str_repeat('A', 65537), 'invalidFile'],
-            ['privateKey', 'not a key', 'invalidPrivateKey'],
-        ] as [$type, $content, $error]) {
+            [ 'certificate', 'not a certificate', 'invalidCertificate' ],
+            [ 'certificate', '', 'invalidFile' ],
+            [ 'certificate', str_repeat('A', 65537), 'invalidFile' ],
+            [ 'privateKey', 'not a key', 'invalidPrivateKey' ],
+        ] as [ $type, $content, $error ]) {
             try {
                 'certificate' === $type
                     ? $this->store->saveCertificate(self::PROFILE, $content)
@@ -107,7 +107,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testUploadsNamingAServerFileAreRejectedWithoutReadingIt(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair('secret');
         $local               = new LocalFilesystem();
         $directory           = sys_get_temp_dir() . '/pcp-apple-test-' . bin2hex(random_bytes(4));
         $local->dumpFile($directory . '/merchant_id.pem', $certificate);
@@ -115,11 +115,11 @@ class ApplePayCertificateStoreTest extends TestCase
 
         try {
             foreach ([
-                ['certificate', 'file://' . $directory . '/merchant_id.pem', '', 'invalidCertificate'],
-                ['privateKey', 'file://' . $directory . '/merchant_id.key', 'secret', 'invalidPrivateKey'],
-                ['privateKey', 'file://' . $directory . '/merchant_id.key', 'wrong', 'invalidPrivateKey'],
-                ['privateKey', 'file://' . $directory . '/missing.key', 'wrong', 'invalidPrivateKey'],
-            ] as [$type, $content, $passphrase, $error]) {
+                [ 'certificate', 'file://' . $directory . '/merchant_id.pem', '', 'invalidCertificate' ],
+                [ 'privateKey', 'file://' . $directory . '/merchant_id.key', 'secret', 'invalidPrivateKey' ],
+                [ 'privateKey', 'file://' . $directory . '/merchant_id.key', 'wrong', 'invalidPrivateKey' ],
+                [ 'privateKey', 'file://' . $directory . '/missing.key', 'wrong', 'invalidPrivateKey' ],
+            ] as [ $type, $content, $passphrase, $error ]) {
                 try {
                     'certificate' === $type
                         ? $this->store->saveCertificate(self::PROFILE, $content)
@@ -137,7 +137,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testTextAroundThePemBlockIsIgnored(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair('secret');
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair('secret');
         // What `openssl pkcs12 -in merchant_id.p12 -out ...` writes in front of each block.
         $this->store->saveCertificate(self::PROFILE, "Bag Attributes\n    friendlyName: Merchant ID\n" . $certificate);
         $this->store->savePrivateKey(self::PROFILE, "Bag Attributes\n    localKeyID: 01 02\nKey Attributes: <No Attributes>\n" . $key, 'secret');
@@ -147,7 +147,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testLocalCopiesAreOwnerOnlyAndRemovedAfterUse(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         $this->store->saveCertificate(self::PROFILE, $certificate);
         $this->store->savePrivateKey(self::PROFILE, $key, '');
 
@@ -155,7 +155,7 @@ class ApplePayCertificateStoreTest extends TestCase
             self::assertSame(0o600, fileperms($keyPath) & 0o777);
             self::assertStringContainsString('BEGIN CERTIFICATE', (string) file_get_contents($certificatePath));
 
-            return [$certificatePath, $keyPath];
+            return [ $certificatePath, $keyPath ];
         });
 
         self::assertFileDoesNotExist($paths[0]);
@@ -164,16 +164,16 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testFilesOfProfilesThatNoLongerExistAreRemoved(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         $other               = 'fedcba9876543210fedcba9876543210';
 
-        foreach ([self::PROFILE, $other] as $profileId) {
+        foreach ([ self::PROFILE, $other ] as $profileId) {
             $this->store->saveCertificate($profileId, $certificate);
             $this->store->savePrivateKey($profileId, $key, '');
         }
 
         // The other profile was deleted by the database together with its sales channel.
-        $this->store->deleteOrphans([self::PROFILE]);
+        $this->store->deleteOrphans([ self::PROFILE ]);
 
         self::assertTrue($this->store->isUsable(self::PROFILE));
         self::assertFalse($this->filesystem->directoryExists('payone-commerce-platform/apple-pay/' . $other));
@@ -181,7 +181,7 @@ class ApplePayCertificateStoreTest extends TestCase
 
     public function testLocalCopiesLeftByAKilledProcessAreRemoved(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         $this->store->saveCertificate(self::PROFILE, $certificate);
         $this->store->savePrivateKey(self::PROFILE, $key, '');
         $local = new LocalFilesystem();
@@ -196,18 +196,18 @@ class ApplePayCertificateStoreTest extends TestCase
             // A copy of a validation that is still running stays.
             self::assertFileExists($fresh);
         } finally {
-            $local->remove([$stale, $fresh]);
+            $local->remove([ $stale, $fresh ]);
         }
     }
 
     public function testDeletingAProfileRemovesBothFilesAndForeignIdsAreRejected(): void
     {
-        [$certificate, $key] = ApplePayCertificateFactory::pair();
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         $this->store->saveCertificate(self::PROFILE, $certificate);
         $this->store->savePrivateKey(self::PROFILE, $key, '');
         $this->store->deleteAll(self::PROFILE);
 
-        self::assertSame(['certificate' => null, 'privateKey' => false, 'matching' => null], $this->store->status(self::PROFILE));
+        self::assertSame([ 'certificate' => null, 'privateKey' => false, 'matching' => null ], $this->store->status(self::PROFILE));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->store->status('../../etc');

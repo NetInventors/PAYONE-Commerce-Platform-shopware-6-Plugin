@@ -16,7 +16,7 @@ final class StorefrontTemplateTest extends TestCase
     {
         $twig = self::twig();
 
-        foreach (['trans', 'sw_sanitize'] as $filter) {
+        foreach ([ 'trans', 'sw_sanitize' ] as $filter) {
             $twig->addFilter(new TwigFilter($filter, static fn (string $value): string => $value));
         }
         $options = [
@@ -60,23 +60,23 @@ final class StorefrontTemplateTest extends TestCase
         $twig   = self::twig();
         $render = static fn (array $pcp): string => $twig->render(
             'storefront/component/payment/pcp-submit.html.twig',
-            ['page' => ['extensions' => ['pcp' => new ArrayStruct($pcp)]], 'app' => ['request' => ['locale' => 'de-DE']]],
+            [ 'page' => [ 'extensions' => [ 'pcp' => new ArrayStruct($pcp) ] ], 'app' => [ 'request' => [ 'locale' => 'de-DE' ] ] ],
         );
-        $apple = ['submitTemplate' => PaymentHandlerFactory::create('pcp_apple_pay')->storefrontSubmitTemplate()];
+        $apple = [ 'submitTemplate' => PaymentHandlerFactory::create('pcp_apple_pay')->storefrontSubmitTemplate() ];
 
         $html = $render($apple);
         self::assertStringContainsString('src="https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js"', $html);
         self::assertMatchesRegularExpression('/<apple-pay-button[^>]*data-pcp-apple-pay-button[^>]*locale="de-DE"[^>]*hidden/s', $html);
 
-        self::assertSame('', trim($render($apple + ['unavailable' => true])));
-        self::assertSame('', trim($render(['submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate()])));
+        self::assertSame('', trim($render($apple + [ 'unavailable' => true ])));
+        self::assertSame('', trim($render([ 'submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate() ])));
     }
 
     public function testCardFormOpensTheConnectionsToTheTokenizerOfItsEnvironment(): void
     {
         $twig      = self::twig();
         $templates = PaymentHandlerFactory::create('pcp_card')->storefrontFormTemplates();
-        $render    = static fn (string $mode): string => $twig->render($templates[0], ['pcp' => ['mode' => $mode]]);
+        $render    = static fn (string $mode): string => $twig->render($templates[0], [ 'pcp' => [ 'mode' => $mode ] ]);
 
         self::assertStringContainsString('href="https://sdk.preprod.tokenization.secure.payone.com" crossorigin', $render('test'));
         self::assertStringContainsString('href="https://iframe.tokenization.secure.payone.com"', $render('live'));

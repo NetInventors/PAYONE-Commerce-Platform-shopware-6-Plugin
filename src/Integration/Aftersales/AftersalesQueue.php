@@ -41,13 +41,13 @@ final readonly class AftersalesQueue
 
                 if (null !== $operation) {
                     if ('completed' === $operation['state']) {
-                        $this->queue->update($jobId, ['state' => 'completed']);
+                        $this->queue->update($jobId, [ 'state' => 'completed' ]);
 
                         continue;
                     }
 
                     if ('rejected' === $operation['state']) {
-                        $this->queue->update($jobId, ['state' => 'review']);
+                        $this->queue->update($jobId, [ 'state' => 'review' ]);
 
                         continue;
                     }
@@ -71,7 +71,7 @@ final readonly class AftersalesQueue
                         'Customer return',
                         Context::createCLIContext(),
                     );
-                    $this->queue->update($jobId, ['state' => 'completed']);
+                    $this->queue->update($jobId, [ 'state' => 'completed' ]);
 
                     continue;
                 }
@@ -104,7 +104,7 @@ final readonly class AftersalesQueue
                         Context::createCLIContext(),
                     );
                 }
-                $this->queue->update($jobId, ['state' => 'completed']);
+                $this->queue->update($jobId, [ 'state' => 'completed' ]);
             } catch (\Throwable $error) {
                 $attempts = $previousAttempts + 1;
                 $this->queue->update(

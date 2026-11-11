@@ -49,7 +49,7 @@ final class WebhookPayload
             if (!is_array($event)) {
                 throw new \InvalidArgumentException('Invalid payment execution event.', 400);
             }
-            $events[] = ['paymentStatus' => ArrayData::nullableString($event, 'paymentStatus')];
+            $events[] = [ 'paymentStatus' => ArrayData::nullableString($event, 'paymentStatus') ];
         }
         $result = [
             'id'               => ArrayData::string($data, 'id'),
@@ -69,7 +69,7 @@ final class WebhookPayload
             'payment'          => [
                 'id'            => self::identifier($payment, 'id'),
                 'status'        => ArrayData::nullableString($payment, 'status'),
-                'paymentOutput' => ['references' => self::references(ArrayData::array($payment, 'paymentOutput'))],
+                'paymentOutput' => [ 'references' => self::references(ArrayData::array($payment, 'paymentOutput')) ],
             ],
             'paymentExecution' => [
                 'id'                => self::identifier($execution, 'id'),
@@ -86,7 +86,7 @@ final class WebhookPayload
 
         if (isset($checkout['statusOutput'])) {
             $output  = ArrayData::array($checkout, 'statusOutput');
-            $summary = ['paymentStatus' => ArrayData::nullableString($output, 'paymentStatus')];
+            $summary = [ 'paymentStatus' => ArrayData::nullableString($output, 'paymentStatus') ];
 
             foreach ([
                 'openAmount',

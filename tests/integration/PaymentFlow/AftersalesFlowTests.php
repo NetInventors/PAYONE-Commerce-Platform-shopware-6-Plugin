@@ -32,8 +32,8 @@ trait AftersalesFlowTests
                 'CAPTURED',
                 499,
                 itemStatuses: [
-                    ['status' => 'DELIVERED', 'quantity' => 1],
-                    ['status' => 'ORDERED', 'quantity' => 1],
+                    [ 'status' => 'DELIVERED', 'quantity' => 1 ],
+                    [ 'status' => 'ORDERED', 'quantity' => 1 ],
                 ],
             ),
         );
@@ -57,7 +57,7 @@ trait AftersalesFlowTests
             self::TX,
             'capture',
             $operation,
-            [self::ITEM => 1],
+            [ self::ITEM => 1 ],
             false,
             '',
             Context::createDefaultContext(),
@@ -66,7 +66,7 @@ trait AftersalesFlowTests
             self::TX,
             'capture',
             $operation,
-            [self::ITEM => 1],
+            [ self::ITEM => 1 ],
             false,
             '',
             Context::createDefaultContext(),
@@ -75,7 +75,7 @@ trait AftersalesFlowTests
             'completed',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_operation WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         $this->assertThrows(
@@ -83,7 +83,7 @@ trait AftersalesFlowTests
                 self::TX,
                 'capture',
                 $operation,
-                [self::ITEM => 2],
+                [ self::ITEM => 2 ],
                 false,
                 '',
                 Context::createDefaultContext(),
@@ -102,7 +102,7 @@ trait AftersalesFlowTests
                 self::TX,
                 'capture',
                 Uuid::randomHex(),
-                [self::ITEM => 3],
+                [ self::ITEM => 3 ],
                 false,
                 '',
                 Context::createDefaultContext(),
@@ -139,7 +139,7 @@ trait AftersalesFlowTests
         $call = fn (string $action, array $items): int => $controller->action(
             self::TX,
             $action,
-            new Request(content: json_encode(['operationId' => Uuid::randomHex(), 'items' => $items, 'final' => false, 'reason' => ''])),
+            new Request(content: json_encode([ 'operationId' => Uuid::randomHex(), 'items' => $items, 'final' => false, 'reason' => '' ])),
             Context::createDefaultContext(),
         )->getStatusCode();
 
@@ -177,7 +177,7 @@ trait AftersalesFlowTests
             'unknown',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_operation WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         $this->assertThrows(
@@ -198,7 +198,7 @@ trait AftersalesFlowTests
             'completed',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_operation WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         $service->execute(
@@ -224,14 +224,14 @@ trait AftersalesFlowTests
             'PAUSED',
             1198,
             itemStatus: 'DELIVERED',
-            actions: ['PAYMENT_EXECUTION'],
+            actions: [ 'PAYMENT_EXECUTION' ],
         );
         $refunded = $this->checkout(
             'PAUSED',
             1098,
             100,
             'DELIVERED',
-            ['PAYMENT_EXECUTION'],
+            [ 'PAYMENT_EXECUTION' ],
         );
         $this->checkouts->method('get')->willReturnOnConsecutiveCalls(
             $captured,
@@ -324,11 +324,11 @@ trait AftersalesFlowTests
             refundAmount: $amount,
         );
 
-        $refund([self::ITEM => 1], 499);
+        $refund([ self::ITEM => 1 ], 499);
 
-        self::assertSame([self::ITEM => 1], $this->operations->refundedQuantities(self::TX));
-        $this->assertThrows(fn () => $refund([self::ITEM => 2], 699), \InvalidArgumentException::class);
-        $this->assertThrows(fn () => $refund(['unknown-item' => 1], 100), \InvalidArgumentException::class);
+        self::assertSame([ self::ITEM => 1 ], $this->operations->refundedQuantities(self::TX));
+        $this->assertThrows(fn () => $refund([ self::ITEM => 2 ], 699), \InvalidArgumentException::class);
+        $this->assertThrows(fn () => $refund([ 'unknown-item' => 1 ], 100), \InvalidArgumentException::class);
     }
 
     public function testCapturedSaleIsRefundedByAmountBecauseItsItemsAreNeverDelivered(): void
@@ -365,20 +365,20 @@ trait AftersalesFlowTests
     public function testExecutionRefundUsesTheNetBalanceAfterALargePartialRefund(): void
     {
         $this->mapped();
-        $this->store->update(self::TX, ['payment_flow' => 'execution']);
+        $this->store->update(self::TX, [ 'payment_flow' => 'execution' ]);
         $before = $this->checkout(
             'PAUSED',
             398,
             800,
             'DELIVERED',
-            ['PAYMENT_EXECUTION'],
+            [ 'PAYMENT_EXECUTION' ],
         );
         $after = $this->checkout(
             'REFUNDED',
             0,
             1198,
             'RETURNED',
-            ['PAYMENT_EXECUTION'],
+            [ 'PAYMENT_EXECUTION' ],
         );
         $this->checkouts->expects(self::exactly(3))->method('get')->willReturnOnConsecutiveCalls(
             $before,
@@ -429,7 +429,7 @@ trait AftersalesFlowTests
         $this->mapped();
         $before = $this->discountCheckout('ORDERED');
         $after  = $this->discountCheckout('DELIVERED');
-        $this->store->update(self::TX, ['snapshot' => CheckoutSnapshot::fromDto($before)]);
+        $this->store->update(self::TX, [ 'snapshot' => CheckoutSnapshot::fromDto($before) ]);
         $this->checkouts->expects(self::exactly(2))->method('get')->willReturnOnConsecutiveCalls($before, $after);
         $this->orders->expects(self::once())->method('deliver')->willReturnCallback(
             static function ($request): DeliveryResultDto {
@@ -469,7 +469,7 @@ trait AftersalesFlowTests
             'completed',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_operation WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         self::assertSame('paid', $this->coreState());
@@ -478,7 +478,7 @@ trait AftersalesFlowTests
     {
         $this->mapped();
         $before = $this->discountCheckout('ORDERED');
-        $this->store->update(self::TX, ['snapshot' => CheckoutSnapshot::fromDto($before)]);
+        $this->store->update(self::TX, [ 'snapshot' => CheckoutSnapshot::fromDto($before) ]);
         $this->checkouts->expects(self::once())->method('get')->willReturn($before);
         $this->orders->expects(self::never())->method('deliver');
         $this->assertThrows(
@@ -486,7 +486,7 @@ trait AftersalesFlowTests
                 self::TX,
                 'capture',
                 Uuid::randomHex(),
-                [self::ITEM => 1],
+                [ self::ITEM => 1 ],
                 false,
                 '',
                 Context::createDefaultContext(),
@@ -506,8 +506,8 @@ trait AftersalesFlowTests
             'CAPTURED',
             499,
             itemStatuses: [
-                ['status' => 'ORDERED', 'quantity' => 1],
-                ['status' => 'DELIVERED', 'quantity' => 1],
+                [ 'status' => 'ORDERED', 'quantity' => 1 ],
+                [ 'status' => 'DELIVERED', 'quantity' => 1 ],
             ],
         );
         $this->checkouts->expects(self::exactly(2))->method('get')->willReturnOnConsecutiveCalls($this->checkout(), $partial);
@@ -517,7 +517,7 @@ trait AftersalesFlowTests
                 self::TX,
                 'capture',
                 $operation,
-                [self::ITEM => 1],
+                [ self::ITEM => 1 ],
                 false,
                 'CONSUMER_REQUEST',
                 Context::createDefaultContext(),
@@ -527,7 +527,7 @@ trait AftersalesFlowTests
         $this->enqueue(
             $operation,
             'capture',
-            [self::ITEM => 1],
+            [ self::ITEM => 1 ],
         );
         (new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue(
             $this->queue,
@@ -540,14 +540,14 @@ trait AftersalesFlowTests
             'completed',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_aftersales_queue WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         self::assertSame(
             'completed',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_operation WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         self::assertSame('paid_partially', $this->coreState());
@@ -563,7 +563,7 @@ trait AftersalesFlowTests
                 self::TX,
                 'capture',
                 $operation,
-                [self::ITEM => 1],
+                [ self::ITEM => 1 ],
                 false,
                 'CONSUMER_REQUEST',
                 Context::createDefaultContext(),
@@ -573,7 +573,7 @@ trait AftersalesFlowTests
         $this->enqueue(
             $operation,
             'capture',
-            [self::ITEM => 1],
+            [ self::ITEM => 1 ],
         );
         (new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue(
             $this->queue,
@@ -586,21 +586,21 @@ trait AftersalesFlowTests
             'pending',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_aftersales_queue WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         self::assertSame(
             1,
             (int) $this->db->fetchOne(
                 'SELECT attempts FROM payone_commerce_platform_aftersales_queue WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
         self::assertSame(
             'unknown',
             $this->db->fetchOne(
                 'SELECT state FROM payone_commerce_platform_operation WHERE id = ?',
-                [$operation],
+                [ $operation ],
             ),
         );
     }

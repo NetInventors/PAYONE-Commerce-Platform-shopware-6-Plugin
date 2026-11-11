@@ -45,7 +45,7 @@ class PaymentProfileResolverTest extends TestCase
     public function testResolveProfilePrefersChannelSpecificProfile(): void
     {
         $specificProfile = $this->createProfile('specific-profile-id');
-        $repository      = new StaticEntityRepository([[$specificProfile]], new PaymentProfileDefinition());
+        $repository      = new StaticEntityRepository([ [ $specificProfile ] ], new PaymentProfileDefinition());
         $resolver        = $this->createResolver($repository);
         $resolvedProfile = $resolver->resolveProfile(
             'payment-method-id',
@@ -58,7 +58,7 @@ class PaymentProfileResolverTest extends TestCase
     public function testResolveProfileFallsBackToGlobalProfile(): void
     {
         $globalProfile   = $this->createProfile('global-profile-id');
-        $repository      = new StaticEntityRepository([[], [$globalProfile]], new PaymentProfileDefinition());
+        $repository      = new StaticEntityRepository([ [], [ $globalProfile ] ], new PaymentProfileDefinition());
         $resolver        = $this->createResolver($repository);
         $resolvedProfile = $resolver->resolveProfile(
             'payment-method-id',
@@ -70,7 +70,7 @@ class PaymentProfileResolverTest extends TestCase
 
     public function testResolveProfileReturnsNullWhenNeitherProfileExists(): void
     {
-        $repository      = new StaticEntityRepository([[], []], new PaymentProfileDefinition());
+        $repository      = new StaticEntityRepository([ [], [] ], new PaymentProfileDefinition());
         $resolver        = $this->createResolver($repository);
         $resolvedProfile = $resolver->resolveProfile(
             'payment-method-id',
@@ -83,7 +83,7 @@ class PaymentProfileResolverTest extends TestCase
     public function testResolveProfileWithoutSalesChannelOnlyLooksUpTheGlobalProfile(): void
     {
         $globalProfile   = $this->createProfile('global-profile-id');
-        $repository      = new StaticEntityRepository([[$globalProfile]], new PaymentProfileDefinition());
+        $repository      = new StaticEntityRepository([ [ $globalProfile ] ], new PaymentProfileDefinition());
         $resolver        = $this->createResolver($repository);
         $resolvedProfile = $resolver->resolveProfile(
             'payment-method-id',
@@ -95,7 +95,7 @@ class PaymentProfileResolverTest extends TestCase
 
     public function testResolveEffectiveConfigReturnsNullWhenNoProfileExists(): void
     {
-        $repository      = new StaticEntityRepository([[], []], new PaymentProfileDefinition());
+        $repository      = new StaticEntityRepository([ [], [] ], new PaymentProfileDefinition());
         $resolver        = $this->createResolver($repository);
         $effectiveConfig = $resolver->resolveEffectiveConfig(
             'payment-method-id',
@@ -112,7 +112,7 @@ class PaymentProfileResolverTest extends TestCase
         $profile->setApiKey('overridden-api-key');
         $profile->setStatusCapture('inherit');
         $profile->setStatusRefund('overridden-refund-transition');
-        $repository      = new StaticEntityRepository([[$profile]], new PaymentProfileDefinition());
+        $repository      = new StaticEntityRepository([ [ $profile ] ], new PaymentProfileDefinition());
         $resolver        = $this->createResolver($repository);
         $effectiveConfig = $resolver->resolveEffectiveConfig(
             'payment-method-id',

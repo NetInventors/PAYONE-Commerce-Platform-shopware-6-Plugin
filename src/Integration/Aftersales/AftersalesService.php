@@ -7,6 +7,7 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Exception\PayoneApiException;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Request\Checkout\GetCheckoutRequest;
 use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutBinding;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\OperationStore;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
@@ -115,13 +116,13 @@ final readonly class AftersalesService
                     static fn (GetCheckoutRequest $request) => $gateway->checkout()->get($request),
                     $this->payments->logContext($record),
                 );
-                $checkout = \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutBinding::bind($checkout, $record['snapshot']);
+                $checkout = CheckoutBinding::bind($checkout, $record['snapshot']);
                 $this->payments->saveCheckout(
                     $record,
                     $checkout,
                     $context,
                 );
-                $record = $this->store->require($record['order_transaction_id']);
+                $record   = $this->store->require($record['order_transaction_id']);
                 $prepared = $this->operationFactory->create(
                     $record,
                     $checkout,
@@ -144,7 +145,7 @@ final readonly class AftersalesService
                 );
 
                 if ($prepared->switchToExecution) {
-                    $this->store->update($record['order_transaction_id'], ['payment_flow' => 'execution']);
+                    $this->store->update($record['order_transaction_id'], [ 'payment_flow' => 'execution' ]);
                 }
 
                 try {
@@ -152,7 +153,7 @@ final readonly class AftersalesService
                         'aftersales.' . $action,
                         $prepared->request,
                         $prepared->call,
-                        $this->payments->logContext($record) + ['operation_id' => $operationId],
+                        $this->payments->logContext($record) + [ 'operation_id' => $operationId ],
                     );
                     $this->operations->updateState($operationId, 'accepted');
                 } catch (\Throwable $error) {
@@ -170,14 +171,14 @@ final readonly class AftersalesService
                     $this->operations->updateState($operationId, $definitive ? 'rejected' : 'unknown');
 
                     if ($definitive && 'pause' === $action) {
-                        $this->store->update($record['order_transaction_id'], ['payment_flow' => $record['payment_flow']]);
+                        $this->store->update($record['order_transaction_id'], [ 'payment_flow' => $record['payment_flow'] ]);
                     }
-                    $this->store->update($record['order_transaction_id'], ['next_sync_at' => TransactionStore::now()]);
+                    $this->store->update($record['order_transaction_id'], [ 'next_sync_at' => TransactionStore::now() ]);
 
                     throw $error;
                 }
                 // A successful mutation is never replayed if the subsequent GET fails.
-                $this->store->update($record['order_transaction_id'], ['next_sync_at' => TransactionStore::now()]);
+                $this->store->update($record['order_transaction_id'], [ 'next_sync_at' => TransactionStore::now() ]);
                 $checkout = $this->audit->call(
                     'checkout.get',
                     $query,

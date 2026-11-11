@@ -23,8 +23,8 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 #[Route(
     path: '/api/_action/payone-commerce-platform/apple-pay-certificate/{profileId}',
-    requirements: ['profileId' => '[0-9a-f]{32}'],
-    defaults: ['_routeScope' => ['api']],
+    requirements: [ 'profileId' => '[0-9a-f]{32}' ],
+    defaults: [ '_routeScope' => [ 'api' ] ],
 )]
 final readonly class ApplePayCertificateController
 {
@@ -39,8 +39,8 @@ final readonly class ApplePayCertificateController
     #[Route(
         path: '',
         name: 'api.action.payone_commerce_platform.apple_pay_certificate.status',
-        methods: ['GET'],
-        defaults: ['_acl' => ['payone_commerce_platform_payment_profile:read']],
+        methods: [ 'GET' ],
+        defaults: [ '_acl' => [ 'payone_commerce_platform_payment_profile:read' ] ],
     )]
     public function status(string $profileId, Context $context): JsonResponse
     {
@@ -50,8 +50,8 @@ final readonly class ApplePayCertificateController
     #[Route(
         path: '/certificate',
         name: 'api.action.payone_commerce_platform.apple_pay_certificate.upload_certificate',
-        methods: ['POST'],
-        defaults: ['_acl' => ['payone_commerce_platform_payment_profile:update']],
+        methods: [ 'POST' ],
+        defaults: [ '_acl' => [ 'payone_commerce_platform_payment_profile:update' ] ],
     )]
     public function uploadCertificate(string $profileId, Request $request, Context $context): JsonResponse
     {
@@ -65,8 +65,8 @@ final readonly class ApplePayCertificateController
     #[Route(
         path: '/private-key',
         name: 'api.action.payone_commerce_platform.apple_pay_certificate.upload_private_key',
-        methods: ['POST'],
-        defaults: ['_acl' => ['payone_commerce_platform_payment_profile:update']],
+        methods: [ 'POST' ],
+        defaults: [ '_acl' => [ 'payone_commerce_platform_payment_profile:update' ] ],
     )]
     public function uploadPrivateKey(string $profileId, Request $request, Context $context): JsonResponse
     {
@@ -84,9 +84,9 @@ final readonly class ApplePayCertificateController
     #[Route(
         path: '/{type}',
         name: 'api.action.payone_commerce_platform.apple_pay_certificate.delete',
-        requirements: ['type' => 'certificate|private-key'],
-        methods: ['DELETE'],
-        defaults: ['_acl' => ['payone_commerce_platform_payment_profile:update']],
+        requirements: [ 'type' => 'certificate|private-key' ],
+        methods: [ 'DELETE' ],
+        defaults: [ '_acl' => [ 'payone_commerce_platform_payment_profile:update' ] ],
     )]
     public function delete(string $profileId, string $type, Context $context): JsonResponse
     {
@@ -100,16 +100,16 @@ final readonly class ApplePayCertificateController
     /** @param callable(): JsonResponse $action */
     private function forApplePayProfile(string $profileId, Context $context, callable $action): JsonResponse
     {
-        $profile = $this->paymentProfileRepository->search(new Criteria([$profileId]), $context)->getEntities()->first();
+        $profile = $this->paymentProfileRepository->search(new Criteria([ $profileId ]), $context)->getEntities()->first();
 
         if (null === $profile || ApplePayPaymentMethod::UUID !== $profile->getPaymentMethodId()) {
-            return new JsonResponse(['error' => 'notFound'], 404);
+            return new JsonResponse([ 'error' => 'notFound' ], 404);
         }
 
         try {
             return $action();
         } catch (ApplePayCertificateException $error) {
-            return new JsonResponse(['error' => $error->getMessage()], 400);
+            return new JsonResponse([ 'error' => $error->getMessage() ], 400);
         }
     }
 

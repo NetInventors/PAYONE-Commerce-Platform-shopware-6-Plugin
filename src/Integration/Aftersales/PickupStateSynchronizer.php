@@ -58,7 +58,7 @@ final readonly class PickupStateSynchronizer
                 continue;
             }
 
-            $target = $this->targetState($delivery, $items);
+            $target  = $this->targetState($delivery, $items);
             $current = $delivery->getStateMachineState()?->getTechnicalName();
 
             if (null === $current || null === $target || !$this->shouldTransition($current, $target)) {
@@ -81,9 +81,9 @@ final readonly class PickupStateSynchronizer
         }
 
         $fullyProcessed = true;
-        $someProcessed = false;
-        $fullyReturned = true;
-        $someReturned = false;
+        $someProcessed  = false;
+        $fullyReturned  = true;
+        $someReturned   = false;
 
         foreach ($positions as $position) {
             $lineItemId = $position->getOrderLineItemId();
@@ -103,11 +103,11 @@ final readonly class PickupStateSynchronizer
                 }
             }
 
-            $quantity = $position->getQuantity();
+            $quantity       = $position->getQuantity();
             $fullyProcessed = $fullyProcessed && $delivered + $returned >= $quantity;
-            $fullyReturned = $fullyReturned && $returned >= $quantity;
-            $someProcessed = $someProcessed || $delivered + $returned > 0;
-            $someReturned = $someReturned || $returned > 0;
+            $fullyReturned  = $fullyReturned && $returned >= $quantity;
+            $someProcessed  = $someProcessed || $delivered + $returned > 0;
+            $someReturned   = $someReturned || $returned > 0;
         }
 
         if ($fullyReturned) {
@@ -127,12 +127,12 @@ final readonly class PickupStateSynchronizer
 
     private function shouldTransition(string $current, string $target): bool
     {
-        if ($target === $current || in_array($current, ['returned', 'cancelled'], true)) {
+        if ($target === $current || in_array($current, [ 'returned', 'cancelled' ], true)) {
             return false;
         }
 
         return 'returned_partially' !== $current
-            || !in_array($target, ['shipped', 'shipped_partially'], true);
+            || !in_array($target, [ 'shipped', 'shipped_partially' ], true);
     }
 
     private function transition(string $deliveryId, string $current, string $target, Context $context): void
@@ -140,8 +140,8 @@ final readonly class PickupStateSynchronizer
         $syncContext = clone $context;
         $syncContext->addExtension('pcp_remote_sync', new ArrayStruct());
 
-        if (in_array($target, ['returned', 'returned_partially'], true)
-            && !in_array($current, ['shipped', 'shipped_partially', 'returned_partially'], true)) {
+        if (in_array($target, [ 'returned', 'returned_partially' ], true)
+            && !in_array($current, [ 'shipped', 'shipped_partially', 'returned_partially' ], true)) {
             $this->states->transition(
                 new Transition('order_delivery', $deliveryId, 'ship', 'stateId'),
                 $syncContext,

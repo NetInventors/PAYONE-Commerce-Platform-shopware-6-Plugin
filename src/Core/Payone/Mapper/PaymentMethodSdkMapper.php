@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\Core\Payone\Mapper;
 
+use PayoneCommercePlatform\Sdk\Models\ApplePaymentDataTokenHeaderInformation;
+use PayoneCommercePlatform\Sdk\Models\ApplePaymentDataTokenInformation;
 use PayoneCommercePlatform\Sdk\Models\AuthorizationMode as SdkAuthorizationMode;
 use PayoneCommercePlatform\Sdk\Models\BankAccountInformation;
 use PayoneCommercePlatform\Sdk\Models\CardPaymentMethodSpecificInput;
@@ -13,8 +15,11 @@ use PayoneCommercePlatform\Sdk\Models\CompletePaymentProduct840SpecificInput;
 use PayoneCommercePlatform\Sdk\Models\FinancingPaymentMethodSpecificInput;
 use PayoneCommercePlatform\Sdk\Models\MandateRecurrenceType;
 use PayoneCommercePlatform\Sdk\Models\MobilePaymentMethodSpecificInput;
+use PayoneCommercePlatform\Sdk\Models\MobilePaymentNetwork;
+use PayoneCommercePlatform\Sdk\Models\MobilePaymentThreeDSecure;
 use PayoneCommercePlatform\Sdk\Models\PaymentChannel;
 use PayoneCommercePlatform\Sdk\Models\PaymentMethodSpecificInput;
+use PayoneCommercePlatform\Sdk\Models\PaymentProduct302SpecificInput;
 use PayoneCommercePlatform\Sdk\Models\PaymentProduct3391SpecificInput;
 use PayoneCommercePlatform\Sdk\Models\PaymentProduct3392SpecificInput;
 use PayoneCommercePlatform\Sdk\Models\ProcessingMandateInformation;
@@ -91,16 +96,16 @@ final readonly class PaymentMethodSdkMapper
                     encryptedPaymentData: $paymentMethod->encryptedPaymentData,
                     publicKeyHash: $paymentMethod->publicKeyHash,
                     ephemeralKey: $paymentMethod->ephemeralKey,
-                    threeDSecure: null === $paymentMethod->returnUrl ? null : new \PayoneCommercePlatform\Sdk\Models\MobilePaymentThreeDSecure(redirectionData: new RedirectionData($paymentMethod->returnUrl)),
-                    paymentProduct302SpecificInput: null === $paymentMethod->applePayToken ? null : new \PayoneCommercePlatform\Sdk\Models\PaymentProduct302SpecificInput(
+                    threeDSecure: null === $paymentMethod->returnUrl ? null : new MobilePaymentThreeDSecure(redirectionData: new RedirectionData($paymentMethod->returnUrl)),
+                    paymentProduct302SpecificInput: null === $paymentMethod->applePayToken ? null : new PaymentProduct302SpecificInput(
                         integrationType: $paymentMethod->applePayToken->integrationType,
                         domainName: $paymentMethod->applePayToken->domainName,
                         displayName: $paymentMethod->applePayToken->displayName,
-                        network: null === $paymentMethod->applePayToken->network ? null : \PayoneCommercePlatform\Sdk\Models\MobilePaymentNetwork::from($paymentMethod->applePayToken->network),
-                        token: new \PayoneCommercePlatform\Sdk\Models\ApplePaymentDataTokenInformation(
+                        network: null === $paymentMethod->applePayToken->network ? null : MobilePaymentNetwork::from($paymentMethod->applePayToken->network),
+                        token: new ApplePaymentDataTokenInformation(
                             $paymentMethod->applePayToken->version,
                             $paymentMethod->applePayToken->signature,
-                            new \PayoneCommercePlatform\Sdk\Models\ApplePaymentDataTokenHeaderInformation(
+                            new ApplePaymentDataTokenHeaderInformation(
                                 $paymentMethod->applePayToken->transactionId,
                                 $paymentMethod->applePayToken->applicationData,
                             ),

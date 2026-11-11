@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 #[Route(
     defaults: [
-        '_routeScope'              => ['storefront'],
+        '_routeScope'              => [ 'storefront' ],
         '_loginRequired'           => true,
         '_loginRequiredAllowGuest' => true,
         'XmlHttpRequest'           => true,
@@ -42,7 +42,7 @@ final class CardTokenController extends AbstractController
     #[Route(
         path: '/pcp/token',
         name: 'frontend.pcp.token',
-        methods: ['POST'],
+        methods: [ 'POST' ],
     )]
     public function token(Request $request, SalesChannelContext $context): JsonResponse
     {
@@ -55,9 +55,9 @@ final class CardTokenController extends AbstractController
 
         if (null !== $wait) {
             return $this->json(
-                ['error' => 'Please wait before requesting another token.'],
+                [ 'error' => 'Please wait before requesting another token.' ],
                 429,
-                ['Retry-After' => (string) $wait],
+                [ 'Retry-After' => (string) $wait ],
             );
         }
         $profile = $this->settings->profile(
@@ -94,15 +94,15 @@ final class CardTokenController extends AbstractController
             }
 
             return $this->json(
-                ['token' => $token->token, 'expiresAt' => $token->expiresAt?->format(DATE_ATOM)],
+                [ 'token' => $token->token, 'expiresAt' => $token->expiresAt?->format(DATE_ATOM) ],
                 200,
-                ['Cache-Control' => 'no-store, private'],
+                [ 'Cache-Control' => 'no-store, private' ],
             );
         } catch (\Throwable) {
             return $this->json(
-                ['error' => 'Payment form is temporarily unavailable.'],
+                [ 'error' => 'Payment form is temporarily unavailable.' ],
                 503,
-                ['Cache-Control' => 'no-store'],
+                [ 'Cache-Control' => 'no-store' ],
             );
         }
     }

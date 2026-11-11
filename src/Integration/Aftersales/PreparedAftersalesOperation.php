@@ -7,8 +7,8 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Aftersales;
 final readonly class PreparedAftersalesOperation
 {
     /**
-     * @param array<string, mixed> $plan
      * @param \Closure(): object $call
+     * @param array<string, mixed> $plan
      */
     public function __construct(
         public object $request,

@@ -67,7 +67,7 @@ final class PayoneDebitPaymentHandler extends AbstractPcpPaymentHandler
     #[\Override]
     public function storefrontOptions(PaymentProfileConfigStruct $profile): array
     {
-        return ['extra' => ['creditorId' => $profile->requireExtraConfig(DebitExtraConfig::class)->creditorId]];
+        return [ 'extra' => [ 'creditorId' => $profile->requireExtraConfig(DebitExtraConfig::class)->creditorId ] ];
     }
 
     #[\Override]
@@ -81,6 +81,6 @@ final class PayoneDebitPaymentHandler extends AbstractPcpPaymentHandler
     #[\Override]
     protected function inputFields(): array
     {
-        return ['iban', 'accountHolder', 'mandateAccepted'];
+        return [ 'iban', 'accountHolder', 'mandateAccepted' ];
     }
 }

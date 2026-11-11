@@ -29,7 +29,7 @@ trait PickupFlowTests
                     itemStatus: 'DELIVERED',
                 ),
             ),
-            ['ship'],
+            [ 'ship' ],
         );
         self::assertSame(
             0,
@@ -46,12 +46,12 @@ trait PickupFlowTests
                 699,
                 499,
                 itemStatuses: [
-                    ['status' => 'DELIVERED', 'quantity' => 1],
-                    ['status' => 'RETURNED', 'quantity' => 1],
+                    [ 'status' => 'DELIVERED', 'quantity' => 1 ],
+                    [ 'status' => 'RETURNED', 'quantity' => 1 ],
                 ],
             ),
         );
-        $this->assertPickupActions($snapshot, ['ship', 'return_partially']);
+        $this->assertPickupActions($snapshot, [ 'ship', 'return_partially' ]);
         self::assertSame(
             0,
             (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_aftersales_queue'),
@@ -61,7 +61,7 @@ trait PickupFlowTests
     {
         $this->mapped();
         $this->delivery();
-        $this->configValues['pickupShippingMethodIds'] = [Uuid::randomHex()];
+        $this->configValues['pickupShippingMethodIds'] = [ Uuid::randomHex() ];
         $this->assertPickupActions(
             CheckoutSnapshot::fromDto(
                 $this->checkout(
@@ -79,8 +79,8 @@ trait PickupFlowTests
         $deliveryId = $this->delivery();
         $this->db->update(
             'order_delivery',
-            ['state_id' => $this->stateIds['shipped']],
-            ['id' => Uuid::fromHexToBytes($deliveryId)],
+            [ 'state_id' => $this->stateIds['shipped'] ],
+            [ 'id' => Uuid::fromHexToBytes($deliveryId) ],
         );
         $subscriber = new \PayoneCommercePlatform\Shopware6\Subscriber\AftersalesSubscriber(
             $this->store,

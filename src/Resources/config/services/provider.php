@@ -25,7 +25,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('payone_commerce_platform.extra_config_denormalizer');
     $services->instanceof(AbstractController::class)
         ->public()
-        ->call('setContainer', [service('service_container')]);
+        ->call('setContainer', [ service('service_container') ]);
     $services->load('PayoneCommercePlatform\\Shopware6\\Provider\\', '../../../Provider/')
         ->exclude([
             '../../../Provider/*/PaymentMethod/',

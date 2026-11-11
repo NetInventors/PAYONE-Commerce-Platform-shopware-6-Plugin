@@ -97,7 +97,7 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
     #[\Override]
     protected function inputFields(): array
     {
-        return ['walletToken', 'walletNetwork'];
+        return [ 'walletToken', 'walletNetwork' ];
     }
 
     /** @param array<string, string> $input */

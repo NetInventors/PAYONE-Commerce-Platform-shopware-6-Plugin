@@ -26,7 +26,7 @@ final class PayoneMapperTest extends TestCase
     {
         $mapper = $this->createCheckoutMapper();
         $input  = new CheckoutInputDto(
-            lineItems: [new LineItemDto('local-id', 'SKU-1', 'Product', 1999, 1)],
+            lineItems: [ new LineItemDto('local-id', 'SKU-1', 'Product', 1999, 1) ],
             autoExecuteOrder: true,
             orderReference: new TransactionReferenceDto('order-reference'),
             paymentMethod: new CardPaymentMethodDto(

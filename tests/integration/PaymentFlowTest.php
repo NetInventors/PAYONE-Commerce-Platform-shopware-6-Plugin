@@ -221,7 +221,7 @@ final class PaymentFlowTest extends TestCase
             fn (Criteria $criteria, Context $context): EntitySearchResult => new EntitySearchResult(
                 PaymentProfileDefinition::ENTITY_NAME,
                 1,
-                new EntityCollection([$this->profile]),
+                new EntityCollection([ $this->profile ]),
                 null,
                 $criteria,
                 $context,
@@ -243,7 +243,7 @@ final class PaymentFlowTest extends TestCase
             fn (Criteria $criteria, Context $context): EntitySearchResult => new EntitySearchResult(
                 'order_transaction',
                 1,
-                new EntityCollection([$this->transaction]),
+                new EntityCollection([ $this->transaction ]),
                 null,
                 $criteria,
                 $context,
@@ -274,8 +274,8 @@ final class PaymentFlowTest extends TestCase
                 ][$transition->getTransitionName()];
                 $this->db->update(
                     'order_transaction',
-                    ['state_id' => $this->stateIds[$next]],
-                    ['id' => Uuid::fromHexToBytes($transition->getEntityId())],
+                    [ 'state_id' => $this->stateIds[$next] ],
+                    [ 'id' => Uuid::fromHexToBytes($transition->getEntityId()) ],
                 );
 
                 return new StateMachineStateCollection();
@@ -374,7 +374,7 @@ final class PaymentFlowTest extends TestCase
             $this->db->executeStatement('DROP TABLE IF EXISTS `' . $table . '`');
         }
 
-        foreach (['payment_method', 'sales_channel'] as $table) {
+        foreach ([ 'payment_method', 'sales_channel' ] as $table) {
             $this->db->executeStatement('CREATE TABLE `' . $table . '` (id BINARY(16) PRIMARY KEY) ENGINE=InnoDB');
         }
         $this->db->executeStatement(
@@ -406,7 +406,7 @@ final class PaymentFlowTest extends TestCase
         $machine        = Uuid::randomBytes();
         $this->db->insert(
             'state_machine',
-            ['id' => $machine, 'technical_name' => 'order_transaction.state'],
+            [ 'id' => $machine, 'technical_name' => 'order_transaction.state' ],
         );
 
         foreach ([
@@ -428,7 +428,7 @@ final class PaymentFlowTest extends TestCase
             $this->stateIds[$state] = Uuid::randomBytes();
             $this->db->insert(
                 'state_machine_state',
-                ['id' => $this->stateIds[$state], 'technical_name' => $state],
+                [ 'id' => $this->stateIds[$state], 'technical_name' => $state ],
             );
         }
 
@@ -509,8 +509,8 @@ final class PaymentFlowTest extends TestCase
                 ],
             );
         }
-        $this->db->insert('payment_method', ['id' => Uuid::fromHexToBytes(self::METHOD)]);
-        $this->db->insert('sales_channel', ['id' => Uuid::fromHexToBytes(self::CHANNEL)]);
+        $this->db->insert('payment_method', [ 'id' => Uuid::fromHexToBytes(self::METHOD) ]);
+        $this->db->insert('sales_channel', [ 'id' => Uuid::fromHexToBytes(self::CHANNEL) ]);
         $this->db->insert(
             '`order`',
             [
@@ -532,7 +532,7 @@ final class PaymentFlowTest extends TestCase
                 'id'                  => Uuid::randomBytes(),
                 'sales_channel_id'    => null,
                 'configuration_key'   => 'PayoneCommercePlatform.config.testApiKey',
-                'configuration_value' => \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode(['_value' => 'test-key']),
+                'configuration_value' => \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create()->encode([ '_value' => 'test-key' ]),
             ],
         );
     }
@@ -556,7 +556,7 @@ final class PaymentFlowTest extends TestCase
         $item = new OrderLineItemEntity();
         $item->setId(self::ITEM);
         $item->setLabel('Test product');
-        $item->setPayload(['productNumber' => 'TEST-PRODUCT']);
+        $item->setPayload([ 'productNumber' => 'TEST-PRODUCT' ]);
         $item->setQuantity(2);
         $item->setPrice(
             new CalculatedPrice(
@@ -597,7 +597,7 @@ final class PaymentFlowTest extends TestCase
                 'gross',
             ),
         );
-        $order->setLineItems(new OrderLineItemCollection([$item]));
+        $order->setLineItems(new OrderLineItemCollection([ $item ]));
         $transaction = new OrderTransactionEntity();
         $transaction->setId(self::TX);
         $transaction->setVersionId(Defaults::LIVE_VERSION);
@@ -620,7 +620,7 @@ final class PaymentFlowTest extends TestCase
         int $collected = 0,
         int $refunded = 0,
         string $itemStatus = 'ORDERED',
-        array $actions = ['ORDER_MANAGEMENT', 'PAYMENT_EXECUTION'],
+        array $actions = [ 'ORDER_MANAGEMENT', 'PAYMENT_EXECUTION' ],
         int $amount = 1198,
         array $itemStatuses = [],
         bool $redirect = true,
@@ -648,7 +648,7 @@ final class PaymentFlowTest extends TestCase
                     499,
                     2,
                     0,
-                    $itemStatuses ?: [['status' => $itemStatus, 'quantity' => 2]],
+                    $itemStatuses ?: [ [ 'status' => $itemStatus, 'quantity' => 2 ] ],
                 ),
                 new LineItemResultDto(
                     'shipping',
@@ -658,7 +658,7 @@ final class PaymentFlowTest extends TestCase
                     200,
                     1,
                     0,
-                    [['status' => $itemStatus, 'quantity' => 1]],
+                    [ [ 'status' => $itemStatus, 'quantity' => 1 ] ],
                 ),
             ],
             null === $eventType ? [] : [
@@ -669,7 +669,7 @@ final class PaymentFlowTest extends TestCase
                     'ECOMMERCE',
                     null,
                     null,
-                    events: [new PaymentEventDto(null, null, $eventType, new MoneyDto($amount, 'EUR'), $status, null, null, null)],
+                    events: [ new PaymentEventDto(null, null, $eventType, new MoneyDto($amount, 'EUR'), $status, null, null, null) ],
                 ),
             ],
             $actions,
@@ -729,7 +729,7 @@ final class PaymentFlowTest extends TestCase
                     599,
                     2,
                     0,
-                    [['status' => $status, 'quantity' => 2]],
+                    [ [ 'status' => $status, 'quantity' => 2 ] ],
                     \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Goods,
                 ),
                 new LineItemResultDto(
@@ -740,7 +740,7 @@ final class PaymentFlowTest extends TestCase
                     200,
                     1,
                     0,
-                    [['status' => $status, 'quantity' => 1]],
+                    [ [ 'status' => $status, 'quantity' => 1 ] ],
                     \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Shipment,
                 ),
                 new LineItemResultDto(
@@ -751,12 +751,12 @@ final class PaymentFlowTest extends TestCase
                     200,
                     1,
                     0,
-                    [['status' => $status, 'quantity' => 1]],
+                    [ [ 'status' => $status, 'quantity' => 1 ] ],
                     \PayoneCommercePlatform\Shopware6\Core\Payone\Enum\ProductType::Discount,
                 ),
             ],
             [],
-            ['ORDER_MANAGEMENT', 'PAYMENT_EXECUTION'],
+            [ 'ORDER_MANAGEMENT', 'PAYMENT_EXECUTION' ],
             new PaymentResultDto(
                 'execution-test',
                 'payment-test',
@@ -773,7 +773,7 @@ final class PaymentFlowTest extends TestCase
     {
         $id                                            = Uuid::randomHex();
         $method                                        = Uuid::randomHex();
-        $this->configValues['pickupShippingMethodIds'] = [$method];
+        $this->configValues['pickupShippingMethodIds'] = [ $method ];
         $this->db->insert(
             'order_delivery',
             [
@@ -854,7 +854,7 @@ final class PaymentFlowTest extends TestCase
                      FROM order_delivery d
                      JOIN state_machine_state s ON s.id = d.state_id
                      WHERE d.version_id = ?',
-                    [Uuid::fromHexToBytes(Defaults::LIVE_VERSION)],
+                    [ Uuid::fromHexToBytes(Defaults::LIVE_VERSION) ],
                 );
                 $deliveries = [];
 
@@ -928,7 +928,7 @@ final class PaymentFlowTest extends TestCase
             'case-test',
             'sw-' . self::TX,
             null,
-            [$this->checkout()],
+            [ $this->checkout() ],
             null,
         );
     }
@@ -988,7 +988,7 @@ final class PaymentFlowTest extends TestCase
     {
         return $this->db->fetchOne(
             'SELECT s.technical_name FROM order_transaction t JOIN state_machine_state s ON s.id = t.state_id WHERE t.id = ?',
-            [Uuid::fromHexToBytes(self::TX)],
+            [ Uuid::fromHexToBytes(self::TX) ],
         );
     }
 
@@ -1054,7 +1054,7 @@ final class PaymentFlowTest extends TestCase
                 'merchantId'   => 'merchant-test',
                 'created'      => $created,
                 'type'         => 'checkout.paymentCompleted',
-                'commerceCase' => ['id' => 'case-test'],
+                'commerceCase' => [ 'id' => 'case-test' ],
                 'checkout'     => [
                     'id'           => 'checkout-test',
                     'statusOutput' => [

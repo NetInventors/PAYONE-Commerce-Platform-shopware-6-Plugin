@@ -55,7 +55,7 @@ final class DatabaseHandler extends AbstractProcessingHandler
      */
     private function persist(LogRecord $record): void
     {
-        $context = $this->sanitizer->sanitizeArray($record->context);
+        $context     = $this->sanitizer->sanitizeArray($record->context);
         $mainRequest = $this->requestStack->getMainRequest();
         /** @var ?string $salesChannelId */
         $salesChannelId = null;

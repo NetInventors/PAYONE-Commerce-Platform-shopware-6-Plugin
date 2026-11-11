@@ -14,7 +14,7 @@ use PayoneCommercePlatform\Shopware6\Provider\Payone\Struct\BnplExtraConfig;
 final readonly class BnplInputValidator
 {
     /** Storefront form fields of the BNPL part. */
-    public const INPUT_FIELDS = ['deviceToken', 'dateOfBirth', 'bnplConsent'];
+    public const INPUT_FIELDS = [ 'deviceToken', 'dateOfBirth', 'bnplConsent' ];
 
     /** The PCP client SDK puts the Payla IDs into the path of the fingerprinting script URL. */
     private const PAYLA_ID_PATTERN = '/^[a-zA-Z0-9_-]{1,100}$/';
@@ -71,13 +71,13 @@ final readonly class BnplInputValidator
             'paylaMerchantId' => $config->paylaMerchantId,
         ] : [];
 
-        foreach (['bnplTermsUrl' => $config->bnplTermsUrl, 'bnplPrivacyUrl' => $config->bnplPrivacyUrl] as $key => $url) {
+        foreach ([ 'bnplTermsUrl' => $config->bnplTermsUrl, 'bnplPrivacyUrl' => $config->bnplPrivacyUrl ] as $key => $url) {
             if (self::httpsUrl($url)) {
                 $extra[$key] = $url;
             }
         }
 
-        return ['extra' => $extra];
+        return [ 'extra' => $extra ];
     }
 
     private static function paylaIdsValid(BnplExtraConfig $config): bool

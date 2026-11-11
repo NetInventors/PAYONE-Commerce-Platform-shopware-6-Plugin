@@ -123,7 +123,7 @@ final class CheckoutBinding
             && (null === $item->type
             || in_array(
                 $position['type'],
-                ['', '0'],
+                [ '', '0' ],
                 true,
             )
             || $item->type->value === $position['type']);

@@ -13,8 +13,9 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Serializer\Exception\ExceptionInterface;
 use Symfony\Component\Serializer\Serializer;
+use Symfony\Contracts\Service\ResetInterface;
 
-final class PluginConfigFactory implements \Symfony\Contracts\Service\ResetInterface
+final class PluginConfigFactory implements ResetInterface
 {
     public const CONFIG_DOMAIN = 'PayoneCommercePlatform.config';
 
@@ -31,7 +32,7 @@ final class PluginConfigFactory implements \Symfony\Contracts\Service\ResetInter
         private readonly SystemConfigService $systemConfig,
         private readonly RequestStack $requestStack,
     ) {
-        $this->serializer = new Serializer([new PluginConfigDenormalizer()]);
+        $this->serializer = new Serializer([ new PluginConfigDenormalizer() ]);
     }
 
     /**

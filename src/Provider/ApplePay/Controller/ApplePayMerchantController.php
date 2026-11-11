@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 #[Route(
     defaults: [
-        '_routeScope'              => ['storefront'],
+        '_routeScope'              => [ 'storefront' ],
         '_loginRequired'           => true,
         '_loginRequiredAllowGuest' => true,
         'XmlHttpRequest'           => true,
@@ -39,7 +39,7 @@ final class ApplePayMerchantController extends AbstractController
     #[Route(
         path: '/pcp/apple/merchant',
         name: 'frontend.pcp.apple_merchant',
-        methods: ['POST'],
+        methods: [ 'POST' ],
     )]
     public function appleMerchant(Request $request, SalesChannelContext $context): JsonResponse
     {
@@ -50,16 +50,16 @@ final class ApplePayMerchantController extends AbstractController
         );
 
         if (strlen($request->getContent()) > 4096) {
-            return $this->json(['error' => 'Invalid request.'], 400);
+            return $this->json([ 'error' => 'Invalid request.' ], 400);
         }
         // Each validation holds a worker for an outgoing mTLS call to Apple and writes the key to a temporary file.
         $wait = $this->throttle->retryAfter('apple_merchant', $request, $context->getSalesChannelId());
 
         if (null !== $wait) {
             return $this->json(
-                ['error' => 'Please wait before validating again.'],
+                [ 'error' => 'Please wait before validating again.' ],
                 429,
-                ['Retry-After' => (string) $wait, 'Cache-Control' => 'no-store'],
+                [ 'Retry-After' => (string) $wait, 'Cache-Control' => 'no-store' ],
             );
         }
 
@@ -74,13 +74,13 @@ final class ApplePayMerchantController extends AbstractController
             return $this->json(
                 $this->apple->validate($url, $context),
                 200,
-                ['Cache-Control' => 'no-store, private'],
+                [ 'Cache-Control' => 'no-store, private' ],
             );
         } catch (\Throwable) {
             return $this->json(
-                ['error' => 'Apple Pay merchant validation failed.'],
+                [ 'error' => 'Apple Pay merchant validation failed.' ],
                 400,
-                ['Cache-Control' => 'no-store'],
+                [ 'Cache-Control' => 'no-store' ],
             );
         }
     }

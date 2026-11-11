@@ -18,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
  * Serves the Apple Pay domain verification file of the sales channel's Apple Pay profile. It is served even while
  * the payment method is inactive, because Apple has to verify the domain before Apple Pay can be switched on.
  */
-#[Route(defaults: ['_routeScope' => ['storefront']])]
+#[Route(defaults: [ '_routeScope' => [ 'storefront' ] ])]
 final class AppleDomainAssociationController extends AbstractController
 {
     public function __construct(
@@ -30,7 +30,7 @@ final class AppleDomainAssociationController extends AbstractController
     #[Route(
         path: ApplePayDomainAssociation::PATH,
         name: 'frontend.pcp.apple_domain_association',
-        methods: ['GET'],
+        methods: [ 'GET' ],
     )]
     public function show(SalesChannelContext $context): Response
     {

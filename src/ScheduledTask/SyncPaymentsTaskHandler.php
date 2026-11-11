@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayoneCommercePlatform\Shopware6\ScheduledTask;
 
+use PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionLockedException;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
@@ -25,7 +26,7 @@ final class SyncPaymentsTaskHandler extends ScheduledTaskHandler
         private readonly LoggerInterface $logger,
         private readonly TransactionStore $store,
         private readonly PaymentOrchestrator $payments,
-        private readonly \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue $aftersales,
+        private readonly AftersalesQueue $aftersales,
     ) {
         parent::__construct($scheduledTasks, $logger);
     }

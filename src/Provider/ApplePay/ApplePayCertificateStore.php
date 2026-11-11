@@ -162,7 +162,7 @@ final readonly class ApplePayCertificateStore
         $this->removeStaleLocalFiles();
 
         try {
-            foreach (['certificate', 'privateKey'] as $type) {
+            foreach ([ 'certificate', 'privateKey' ] as $type) {
                 // Not dumpFile(): it writes the content to a file with umask permissions before restricting them.
                 $files[] = $file = $this->localFilesystem->tempnam(sys_get_temp_dir(), self::LOCAL_FILE_PREFIX);
                 $this->localFilesystem->chmod($file, 0o600);

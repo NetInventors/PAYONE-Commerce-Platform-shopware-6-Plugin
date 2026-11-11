@@ -115,7 +115,7 @@ final readonly class AppleMerchantValidator
                 'verify_peer'   => true,
                 'verify_host'   => true,
                 'buffer'        => false,
-                'headers'       => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
+                'headers'       => [ 'Content-Type' => 'application/json', 'Accept' => 'application/json' ],
                 'body'          => $this->json->encode(
                     [
                         'merchantIdentifier' => $config->merchantIdentifier,

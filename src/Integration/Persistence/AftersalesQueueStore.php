@@ -62,11 +62,11 @@ final readonly class AftersalesQueueStore
     /** @param array{state?: string, attempts?: int, next_attempt_at?: string} $values */
     public function update(string $id, array $values): void
     {
-        if (array_diff(array_keys($values), ['state', 'attempts', 'next_attempt_at'])) {
+        if (array_diff(array_keys($values), [ 'state', 'attempts', 'next_attempt_at' ])) {
             throw new \InvalidArgumentException('Invalid aftersales queue field.');
         }
 
-        $this->connection->update('payone_commerce_platform_aftersales_queue', $values, ['id' => $id]);
+        $this->connection->update('payone_commerce_platform_aftersales_queue', $values, [ 'id' => $id ]);
     }
 
     /** @return list<array{id: string, operation: string, state: string, attempts: int, created_at: string}> */
@@ -74,7 +74,7 @@ final readonly class AftersalesQueueStore
     {
         $rows = $this->connection->fetchAllAssociative(
             'SELECT id, operation, state, attempts, created_at FROM payone_commerce_platform_aftersales_queue WHERE order_transaction_id = :id ORDER BY created_at DESC LIMIT ' . max(1, $limit),
-            ['id' => Uuid::fromHexToBytes($transactionId)],
+            [ 'id' => Uuid::fromHexToBytes($transactionId) ],
         );
 
         return array_map(

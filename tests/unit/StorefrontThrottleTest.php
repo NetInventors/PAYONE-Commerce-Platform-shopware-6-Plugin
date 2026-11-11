@@ -40,7 +40,7 @@ class StorefrontThrottleTest extends TestCase
 
     private function request(string $ip): Request
     {
-        $request = Request::create('https://shop.example/pcp/token', 'POST', server: ['REMOTE_ADDR' => $ip]);
+        $request = Request::create('https://shop.example/pcp/token', 'POST', server: [ 'REMOTE_ADDR' => $ip ]);
         $request->setSession(new Session(new MockArraySessionStorage()));
 
         return $request;

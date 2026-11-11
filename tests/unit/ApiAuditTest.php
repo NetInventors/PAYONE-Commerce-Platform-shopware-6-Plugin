@@ -40,7 +40,7 @@ final class ApiAuditTest extends TestCase
         $client = $this->client(
             new Response(
                 201,
-                ['Content-Type' => 'application/json'],
+                [ 'Content-Type' => 'application/json' ],
                 '{"checkoutId":"c-1","status":"OPEN","creationDateTime":"2026-10-14T09:00:00Z","iban":"DE89370400440532013000"}',
             ),
         );
@@ -60,7 +60,7 @@ final class ApiAuditTest extends TestCase
         self::assertSame('POST', $http[0]['method']);
         self::assertSame('https://api.example/v1/m-1/checkouts', $http[0]['uri']);
         self::assertSame(201, $http[0]['status_code']);
-        self::assertSame(['amount' => 1000], $http[0]['request']);
+        self::assertSame([ 'amount' => 1000 ], $http[0]['request']);
         self::assertSame('c-1', $http[0]['response']['checkoutId']);
         self::assertSame('2026-10-14T09:00:00Z', $http[0]['response']['creationDateTime']);
         self::assertSame('[redacted]', $http[0]['response']['iban']);
@@ -71,7 +71,7 @@ final class ApiAuditTest extends TestCase
         $client = $this->client(
             new Response(
                 400,
-                ['Content-Type' => 'application/json'],
+                [ 'Content-Type' => 'application/json' ],
                 '{"errorId":"e-1","errors":[{"errorCode":"0042","message":"Invalid amount"}]}',
             ),
         );
@@ -81,7 +81,7 @@ final class ApiAuditTest extends TestCase
                 'aftersales.refund',
                 new \stdClass(),
                 static function () use ($client): never {
-                    $client->send(new Request('POST', 'https://api.example/v1/refund'), ['http_errors' => false]);
+                    $client->send(new Request('POST', 'https://api.example/v1/refund'), [ 'http_errors' => false ]);
 
                     throw new \RuntimeException('PAYONE rejected the refund.');
                 },
@@ -120,7 +120,7 @@ final class ApiAuditTest extends TestCase
         $this->audit->call(
             'checkout.get',
             new \stdClass(),
-            static fn () => $client->send(new Request('GET', 'https://api.example/v1/c'), ['http_errors' => false]),
+            static fn () => $client->send(new Request('GET', 'https://api.example/v1/c'), [ 'http_errors' => false ]),
         );
 
         $response = $this->context(0)['http'][0]['response'];
@@ -130,12 +130,12 @@ final class ApiAuditTest extends TestCase
 
     public function testCallsWithoutHttpTrafficStillLogTheDtos(): void
     {
-        $this->audit->call('checkout.get', (object) ['checkoutId' => 'c-1'], static fn () => (object) ['status' => 'OPEN']);
+        $this->audit->call('checkout.get', (object) [ 'checkoutId' => 'c-1' ], static fn () => (object) [ 'status' => 'OPEN' ]);
 
         $context = $this->context(0);
         self::assertArrayNotHasKey('http', $context);
-        self::assertSame(['checkoutId' => 'c-1'], $context['request']);
-        self::assertSame(['status' => 'OPEN'], $context['response']);
+        self::assertSame([ 'checkoutId' => 'c-1' ], $context['request']);
+        self::assertSame([ 'status' => 'OPEN' ], $context['response']);
     }
 
     public function testRequestsOutsideAnAuditAreNotCollected(): void
@@ -163,15 +163,15 @@ final class ApiAuditTest extends TestCase
     public function testDatesAreLoggedAsIsoStrings(): void
     {
         $value = (new SensitiveDataSanitizer())->sanitize(
-            ['expiresAt' => new \DateTimeImmutable('2026-10-14T09:00:00+00:00')],
+            [ 'expiresAt' => new \DateTimeImmutable('2026-10-14T09:00:00+00:00') ],
         );
 
-        self::assertSame(['expiresAt' => '2026-10-14T09:00:00+00:00'], $value);
+        self::assertSame([ 'expiresAt' => '2026-10-14T09:00:00+00:00' ], $value);
     }
 
     public function testDeeplyNestedResponsesSurviveTheDatabaseSanitizing(): void
     {
-        $deep   = ['a' => ['b' => ['c' => ['d' => ['e' => ['f' => ['g' => ['h' => 'value']]]]]]]];
+        $deep   = [ 'a' => [ 'b' => [ 'c' => [ 'd' => [ 'e' => [ 'f' => [ 'g' => [ 'h' => 'value' ] ] ] ] ] ] ] ];
         $client = $this->client(new Response(200, [], json_encode($deep, JSON_THROW_ON_ERROR)));
 
         $this->audit->call('checkout.get', new \stdClass(), static fn () => $client->send(new Request('GET', 'https://api.example/v1/c')));
@@ -186,7 +186,7 @@ final class ApiAuditTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($queue));
         $stack->push($this->recorder->middleware(), HttpExchangeRecorder::MIDDLEWARE);
 
-        return new Client(['handler' => $stack]);
+        return new Client([ 'handler' => $stack ]);
     }
 
     /** @return array<string, mixed> */

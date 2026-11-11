@@ -108,8 +108,8 @@ trait PaymentCreationFlowTests
                 $references[] = $request->merchantReference;
 
                 return 1 === count($references)
-                    ? new CommerceCaseResultDto('case-test', $request->merchantReference, null, [$this->checkout('REJECTED', redirect: false)], null)
-                    : new CommerceCaseResultDto('case-retry', $request->merchantReference, null, [$this->checkout()], null);
+                    ? new CommerceCaseResultDto('case-test', $request->merchantReference, null, [ $this->checkout('REJECTED', redirect: false) ], null)
+                    : new CommerceCaseResultDto('case-retry', $request->merchantReference, null, [ $this->checkout() ], null);
             },
         );
         // PAYONE still reports the first attempt as rejected.
@@ -119,7 +119,7 @@ trait PaymentCreationFlowTests
 
         self::assertSame('https://payments.example/continue', $this->pay());
 
-        self::assertSame(['sw-' . self::TX, 'sw-' . self::TX . '-2'], $references);
+        self::assertSame([ 'sw-' . self::TX, 'sw-' . self::TX . '-2' ], $references);
         self::assertLessThanOrEqual(40, strlen($references[1]));
         $record = $this->store->get(self::TX);
         self::assertSame('sw-' . self::TX . '-2', $record['merchant_reference']);
@@ -130,15 +130,15 @@ trait PaymentCreationFlowTests
     public function testRetryAfterTheSwitchToLiveStartsTheNewAttemptInLive(): void
     {
         $this->cases->expects(self::exactly(2))->method('create')->willReturnOnConsecutiveCalls(
-            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$this->checkout('REJECTED', redirect: false)], null),
-            new CommerceCaseResultDto('case-live', 'sw-' . self::TX . '-2', null, [$this->checkout()], null),
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [ $this->checkout('REJECTED', redirect: false) ], null),
+            new CommerceCaseResultDto('case-live', 'sw-' . self::TX . '-2', null, [ $this->checkout() ], null),
         );
         $this->checkouts->method('get')->willReturn($this->checkout('REJECTED', redirect: false));
         $this->pay();
         self::assertSame('test', $this->store->get(self::TX)['environment']);
 
         // The merchant goes live but keeps the test credentials configured.
-        $this->configValues += ['environment' => 'live', 'apiKey' => 'live-key', 'apiSecret' => 'live-secret'];
+        $this->configValues += [ 'environment' => 'live', 'apiKey' => 'live-key', 'apiSecret' => 'live-secret' ];
         $this->config->reset();
         $this->pay();
 
@@ -152,7 +152,7 @@ trait PaymentCreationFlowTests
     {
         // The fixture order is billed to Germany; this profile only allows France.
         $this->profile->setTechnicalName('pcp_wero');
-        $this->profile->setExtraConfig(['allowedCountries' => ['FR']]);
+        $this->profile->setExtraConfig([ 'allowedCountries' => [ 'FR' ] ]);
         $this->cases->expects(self::never())->method('create');
 
         $this->assertThrows(fn () => $this->pay(), \PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentInputException::class);
@@ -164,7 +164,7 @@ trait PaymentCreationFlowTests
         // Restarting overwrites the old attempt's PAYONE ids. If that attempt succeeded after all, its webhooks
         // could no longer be matched and the customer would pay twice, so PAYONE is asked before restarting.
         $this->cases->expects(self::once())->method('create')->willReturn(
-            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [$this->checkout('REJECTED', redirect: false)], null),
+            new CommerceCaseResultDto('case-test', 'sw-' . self::TX, null, [ $this->checkout('REJECTED', redirect: false) ], null),
         );
         $this->pay();
         self::assertSame('failed', $this->store->get(self::TX)['state']);
@@ -187,7 +187,7 @@ trait PaymentCreationFlowTests
             function ($request): CommerceCaseCollectionDto {
                 self::assertSame('sw-' . self::TX, $request->merchantReference);
 
-                return new CommerceCaseCollectionDto([$this->caseResult()]);
+                return new CommerceCaseCollectionDto([ $this->caseResult() ]);
             },
         );
         $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout('CAPTURED', 1198));
@@ -238,7 +238,7 @@ trait PaymentCreationFlowTests
         );
         $this->store->ensure($second, $this->recordData());
         $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
-        $this->store->update($second, ['state' => 'creating']);
+        $this->store->update($second, [ 'state' => 'creating' ]);
     }
 
     public function testExistingAmountCannotBeOverwritten(): void
@@ -276,7 +276,7 @@ trait PaymentCreationFlowTests
         $offered->setTechnicalName('payment_cashpayment');
         $page = new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPage();
         $page->setOrder($this->transaction->getOrder());
-        $page->setPaymentMethods(new \Shopware\Core\Checkout\Payment\PaymentMethodCollection([$offered]));
+        $page->setPaymentMethods(new \Shopware\Core\Checkout\Payment\PaymentMethodCollection([ $offered ]));
 
         $subscriber->edit(
             new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent($page, $context, $this->request),
@@ -319,7 +319,7 @@ trait PaymentCreationFlowTests
         $order->getBillingAddress()->getCountry()->setIso('AT');
         $page = new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPage();
         $page->setOrder($order);
-        $page->setPaymentMethods(new \Shopware\Core\Checkout\Payment\PaymentMethodCollection([$method]));
+        $page->setPaymentMethods(new \Shopware\Core\Checkout\Payment\PaymentMethodCollection([ $method ]));
         $subscriber->edit(
             new \Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent(
                 $page,

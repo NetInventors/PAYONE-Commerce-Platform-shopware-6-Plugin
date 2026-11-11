@@ -42,7 +42,7 @@ final readonly class TransactionStateSynchronizer
 
         // While the customer can still return, Shopware's pay()/finalize() transitions the transaction to
         // failed/cancelled itself when the handler throws. Doing it here first makes Shopware's transition illegal.
-        if (in_array($desired, ['failed', 'cancelled'], true)
+        if (in_array($desired, [ 'failed', 'cancelled' ], true)
             && $this->transactions->awaitsCustomerReturn($record['order_transaction_id'])) {
             $this->logger->info(
                 'PAYONE transaction state left to Shopware while the customer return is pending.',
@@ -65,7 +65,7 @@ final readonly class TransactionStateSynchronizer
                 'version' => Uuid::fromHexToBytes($record['order_transaction_version_id']),
             ],
         );
-        $current = false === $currentState ? '' : ArrayData::string(['state' => $currentState], 'state');
+        $current = false === $currentState ? '' : ArrayData::string([ 'state' => $currentState ], 'state');
         $target  = [
             'authorized'         => 'authorized',
             'paid'               => 'paid',
@@ -116,8 +116,8 @@ final readonly class TransactionStateSynchronizer
 
         // PAYONE reports a refund as long as it exists, so "paid" over a refund can only come from outdated data.
         // Chargeback is left out on purpose: a won dispute legitimately returns to paid.
-        if (in_array($desired, ['paid', 'paid_partially'], true)
-            && in_array($current, ['refunded', 'refunded_partially'], true)) {
+        if (in_array($desired, [ 'paid', 'paid_partially' ], true)
+            && in_array($current, [ 'refunded', 'refunded_partially' ], true)) {
             return;
         }
         $profile = $this->settings->profile(
@@ -152,7 +152,7 @@ final readonly class TransactionStateSynchronizer
 
         if (false !== $this->connection->fetchOne(
             "SELECT 1 FROM state_machine_transition tr JOIN state_machine_state t ON t.id = tr.to_state_id JOIN state_machine sm ON sm.id = tr.state_machine_id WHERE sm.technical_name = 'order_transaction.state' AND tr.action_name = :action AND t.technical_name = :state LIMIT 1",
-            ['action' => $action, 'state' => $current],
+            [ 'action' => $action, 'state' => $current ],
         )) {
             return;
         }
@@ -215,11 +215,11 @@ final readonly class TransactionStateSynchronizer
             "SELECT f.technical_name AS from_state, t.technical_name AS to_state, tr.action_name FROM state_machine_transition tr JOIN state_machine_state f ON f.id = tr.from_state_id JOIN state_machine_state t ON t.id = tr.to_state_id JOIN state_machine sm ON sm.id = tr.state_machine_id WHERE sm.technical_name = 'order_transaction.state'",
         );
         /** @var list<array{0: string, 1: list<string>}> $queue */
-        $queue   = [[$current, []]];
+        $queue   = [ [ $current, [] ] ];
         $visited = [];
 
         while ($queue) {
-            [$state, $path] = array_shift($queue);
+            [ $state, $path ] = array_shift($queue);
 
             if (isset($visited[$state]) || count($path) > 4) {
                 continue;
@@ -233,7 +233,7 @@ final readonly class TransactionStateSynchronizer
                 $step = ArrayData::string($row, 'action_name');
 
                 if ($step === $action) {
-                    return [...$path, $action];
+                    return [ ...$path, $action ];
                 }
 
                 if (in_array(
@@ -245,7 +245,7 @@ final readonly class TransactionStateSynchronizer
                     ],
                     true,
                 )) {
-                    $queue[] = [ArrayData::string($row, 'to_state'), [...$path, $step]];
+                    $queue[] = [ ArrayData::string($row, 'to_state'), [ ...$path, $step ] ];
                 }
             }
         }

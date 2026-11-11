@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Base of every PCP payment handler. The payment flow (validation, CSRF, payment, finalization) is the same for
  * all providers and lives here; a provider's handler only adds what is specific to it: the form fields it reads,
  * how it validates them and the PAYONE payment method it builds from them.
+ *
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
  */
 abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
 {
@@ -161,7 +163,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             $this->logFailure(
                 $pending ? 'PAYONE payment failed, transaction remains pending.' : 'PAYONE payment failed.',
                 $error,
-                ['order_transaction_id' => $transaction->getOrderTransactionId()],
+                [ 'order_transaction_id' => $transaction->getOrderTransactionId() ],
                 $pending || $error instanceof PaymentInputException,
             );
 
@@ -202,7 +204,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             $this->logFailure(
                 $pending ? 'PAYONE payment finalization failed, transaction remains pending.' : 'PAYONE payment finalization failed.',
                 $error,
-                ['order_transaction_id' => $transaction->getOrderTransactionId()],
+                [ 'order_transaction_id' => $transaction->getOrderTransactionId() ],
                 $pending,
             );
 
@@ -243,7 +245,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
      * Throwing lets Shopware set the transaction to failed and offer another payment method.
      * A rejection (e.g. the customer cancelled at the provider) is an expected outcome, not a plugin error.
      *
-     * @param array{state: string} $record
+     * @param TransactionRecord $record
      */
     private function assertNotRejected(array $record, string $transactionId, string $message): void
     {
@@ -260,7 +262,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
         }
         $this->services->logger->warning(
             'PAYONE payment was rejected.',
-            ['order_transaction_id' => $transactionId, 'state' => $record['state']],
+            [ 'order_transaction_id' => $transactionId, 'state' => $record['state'] ],
         );
 
         throw PaymentException::asyncProcessInterrupted($transactionId, $message);

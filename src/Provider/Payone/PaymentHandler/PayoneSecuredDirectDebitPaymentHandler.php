@@ -90,6 +90,6 @@ final class PayoneSecuredDirectDebitPaymentHandler extends AbstractPcpPaymentHan
     #[\Override]
     protected function inputFields(): array
     {
-        return ['iban', 'accountHolder', 'mandateAccepted', ...BnplInputValidator::INPUT_FIELDS];
+        return [ 'iban', 'accountHolder', 'mandateAccepted', ...BnplInputValidator::INPUT_FIELDS ];
     }
 }

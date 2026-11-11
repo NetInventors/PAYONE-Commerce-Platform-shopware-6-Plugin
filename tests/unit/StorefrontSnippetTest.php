@@ -24,7 +24,7 @@ final class StorefrontSnippetTest extends TestCase
             JSON_THROW_ON_ERROR,
         );
 
-        foreach ([PaymentException::PAYMENT_VALIDATE_PREPARED_ERROR, PaymentException::PAYMENT_ASYNC_PROCESS_INTERRUPTED] as $code) {
+        foreach ([ PaymentException::PAYMENT_VALIDATE_PREPARED_ERROR, PaymentException::PAYMENT_ASYNC_PROCESS_INTERRUPTED ] as $code) {
             self::assertNotEmpty($snippets['error'][$code] ?? null, $locale . ' snippet error.' . $code . ' is missing.');
         }
     }
@@ -32,7 +32,7 @@ final class StorefrontSnippetTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function locales(): iterable
     {
-        yield 'de-DE' => ['de-DE'];
-        yield 'en-GB' => ['en-GB'];
+        yield 'de-DE' => [ 'de-DE' ];
+        yield 'en-GB' => [ 'en-GB' ];
     }
 }

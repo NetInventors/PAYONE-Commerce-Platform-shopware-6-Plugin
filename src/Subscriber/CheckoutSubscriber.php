@@ -107,7 +107,7 @@ final readonly class CheckoutSubscriber implements EventSubscriberInterface
                     'exception_message' => $error->getMessage(),
                 ],
             );
-            $event->getPage()->addExtension('pcp', new ArrayStruct(['unavailable' => true], 'pcp_checkout'));
+            $event->getPage()->addExtension('pcp', new ArrayStruct([ 'unavailable' => true ], 'pcp_checkout'));
         }
     }
 }

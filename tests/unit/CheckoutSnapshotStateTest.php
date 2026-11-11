@@ -17,7 +17,7 @@ class CheckoutSnapshotStateTest extends TestCase
 
     public function testAFullyCancelledAmountIsStillCancelled(): void
     {
-        self::assertSame('cancelled', CheckoutSnapshot::state(['amounts' => ['cancelled' => 1198]], 1198));
-        self::assertSame('cancelled', CheckoutSnapshot::state(['status' => 'CANCELLED'], 0));
+        self::assertSame('cancelled', CheckoutSnapshot::state([ 'amounts' => [ 'cancelled' => 1198 ] ], 1198));
+        self::assertSame('cancelled', CheckoutSnapshot::state([ 'status' => 'CANCELLED' ], 0));
     }
 }

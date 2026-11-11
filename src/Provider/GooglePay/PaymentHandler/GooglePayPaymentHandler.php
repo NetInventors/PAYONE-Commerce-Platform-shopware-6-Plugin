@@ -62,6 +62,6 @@ final class GooglePayPaymentHandler extends AbstractPcpPaymentHandler
     #[\Override]
     protected function inputFields(): array
     {
-        return ['walletToken'];
+        return [ 'walletToken' ];
     }
 }

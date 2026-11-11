@@ -90,7 +90,7 @@ final readonly class TransactionStore
     {
         $row = $this->connection->fetchAssociative(
             'SELECT * FROM payone_commerce_platform_transaction WHERE order_transaction_id = :id',
-            ['id' => Uuid::fromHexToBytes($id)],
+            [ 'id' => Uuid::fromHexToBytes($id) ],
         );
 
         return false === $row ? null : $this->decode($row);
@@ -153,7 +153,7 @@ final readonly class TransactionStore
     {
         return (bool) $this->connection->fetchOne(
             "SELECT 1 FROM payone_commerce_platform_transaction WHERE merchant_id = :merchant AND environment = :environment AND checkout_id IS NULL AND state IN ('creating', 'unknown') LIMIT 1",
-            ['merchant' => $merchant, 'environment' => $environment],
+            [ 'merchant' => $merchant, 'environment' => $environment ],
         );
     }
 
@@ -164,7 +164,7 @@ final readonly class TransactionStore
             $this->decode(...),
             $this->connection->fetchAllAssociative(
                 'SELECT * FROM payone_commerce_platform_transaction WHERE order_id = :id ORDER BY created_at DESC',
-                ['id' => Uuid::fromHexToBytes($orderId)],
+                [ 'id' => Uuid::fromHexToBytes($orderId) ],
             ),
         );
     }
@@ -219,7 +219,7 @@ final readonly class TransactionStore
         $this->connection->update(
             'payone_commerce_platform_transaction',
             $values,
-            ['order_transaction_id' => Uuid::fromHexToBytes($id)],
+            [ 'order_transaction_id' => Uuid::fromHexToBytes($id) ],
         );
     }
 
@@ -263,7 +263,7 @@ final readonly class TransactionStore
                 'sync_attempts'        => 0,
                 'updated_at'           => self::now(),
             ],
-            ['order_transaction_id' => Uuid::fromHexToBytes($id)],
+            [ 'order_transaction_id' => Uuid::fromHexToBytes($id) ],
         );
 
         return $this->require($id);
@@ -311,7 +311,7 @@ final readonly class TransactionStore
         /** @var mixed $end */
         $end = $this->connection->fetchOne(
             'SELECT return_pending_until FROM payone_commerce_platform_transaction WHERE order_transaction_id = :id AND return_pending_until > UTC_TIMESTAMP(3)',
-            ['id' => Uuid::fromHexToBytes($id)],
+            [ 'id' => Uuid::fromHexToBytes($id) ],
         );
 
         return is_string($end) ? $end : null;
@@ -338,9 +338,10 @@ final readonly class TransactionStore
      */
     public function returnUrl(string $token): string|null
     {
+        /** @var mixed $url */
         $url = $this->connection->fetchOne(
             'SELECT return_url FROM payone_commerce_platform_transaction WHERE return_token = :token AND return_pending_until > UTC_TIMESTAMP(3)',
-            ['token' => $token],
+            [ 'token' => $token ],
         );
 
         return is_string($url) ? $url : null;
@@ -356,7 +357,7 @@ final readonly class TransactionStore
         $owner   = bin2hex(random_bytes(16));
         $claimed = $this->connection->executeStatement(
             'UPDATE payone_commerce_platform_transaction SET lock_owner = :owner, locked_until = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 120 SECOND) WHERE order_transaction_id = :id AND (lock_owner IS NULL OR locked_until < UTC_TIMESTAMP(3))',
-            ['owner' => $owner, 'id' => Uuid::fromHexToBytes($id)],
+            [ 'owner' => $owner, 'id' => Uuid::fromHexToBytes($id) ],
         );
 
         if (1 !== $claimed) {
@@ -368,7 +369,7 @@ final readonly class TransactionStore
         } finally {
             $this->connection->executeStatement(
                 'UPDATE payone_commerce_platform_transaction SET lock_owner = NULL, locked_until = NULL WHERE order_transaction_id = :id AND lock_owner = :owner',
-                ['id' => Uuid::fromHexToBytes($id), 'owner' => $owner],
+                [ 'id' => Uuid::fromHexToBytes($id), 'owner' => $owner ],
             );
         }
     }

@@ -33,7 +33,7 @@ final class ApplePayPaymentMethod extends AbstractPcpPaymentMethod
                 'merchantIdentifier' => '',
                 'displayName'        => '',
                 'domainName'         => '',
-                'supportedNetworks'  => ['visa', 'masterCard', 'girocard'],
+                'supportedNetworks'  => [ 'visa', 'masterCard', 'girocard' ],
                 'domainAssociation'  => '',
             ],
             ApplePayExtraConfig::class,
