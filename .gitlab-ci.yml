@@ -8,3 +8,5 @@ variables:
   DISABLE_PAGES: '1'
   DISABLE_STORE_UPDATE: '1'
   DISABLE_STORE_UPLOAD: '1'
+  VENDOR_NAME: payone-gmbh
+  PACKAGE_NAME_OVERRIDE: pcp-shopware-6
