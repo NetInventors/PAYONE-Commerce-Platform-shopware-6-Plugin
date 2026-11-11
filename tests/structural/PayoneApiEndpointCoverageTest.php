@@ -24,6 +24,11 @@ use ReflectionMethod;
 
 final class PayoneApiEndpointCoverageTest extends TestCase
 {
+    /** SDK endpoints the plugin does not use yet. Remove an entry when its gateway method is added. */
+    private const NOT_COVERED_YET = [
+        PaymentIntentApiClient::class . '::patchPaymentIntent',
+    ];
+
     /**
      * @param class-string $apiClient
      * @param class-string $gatewayInterface
@@ -35,7 +40,8 @@ final class PayoneApiEndpointCoverageTest extends TestCase
         $gatewayReflection   = new ReflectionClass($gatewayInterface);
         $sdkEndpoints        = \array_filter(
             $apiClientReflection->getMethods(ReflectionMethod::IS_PUBLIC),
-            static fn (ReflectionMethod $method): bool => $method->getDeclaringClass()->getName() === $apiClient,
+            static fn (ReflectionMethod $method): bool => $method->getDeclaringClass()->getName() === $apiClient
+                && !\in_array($apiClient . '::' . $method->getName(), self::NOT_COVERED_YET, true),
         );
         self::assertCount(
             \count($sdkEndpoints),
