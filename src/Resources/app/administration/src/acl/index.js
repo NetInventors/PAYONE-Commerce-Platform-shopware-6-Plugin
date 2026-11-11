@@ -14,7 +14,6 @@ addPrivilegeMappingEntry({
                 'state_machine:read',
                 'state_machine_state:read',
                 'state_machine_transition:read',
-                'system_config:read',
             ],
             dependencies: [],
         },

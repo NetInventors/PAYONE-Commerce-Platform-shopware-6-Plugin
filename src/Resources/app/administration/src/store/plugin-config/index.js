@@ -22,8 +22,9 @@ export default {
                 return Promise.resolve(this.values[key]);
             }
 
-            return Shopware.Service('systemConfigApiService')
-                .getValues(CONFIG_DOMAIN, salesChannelId, { inherit: true })
+            // Not the system config API: that one needs the right to read all system config and returns the secrets.
+            return Shopware.Service('PayoneCommercePlatformPluginConfigService')
+                .getValues(salesChannelId)
                 .then((values) => {
                     this.values[key] = values;
 
