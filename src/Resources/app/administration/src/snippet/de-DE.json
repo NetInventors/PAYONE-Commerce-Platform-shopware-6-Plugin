@@ -177,11 +177,11 @@
             "labelAllowedCountries": "Erlaubte Rechnungsländer",
             "helpAllowedCountries": "Wero wird nur Kunden mit Rechnungsadresse in einem dieser Länder und nur in Euro angeboten. PAYONE akzeptiert Wero derzeit für Deutschland und Belgien; weitere Länder erst ergänzen, wenn PAYONE sie unterstützt.",
             "country": {
-                "DE": "Deutschland",
-                "BE": "Belgien",
-                "FR": "Frankreich",
-                "LU": "Luxemburg",
-                "NL": "Niederlande"
+                "de": "Deutschland",
+                "be": "Belgien",
+                "fr": "Frankreich",
+                "lu": "Luxemburg",
+                "nl": "Niederlande"
             }
         },
         "settings-item": {

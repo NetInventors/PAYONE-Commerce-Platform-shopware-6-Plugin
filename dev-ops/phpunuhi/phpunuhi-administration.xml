@@ -16,6 +16,7 @@
 
                 <ignore>
                     <key fqp="false">paypal-v2-extra-config</key>
+                    <key fqp="true">pcpAdmin.paymentMethods.pcp_paypal_v2</key>
                 </ignore>
             </styles>
 
