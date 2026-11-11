@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Base of every PCP payment handler. The payment flow (validation, CSRF, payment, finalization) is the same for
  * all providers and lives here; a provider's handler only adds what is specific to it: the form fields it reads,
  * how it validates them and the PAYONE payment method it builds from them.
+ *
+ * @psalm-import-type TransactionRecord from \PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore
  */
 abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
 {
@@ -243,7 +245,7 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
      * Throwing lets Shopware set the transaction to failed and offer another payment method.
      * A rejection (e.g. the customer cancelled at the provider) is an expected outcome, not a plugin error.
      *
-     * @param array{state: string} $record
+     * @param TransactionRecord $record
      */
     private function assertNotRejected(array $record, string $transactionId, string $message): void
     {

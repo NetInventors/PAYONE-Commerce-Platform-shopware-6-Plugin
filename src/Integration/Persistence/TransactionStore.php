@@ -338,6 +338,7 @@ final readonly class TransactionStore
      */
     public function returnUrl(string $token): string|null
     {
+        /** @var mixed $url */
         $url = $this->connection->fetchOne(
             'SELECT return_url FROM payone_commerce_platform_transaction WHERE return_token = :token AND return_pending_until > UTC_TIMESTAMP(3)',
             [ 'token' => $token ],
