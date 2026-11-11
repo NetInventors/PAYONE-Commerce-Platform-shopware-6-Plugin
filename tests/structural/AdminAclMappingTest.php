@@ -36,6 +36,18 @@ class AdminAclMappingTest extends TestCase
         }
     }
 
+    public function testThePrivilegesServiceIsNotDestructuredBecauseItsMethodsNeedTheirInstance(): void
+    {
+        // The methods use `this`; called detached they throw while the bundle loads and no module registers.
+        foreach ((new Finder())->files()->in(self::ADMIN)->name('*.js') as $file) {
+            self::assertDoesNotMatchRegularExpression(
+                '/const\s*\{[^}]*\}\s*=\s*Shopware\.Service\(\s*[\'"]privileges[\'"]\s*\)/',
+                $file->getContents(),
+                sprintf('%s destructures the privileges service, which loses `this`.', $file->getRelativePathname()),
+            );
+        }
+    }
+
     public function testEveryRoleKeyUsedByTheAdministrationIsRegisteredAndTranslated(): void
     {
         $mapping = (string) file_get_contents(self::ADMIN . '/acl/index.js');
