@@ -49,7 +49,7 @@ Component.register('payone-commerce-platform-wero-extra-config', {
         allowedCountryOptions() {
             return WERO_COUNTRIES.map((iso) => ({
                 value: iso,
-                label: this.$t('payone-commerce-platform.wero-extra-config.country.' + iso),
+                label: this.$t('payone-commerce-platform.wero-extra-config.country.' + iso.toLowerCase()),
             }));
         },
     },

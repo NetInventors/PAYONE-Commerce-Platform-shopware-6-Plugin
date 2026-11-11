@@ -16,11 +16,6 @@
 
                 <ignore>
                     <key fqp="false">paypal-v2-extra-config</key>
-                    <key fqp="true">payone-commerce-platform.wero-extra-config.country.DE</key>
-                    <key fqp="true">payone-commerce-platform.wero-extra-config.country.BE</key>
-                    <key fqp="true">payone-commerce-platform.wero-extra-config.country.FR</key>
-                    <key fqp="true">payone-commerce-platform.wero-extra-config.country.LU</key>
-                    <key fqp="true">payone-commerce-platform.wero-extra-config.country.NL</key>
                     <key fqp="true">pcpAdmin.paymentMethods.pcp_paypal_v2</key>
                 </ignore>
             </styles>

@@ -177,11 +177,11 @@
             "labelAllowedCountries": "Allowed billing countries",
             "helpAllowedCountries": "Wero is only offered to customers with a billing address in one of these countries and only in euro. PAYONE currently accepts Wero for Germany and Belgium; add further countries once PAYONE supports them.",
             "country": {
-                "DE": "Germany",
-                "BE": "Belgium",
-                "FR": "France",
-                "LU": "Luxembourg",
-                "NL": "Netherlands"
+                "de": "Germany",
+                "be": "Belgium",
+                "fr": "France",
+                "lu": "Luxembourg",
+                "nl": "Netherlands"
             }
         },
         "settings-item": {
