@@ -1,7 +1,8 @@
-const { addPrivilegeMappingEntry, getPrivileges } = Shopware.Service('privileges');
+// Not destructured: the methods of the service use `this`.
+const privileges = Shopware.Service('privileges');
 
 // Payment profiles: credentials and settings of the PAYONE payment methods (Settings > Plugins).
-addPrivilegeMappingEntry({
+privileges.addPrivilegeMappingEntry({
     category: 'permissions',
     parent: 'settings',
     key: 'pcp_payment_profile',
@@ -50,7 +51,7 @@ addPrivilegeMappingEntry({
 
 // Log: contains remains of orders (references, amounts, API exchanges), so reading it also requires the
 // right to read orders and customers.
-addPrivilegeMappingEntry({
+privileges.addPrivilegeMappingEntry({
     category: 'permissions',
     parent: 'settings',
     key: 'pcp_log',
@@ -59,8 +60,8 @@ addPrivilegeMappingEntry({
             privileges: [
                 'payone_commerce_platform_log:read',
                 'payment_method:read',
-                getPrivileges('order.viewer'),
-                getPrivileges('customer.viewer'),
+                privileges.getPrivileges('order.viewer'),
+                privileges.getPrivileges('customer.viewer'),
             ],
             dependencies: [
                 'order.viewer',
