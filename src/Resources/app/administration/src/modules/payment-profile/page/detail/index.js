@@ -159,10 +159,10 @@ Component.register('payone-payment-profile-detail', {
             }
         },
 
-        loadProfile() {
+        loadProfile(id = this.profileId) {
             this.isLoading = true;
 
-            this.repository.get(this.profileId, Shopware.Context.api, this.defaultCriteria).then((entity) => {
+            this.repository.get(id, Shopware.Context.api, this.defaultCriteria).then((entity) => {
                 this.profile   = entity;
                 this.isLoading = false;
 
@@ -251,9 +251,8 @@ Component.register('payone-payment-profile-detail', {
                     message: this.$t('payone-commerce-platform.payment-profile.detail.messageSaveSuccess'),
                 });
 
-                if (!this.isCreateMode) {
-                    this.loadProfile();
-                }
+                // Also after creating: the saved entity is still marked as new, which keeps the certificate upload hidden.
+                this.loadProfile(this.profile.id);
             } catch (exception) {
                 this.isSaving = false;
                 this.createNotificationError({
