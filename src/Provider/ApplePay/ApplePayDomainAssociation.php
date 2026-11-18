@@ -8,12 +8,12 @@ use PayoneCommercePlatform\Shopware6\Provider\ApplePay\Struct\ApplePayExtraConfi
 
 /**
  * Apple verifies a shop domain by fetching the file it handed out for the merchant ID from
- * /.well-known/apple-developer-merchantid-domain-association. The merchant pastes or uploads it in the
+ * "/.well-known/apple-developer-merchantid-domain-association.txt". The merchant pastes or uploads it in the
  * Apple Pay payment profile, so it does not have to be copied into the public directory of every domain.
  */
 final readonly class ApplePayDomainAssociation
 {
-    public const PATH = '/.well-known/apple-developer-merchantid-domain-association';
+    public const PATH = '/.well-known/apple-developer-merchantid-domain-association.txt';
 
     public const MAX_LENGTH = 65536;
 

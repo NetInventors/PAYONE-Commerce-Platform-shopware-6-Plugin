@@ -19,7 +19,7 @@
                 "jcb": "JCB"
             },
             "labelDomainAssociation": "Datei zur Domain-Verifizierung",
-            "helpDomainAssociation": "Inhalt der Datei apple-developer-merchantid-domain-association, die Apple beim Hinzufügen der Shop-Domain zur Merchant-ID bereitstellt (bei Mass Enablement von PAYONE). Der Shop liefert sie für jede Domain dieses Verkaufskanals aus.",
+            "helpDomainAssociation": "Inhalt der Datei apple-developer-merchantid-domain-association.txt, die Apple beim Hinzufügen der Shop-Domain zur Merchant-ID bereitstellt (bei Mass Enablement von PAYONE). Der Shop liefert sie für jede Domain dieses Verkaufskanals aus.",
             "hintDomainAssociation": "Apple prüft die Datei unter:",
             "buttonDomainAssociationFile": "Datei hochladen",
             "errorDomainAssociation": "Die Datei darf nur Text enthalten und höchstens 64 KB groß sein.",

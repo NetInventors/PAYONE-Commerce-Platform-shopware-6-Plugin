@@ -74,7 +74,7 @@ Component.register('payone-commerce-platform-apple-pay-extra-config', {
         domainAssociationUrl() {
             const domain = (this.extraConfig.domainName || '').trim() || window.location.host;
 
-            return `https://${domain}/.well-known/apple-developer-merchantid-domain-association`;
+            return `https://${domain}/.well-known/apple-developer-merchantid-domain-association.txt`;
         },
 
         supportedNetworkOptions() {
