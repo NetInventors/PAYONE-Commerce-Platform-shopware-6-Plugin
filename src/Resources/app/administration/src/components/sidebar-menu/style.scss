@@ -1,11 +1,14 @@
 $sidebar-width: 220px;
 $sidebar-collapsed-width: 48px;
-$sidebar-border-color: #d1d9e0;
-$sidebar-active-color: #00457c;
-$sidebar-text-color: #303a4f;
-$sidebar-text-muted: #52667a;
-$sidebar-hover-bg: rgba(0, 0, 0, 0.04);
-$sidebar-active-bg: rgba(0, 69, 124, 0.06);
+// Colors come from the Administration design tokens, so the menu follows the dark mode.
+$sidebar-background: var(--color-elevation-surface-raised);
+$sidebar-border-color: var(--color-border-secondary-default);
+$sidebar-active-color: var(--color-text-brand-default);
+$sidebar-active-border-color: var(--color-border-brand-default);
+$sidebar-text-color: var(--color-text-primary-default);
+$sidebar-text-muted: var(--color-text-secondary-default);
+$sidebar-hover-bg: var(--color-elevation-surface-hover);
+$sidebar-active-bg: var(--color-background-brand-default);
 $sidebar-transition: 200ms ease;
 
 // ── Page layout integration ───────────────────────────────────────────────────
@@ -26,7 +29,7 @@ $sidebar-transition: 200ms ease;
     z-index: 1;
     width: $sidebar-width;
     border-right: 1px solid $sidebar-border-color;
-    background: #fff;
+    background: $sidebar-background;
     transition: width $sidebar-transition;
 
     &.is--collapsed {
@@ -72,7 +75,7 @@ $sidebar-transition: 200ms ease;
         background: none;
         border-radius: 4px;
         cursor: pointer;
-        color: #677585;
+        color: $sidebar-text-muted;
 
         &:hover {
             background: $sidebar-hover-bg;
@@ -121,7 +124,7 @@ $sidebar-transition: 200ms ease;
         }
 
         &.is--active {
-            border-left-color: $sidebar-active-color;
+            border-left-color: $sidebar-active-border-color;
             color: $sidebar-active-color;
             background: $sidebar-active-bg;
             font-weight: 500;
