@@ -62,7 +62,8 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
             $context->customerDevice(),
             returnUrl: $context->returnUrl,
             applePayToken: new ApplePayTokenDto(
-                $token->version,
+                // Apple sends "EC_v1", but the PAYONE API only accepts the enum value "EC_V1".
+                strtoupper($token->version),
                 $token->signature,
                 $token->header->transactionId,
                 $token->header->applicationData,
