@@ -41,20 +41,17 @@ jobs:
           # The changelog dates come from the git tags.
           fetch-depth: 0
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
-        with:
-          php-version: '8.4'
-          tools: composer:v2
-          coverage: none
-
-      - uses: shopware/shopware-cli-action@b67b48ccb52beb8533ea276152e1f89f29bbd080 # v3.0.0
-
       - name: Generate changelogs
         run: scripts/generate-changelog.sh
 
       - name: Build plugin ZIP
-        # Builds the Administration and Storefront assets and packs the plugin like a Store upload.
-        run: shopware-cli extension zip . --release --output-directory "$RUNNER_TEMP/dist"
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          pack="$RUNNER_TEMP/pack/PayoneCommercePlatform"
+
+          mkdir -p "$pack" "$RUNNER_TEMP/dist"
+          cp -r src composer.json INTEGRATION.md CHANGELOG.md CHANGELOG_de-DE.md "$pack/"
+          (cd "$RUNNER_TEMP/pack" && zip -qr "$RUNNER_TEMP/dist/PayoneCommercePlatform-${version}.zip" PayoneCommercePlatform)
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
