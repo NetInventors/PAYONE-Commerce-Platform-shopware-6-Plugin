@@ -206,6 +206,7 @@ trait PaymentMethodFlowTests
         );
         self::assertSame('MASTERCARD', $sdk->getPaymentProduct302SpecificInput()->getNetwork()->value);
         self::assertNull($sdk->getPaymentProduct302SpecificInput()->getDomainName());
+        self::assertSame('EC_V1', $sdk->getPaymentProduct302SpecificInput()->getToken()->getVersion());
         self::assertSame(
             'https://shop.example/return',
             $sdk->getThreeDSecure()->getRedirectionData()->getReturnUrl(),
