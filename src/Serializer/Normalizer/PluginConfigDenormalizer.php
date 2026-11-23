@@ -37,6 +37,7 @@ final class PluginConfigDenormalizer implements DenormalizerInterface
                 \is_numeric($data['keepLogsDays'])        => (int) $data['keepLogsDays'],
                 default                                   => 30,
             },
+            updateCheck: !\array_key_exists('updateCheck', $data) || (bool) $data['updateCheck'],
             merchantId: \array_key_exists('merchantId', $data) ? (string) $data['merchantId'] : '',
             apiKey: \array_key_exists('apiKey', $data) ? (string) $data['apiKey'] : '',
             apiSecret: \array_key_exists('apiSecret', $data) ? (string) $data['apiSecret'] : '',

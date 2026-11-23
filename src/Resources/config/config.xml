@@ -101,6 +101,15 @@
                 </option>
             </options>
         </input-field>
+
+        <input-field type="bool">
+            <name>updateCheck</name>
+            <label>Check for updates</label>
+            <label lang="de-DE">Auf Updates prüfen</label>
+            <helpText>Once a day, the plugin asks Packagist and GitHub whether a newer version is available and shows a notice in the administration. No shop data is sent.</helpText>
+            <helpText lang="de-DE">Das Plugin fragt einmal täglich bei Packagist und GitHub nach, ob eine neuere Version verfügbar ist, und zeigt dann einen Hinweis in der Administration an. Es werden keine Shopdaten übertragen.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
     </card>
 
     <card>

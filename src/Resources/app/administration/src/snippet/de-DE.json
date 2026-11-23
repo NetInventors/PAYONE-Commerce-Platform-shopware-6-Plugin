@@ -427,6 +427,14 @@
                     "none": "Alle Umgebungen"
                 }
             }
+        },
+        "update-check": {
+            "title": "Update für PAYONE Commerce Platform verfügbar",
+            "available": "Version {latestVersion} des PAYONE Commerce Platform Plugins ist verfügbar. Derzeit installiert: {installedVersion}.",
+            "openRelease": "Release auf GitHub öffnen",
+            "howTo": "Zum Aktualisieren das ZIP von der Release-Seite herunterladen und unter Erweiterungen > Meine Erweiterungen hochladen, oder \"composer update payone-gmbh/pcp-shopware-6\" ausführen, wenn das Plugin mit Composer installiert wurde.",
+            "showMore": "Weitere Informationen anzeigen",
+            "showLess": "Weitere Informationen ausblenden"
         }
     },
     "global": {

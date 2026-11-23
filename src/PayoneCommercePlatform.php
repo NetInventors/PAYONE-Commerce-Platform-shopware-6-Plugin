@@ -17,9 +17,11 @@ use NetInventors\Shopware6PluginInstaller\MailTemplate\MailTemplateUpdater;
 use NetInventors\Shopware6PluginInstaller\PluginInstaller;
 use NetInventors\Shopware6PluginInstaller\PluginUninstaller;
 use NetInventors\Shopware6PluginInstaller\PluginUpdater;
+use PayoneCommercePlatform\Shopware6\Controller\UpdateCheckController;
 use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodInstaller;
 use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodUninstaller;
 use PayoneCommercePlatform\Shopware6\Installer\PaymentMethodUpdater;
+use PayoneCommercePlatform\Shopware6\UpdateCheck\UpdateChecker;
 use Shopware\Core\Framework\Plugin;
 use Shopware\Core\Framework\Plugin\Context\ActivateContext;
 use Shopware\Core\Framework\Plugin\Context\DeactivateContext;
@@ -106,6 +108,15 @@ final class PayoneCommercePlatform extends Plugin
             ] as $table) {
                 $connection->executeStatement('DROP TABLE IF EXISTS `payone_commerce_platform_' . $table . '`');
             }
+            // Not part of config.xml, so Shopware does not remove it with the plugin configuration.
+            $connection->executeStatement(
+                'DELETE FROM `system_config` WHERE `configuration_key` = :key',
+                [ 'key' => UpdateChecker::STORAGE_KEY ],
+            );
+            $connection->executeStatement(
+                'DELETE FROM `user_config` WHERE `key` = :key',
+                [ 'key' => UpdateCheckController::USER_CONFIG_KEY ],
+            );
             // The profile table is dropped without DAL events, so the Apple Pay certificates and keys go here.
             $files = $this->getContainer()->get('shopware.filesystem.private');
 
