@@ -12,6 +12,8 @@ interface PluginConfigStructInterface
 
     public function getKeepLogsDays(): int|null;
 
+    public function isUpdateCheck(): bool;
+
     public function getMerchantId(): string;
 
     public function getApiKey(): string;

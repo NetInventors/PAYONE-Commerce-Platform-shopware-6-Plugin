@@ -12,6 +12,7 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
         private bool $active = false,
         private int $minimumLogLevel = Level::Debug->value,
         private int|null $keepLogsDays = null,
+        private bool $updateCheck = true,
         private string $merchantId = '',
         private string $apiKey = '',
         #[\SensitiveParameter]
@@ -66,6 +67,15 @@ final readonly class PluginConfigStruct implements PluginConfigStructInterface
     public function getKeepLogsDays(): int|null
     {
         return $this->keepLogsDays;
+    }
+
+    /**
+     * @psalm-mutation-free
+     */
+    #[\Override]
+    public function isUpdateCheck(): bool
+    {
+        return $this->updateCheck;
     }
 
     /**
