@@ -1,5 +1,6 @@
 import template from './template.html.twig';
 import './style.scss';
+import { escapeHtml } from '../../../../constant/escape-html';
 
 const { Component, Mixin } = Shopware;
 const { Criteria }         = Shopware.Data;
@@ -94,6 +95,11 @@ Component.register('payone-payment-profile-list', {
     },
 
     methods: {
+        // v-tooltip renders HTML, and the connection test message may one day carry text from PAYONE.
+        escapeHtml(value) {
+            return value ? escapeHtml(value) : '';
+        },
+
         getList() {
             this.isLoading = true;
 

@@ -2,6 +2,7 @@ import template from './template.html.twig';
 import './style.scss';
 import { INHERITED_VALUE } from '../../../../../../constant/inherited-value';
 import { CONFIG_DOMAIN, cacheKey } from '../../../../../../store/plugin-config';
+import { escapeHtml } from '../../../../../../constant/escape-html';
 
 const { Component } = Shopware;
 const { Criteria }  = Shopware.Data;
@@ -58,9 +59,14 @@ Component.register('payone-payment-profile-detail-base', {
 
         authorizationMethodOptions() {
             const resolvedValue  = this.pluginConfigValue('authorizationMethod');
-            const resolvedLabel  = resolvedValue
-                ? this.$t(`payone-commerce-platform.authorization-method.${resolvedValue}`)
-                : null;
+            // The inherited value comes from system_config, so only known methods are translated.
+            let resolvedLabel = null;
+
+            if (['preauthorization', 'authorization'].includes(resolvedValue)) {
+                resolvedLabel = this.$t(`payone-commerce-platform.authorization-method.${resolvedValue}`);
+            } else if (resolvedValue) {
+                resolvedLabel = escapeHtml(resolvedValue);
+            }
             const inheritPreview = resolvedLabel
                 ? this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.currently', { value: resolvedLabel })
                 : this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.empty');
@@ -225,6 +231,11 @@ Component.register('payone-payment-profile-detail-base', {
 
             // Empty keeps what is stored: undefined is not part of the changeset. New or reset profiles inherit.
             this.profile[field] = this.isCreateMode || this.resetSecrets[field] ? INHERITED_VALUE : undefined;
+        },
+
+        // Help texts are rendered as HTML, and the inherited merchant ID comes from system_config.
+        escapeHtml(value) {
+            return escapeHtml(value);
         },
 
         secretPlaceholder(field) {
