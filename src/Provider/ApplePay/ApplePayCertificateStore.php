@@ -13,6 +13,10 @@ use Symfony\Component\Finder\Finder;
  * Keeps the Apple Pay merchant identity certificate and its private key per payment profile in Shopware's private
  * filesystem. Nothing here hands the key or certificate back to a caller: the admin only gets the status, and
  * the merchant validation gets short-lived local copies for the TLS handshake.
+ *
+ * The key is encrypted with a key derived from APP_SECRET: other parts of the shop read the private filesystem
+ * too, e.g. the import/export download serves any path stored in an import_export_file. After a change of
+ * APP_SECRET the key can no longer be read and has to be uploaded again.
  */
 final readonly class ApplePayCertificateStore
 {
@@ -22,9 +26,15 @@ final readonly class ApplePayCertificateStore
 
     private const LOCAL_FILE_PREFIX = 'pcp-apple-';
 
+    private const ENCRYPTED_PREFIX = 'pcp-encrypted-v1:';
+
+    private const PRIVATE_KEY_LABEL = '(?:ENCRYPTED |RSA |EC )?PRIVATE KEY';
+
     public function __construct(
         private FilesystemOperator $privateFilesystem,
         private Filesystem $localFilesystem,
+        #[\SensitiveParameter]
+        private string $appSecret,
     ) {
     }
 
@@ -57,7 +67,7 @@ final readonly class ApplePayCertificateStore
     public function savePrivateKey(string $profileId, string $content, string $passphrase): void
     {
         $this->assertSize($content);
-        $block = $this->pemBlock($content, '(?:ENCRYPTED |RSA |EC )?PRIVATE KEY');
+        $block = $this->pemBlock($content, self::PRIVATE_KEY_LABEL);
 
         if (null === $block) {
             throw new ApplePayCertificateException('invalidPrivateKey');
@@ -71,7 +81,7 @@ final readonly class ApplePayCertificateStore
         if (false === openssl_pkey_export($key, $pem)) {
             throw new ApplePayCertificateException('invalidPrivateKey');
         }
-        $this->privateFilesystem->write($this->path($profileId, 'privateKey'), $pem);
+        $this->privateFilesystem->write($this->path($profileId, 'privateKey'), $this->encrypt($pem));
     }
 
     /** @param 'certificate'|'privateKey' $type */
@@ -162,11 +172,14 @@ final readonly class ApplePayCertificateStore
         $this->removeStaleLocalFiles();
 
         try {
-            foreach ([ 'certificate', 'privateKey' ] as $type) {
+            foreach ([
+                $this->privateFilesystem->read($this->path($profileId, 'certificate')),
+                $this->privateKeyPem($profileId) ?? throw new ApplePayCertificateException('notConfigured'),
+            ] as $content) {
                 // Not dumpFile(): it writes the content to a file with umask permissions before restricting them.
                 $files[] = $file = $this->localFilesystem->tempnam(sys_get_temp_dir(), self::LOCAL_FILE_PREFIX);
                 $this->localFilesystem->chmod($file, 0o600);
-                $this->localFilesystem->appendToFile($file, $this->privateFilesystem->read($this->path($profileId, $type)));
+                $this->localFilesystem->appendToFile($file, $content);
             }
 
             return $callback($files[0], $files[1]);
@@ -212,13 +225,59 @@ final readonly class ApplePayCertificateStore
 
     private function privateKey(string $profileId): \OpenSSLAsymmetricKey|null
     {
+        $pem = $this->privateKeyPem($profileId);
+
+        return null === $pem ? null : (@openssl_pkey_get_private($pem) ?: null);
+    }
+
+    private function privateKeyPem(string $profileId): string|null
+    {
         $path = $this->path($profileId, 'privateKey');
 
         if (!$this->privateFilesystem->fileExists($path)) {
             return null;
         }
+        $stored = $this->privateFilesystem->read($path);
 
-        return @openssl_pkey_get_private($this->privateFilesystem->read($path)) ?: null;
+        if (!str_starts_with($stored, self::ENCRYPTED_PREFIX)) {
+            // Uploaded before keys were encrypted: keep it working and encrypt it now.
+            $pem = $this->pemBlock($stored, self::PRIVATE_KEY_LABEL);
+
+            if (null !== $pem) {
+                $this->privateFilesystem->write($path, $this->encrypt($pem));
+            }
+
+            return $pem;
+        }
+        $raw = base64_decode(substr($stored, strlen(self::ENCRYPTED_PREFIX)), true);
+
+        if (false === $raw || strlen($raw) <= \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
+            return null;
+        }
+        $pem = sodium_crypto_secretbox_open(
+            substr($raw, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
+            substr($raw, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
+            $this->encryptionKey(),
+        );
+
+        return false === $pem ? null : $pem;
+    }
+
+    private function encrypt(string $pem): string
+    {
+        $nonce = random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+
+        return self::ENCRYPTED_PREFIX . base64_encode($nonce . sodium_crypto_secretbox($pem, $nonce, $this->encryptionKey()));
+    }
+
+    /** @return non-empty-string */
+    private function encryptionKey(): string
+    {
+        if ('' === $this->appSecret) {
+            throw new \LogicException('APP_SECRET is required to protect the Apple Pay private key.');
+        }
+
+        return hash_hkdf('sha256', $this->appSecret, \SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'payone-commerce-platform/apple-pay-private-key');
     }
 
     private function expired(\OpenSSLCertificate $certificate): bool
