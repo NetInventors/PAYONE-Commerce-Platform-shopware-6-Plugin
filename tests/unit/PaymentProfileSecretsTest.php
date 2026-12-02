@@ -43,5 +43,7 @@ class PaymentProfileSecretsTest extends TestCase
 
         self::assertTrue($json['apiSecretStored']);
         self::assertFalse($json['testApiSecretStored']);
+        self::assertArrayNotHasKey('apiSecret', $json);
+        self::assertArrayNotHasKey('testApiSecret', $json);
     }
 }

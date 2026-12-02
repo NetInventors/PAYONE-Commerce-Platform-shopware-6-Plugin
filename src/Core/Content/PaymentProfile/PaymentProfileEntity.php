@@ -254,16 +254,20 @@ final class PaymentProfileEntity extends Entity
 
     /**
      * The secrets are not ApiAware, so the Admin API drops them; it only gets whether the profile has its own.
+     * They are removed here as well, so no other JSON output of the entity contains them.
      *
      * @return array<array-key, mixed>
      */
     #[\Override]
     public function jsonSerialize(): array
     {
+        $data = parent::jsonSerialize();
+        unset($data['apiSecret'], $data['testApiSecret']);
+
         return [
             'apiSecretStored'     => $this->isApiSecretStored(),
             'testApiSecretStored' => $this->isTestApiSecretStored(),
-        ] + parent::jsonSerialize();
+        ] + $data;
     }
 
     public function setTestApiSecret(#[\SensitiveParameter] string $testApiSecret): void
