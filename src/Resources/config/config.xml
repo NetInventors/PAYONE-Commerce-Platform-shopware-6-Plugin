@@ -198,6 +198,8 @@
             <name>apiSecret</name>
             <label>API secret</label>
             <label lang="de-DE">API-Secret</label>
+            <helpText>Administrators who may read the system configuration (privilege system_config:read, included in many standard roles) can read this secret and use it to access the PAYONE API. Grant that privilege only to users who may also access your PAYONE account. Payment profiles with their own secret are not affected.</helpText>
+            <helpText lang="de-DE">Wer in der Administration die Systemkonfiguration lesen darf (Recht system_config:read, in vielen Standardrollen enthalten), kann dieses Secret auslesen und damit auf die PAYONE-API zugreifen. Vergeben Sie dieses Recht nur an Personen, die auch Zugriff auf Ihr PAYONE-Konto haben dürfen. Zahlungsprofile mit eigenem Secret sind davon nicht betroffen.</helpText>
         </input-field>
     </card>
 
@@ -217,6 +219,8 @@
             <name>testApiSecret</name>
             <label>API secret</label>
             <label lang="de-DE">API-Secret</label>
+            <helpText>Administrators who may read the system configuration (privilege system_config:read, included in many standard roles) can read this secret and use it to access the PAYONE API. Grant that privilege only to users who may also access your PAYONE account. Payment profiles with their own secret are not affected.</helpText>
+            <helpText lang="de-DE">Wer in der Administration die Systemkonfiguration lesen darf (Recht system_config:read, in vielen Standardrollen enthalten), kann dieses Secret auslesen und damit auf die PAYONE-API zugreifen. Vergeben Sie dieses Recht nur an Personen, die auch Zugriff auf Ihr PAYONE-Konto haben dürfen. Zahlungsprofile mit eigenem Secret sind davon nicht betroffen.</helpText>
         </input-field>
     </card>
 
