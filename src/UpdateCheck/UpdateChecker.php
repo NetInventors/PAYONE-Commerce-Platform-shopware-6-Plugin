@@ -138,13 +138,16 @@ final class UpdateChecker
                 $stored = $this->stored();
             }
 
+            // The stored result lives in system_config, which other admins can write. The release URL is
+            // therefore always built from the constant and a strictly checked version, never read back.
             if (null !== $stored
                 && null !== $stored['latestVersion']
+                && preg_match('/^\d+\.\d+\.\d+\z/', $stored['latestVersion'])
                 && Comparator::greaterThan($stored['latestVersion'], $installed)
             ) {
                 $update = [
                     'latestVersion' => $stored['latestVersion'],
-                    'releaseUrl'    => $stored['releaseUrl'],
+                    'releaseUrl'    => \sprintf(self::RELEASE_URL, self::REPOSITORY, $stored['latestVersion']),
                     'changelog'     => $stored['changelog'],
                 ];
             }

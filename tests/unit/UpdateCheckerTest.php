@@ -115,6 +115,19 @@ class UpdateCheckerTest extends TestCase
         self::assertSame([], $this->requested);
     }
 
+    public function testATamperedStoredResultCannotInjectTheReleaseUrl(): void
+    {
+        $this->checker($this->packagist())->check();
+        // Anyone who can write system_config can change the stored result.
+        $this->systemConfig[UpdateChecker::STORAGE_KEY]['releaseUrl'] = 'javascript:alert(1)';
+
+        $status = $this->checker($this->packagist())->status();
+        self::assertSame('https://github.com/' . UpdateChecker::REPOSITORY . '/releases/tag/7.1.0', $status['releaseUrl']);
+
+        $this->systemConfig[UpdateChecker::STORAGE_KEY]['latestVersion'] = '9.0.0/../../evil';
+        self::assertNull($this->checker($this->packagist())->status()['releaseUrl']);
+    }
+
     public function testChecksAgainWhenTheStoredResultIsOutdatedOrTheInstalledVersionChanged(): void
     {
         $this->checker($this->packagist())->check();
