@@ -76,7 +76,8 @@ final class OrderPaymentController extends AbstractController
         path: '/api/_action/payone-commerce-platform/transaction/{transactionId}/refresh',
         name: 'api.action.pcp.refresh',
         methods: [ 'POST' ],
-        defaults: [ '_acl' => [ 'order:read' ] ],
+        // Reconciliation transitions the transaction, so it needs the same rights as changing it by hand.
+        defaults: [ '_acl' => [ 'order:update', 'order_transaction:update' ] ],
     )]
     public function refresh(string $transactionId, Context $context): JsonResponse
     {
