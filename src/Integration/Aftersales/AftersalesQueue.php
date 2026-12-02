@@ -36,6 +36,15 @@ final readonly class AftersalesQueue
             $previousAttempts = $job['attempts'];
 
             try {
+                if ($this->queue->followsReview($jobId)) {
+                    $this->queue->update($jobId, [ 'state' => 'review' ]);
+                    $this->logger->warning(
+                        'Automatic PAYONE aftersales operation needs a review because an earlier one does.',
+                        [ 'type' => 'aftersales', 'transaction_id' => $id, 'operation_id' => $jobId ],
+                    );
+
+                    continue;
+                }
                 $record    = $this->payments->refresh($id, Context::createCLIContext());
                 $operation = $this->operations->get($jobId);
 

@@ -22,6 +22,8 @@ use Shopware\Core\Framework\Uuid\Uuid;
  */
 final readonly class AftersalesQueueStore
 {
+    private const OLDER_JOB = 'SELECT 1 FROM payone_commerce_platform_aftersales_queue o WHERE o.order_transaction_id = q.order_transaction_id AND (o.created_at < q.created_at OR (o.created_at = q.created_at AND o.id < q.id))';
+
     public function __construct(
         private Connection $connection,
         private JsonSerializer $json,
@@ -48,14 +50,29 @@ final readonly class AftersalesQueueStore
         );
     }
 
-    /** @return list<QueueRecord> */
+    /**
+     * Jobs of one transaction run in the order they were created: a job waits while an older one is still
+     * pending. Otherwise a cancellation could overtake a deferred capture and release the authorization of goods
+     * that were already shipped.
+     *
+     * @return list<QueueRecord>
+     */
     public function due(int $limit = 5): array
     {
         return array_map(
             $this->decode(...),
             $this->connection->fetchAllAssociative(
-                "SELECT * FROM payone_commerce_platform_aftersales_queue WHERE state = 'pending' AND next_attempt_at <= UTC_TIMESTAMP(3) ORDER BY next_attempt_at LIMIT " . max(1, $limit),
+                "SELECT q.* FROM payone_commerce_platform_aftersales_queue q WHERE q.state = 'pending' AND q.next_attempt_at <= UTC_TIMESTAMP(3) AND NOT EXISTS (" . self::OLDER_JOB . " AND o.state = 'pending') ORDER BY q.next_attempt_at LIMIT " . max(1, $limit),
             ),
+        );
+    }
+
+    /** An older job that ended in manual review leaves the payment in a state the queue cannot judge. */
+    public function followsReview(string $id): bool
+    {
+        return false !== $this->connection->fetchOne(
+            'SELECT 1 FROM payone_commerce_platform_aftersales_queue q WHERE q.id = :id AND EXISTS (' . self::OLDER_JOB . " AND o.state = 'review')",
+            [ 'id' => $id ],
         );
     }
 

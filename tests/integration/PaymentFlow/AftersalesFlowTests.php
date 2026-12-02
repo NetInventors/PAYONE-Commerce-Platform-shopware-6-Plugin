@@ -604,4 +604,63 @@ trait AftersalesFlowTests
             ),
         );
     }
+    public function testALaterCancellationWaitsForADeferredCapture(): void
+    {
+        $this->mapped();
+        $capture = Uuid::randomHex();
+        $cancel  = Uuid::randomHex();
+        // The goods were shipped, but the capture failed and waits for its retry.
+        $this->enqueue($capture, 'capture', [ self::ITEM => 2 ]);
+        $this->db->executeStatement(
+            'UPDATE payone_commerce_platform_aftersales_queue SET attempts = 1, created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE, next_attempt_at = UTC_TIMESTAMP(3) + INTERVAL 2 MINUTE WHERE id = ?',
+            [ $capture ],
+        );
+        // Then the customer cancels the order. Run first, this would release the authorization.
+        $this->enqueue($cancel, 'cancel', []);
+        $this->checkouts->expects(self::never())->method('get');
+        $this->orders->expects(self::never())->method('cancel');
+
+        $this->aftersalesQueue()->run();
+
+        self::assertSame('pending', $this->queueState($cancel));
+        self::assertSame('pending', $this->queueState($capture));
+    }
+
+    public function testAJobAfterAReviewedOneIsLeftToTheMerchantToo(): void
+    {
+        $this->mapped();
+        $capture = Uuid::randomHex();
+        $cancel  = Uuid::randomHex();
+        $this->enqueue($capture, 'capture', [ self::ITEM => 2 ]);
+        $this->db->executeStatement(
+            "UPDATE payone_commerce_platform_aftersales_queue SET state = 'review', created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE WHERE id = ?",
+            [ $capture ],
+        );
+        $this->enqueue($cancel, 'cancel', []);
+        $this->checkouts->expects(self::never())->method('get');
+        $this->orders->expects(self::never())->method('cancel');
+
+        $this->aftersalesQueue()->run();
+
+        self::assertSame('review', $this->queueState($cancel));
+    }
+
+    private function aftersalesQueue(): \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue
+    {
+        return new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue(
+            $this->queue,
+            $this->operations,
+            $this->aftersales(),
+            $this->payments,
+            new NullLogger(),
+        );
+    }
+
+    private function queueState(string $id): string
+    {
+        return (string) $this->db->fetchOne(
+            'SELECT state FROM payone_commerce_platform_aftersales_queue WHERE id = ?',
+            [ $id ],
+        );
+    }
 }
