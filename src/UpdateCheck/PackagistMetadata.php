@@ -15,9 +15,9 @@ final class PackagistMetadata
     private const MINIFIED = 'composer/2.0';
 
     /** Only plain versions: no pre-releases, and nothing that could leave the path of a changelog URL. */
-    private const VERSION_PATTERN = '/^\d+\.\d+\.\d+$/';
+    private const VERSION_PATTERN = '/^\d+\.\d+\.\d+\z/';
 
-    private const REFERENCE_PATTERN = '/^[0-9a-f]{40}$/';
+    private const REFERENCE_PATTERN = '/^[0-9a-f]{40}\z/';
 
     /**
      * @param array<array-key, mixed> $metadata

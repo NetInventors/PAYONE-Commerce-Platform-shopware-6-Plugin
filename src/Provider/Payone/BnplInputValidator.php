@@ -89,7 +89,7 @@ final readonly class BnplInputValidator
     private static function httpsUrl(string $url): bool
     {
         // No whitespace, quotes or angle brackets anywhere, and a well-formed URL with host and path.
-        return 1 === preg_match('#^https://[^\s/"\'<>]+/[^\s"\'<>]*$#i', $url)
+        return 1 === preg_match('#^https://[^\s/"\'<>]+/[^\s"\'<>]*\z#i', $url)
             && false !== filter_var($url, \FILTER_VALIDATE_URL);
     }
 }
