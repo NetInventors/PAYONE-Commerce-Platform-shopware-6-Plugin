@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Integration\Webhook;
 
 use Doctrine\DBAL\Connection;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\TransactionStateSynchronizer;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
@@ -14,7 +12,6 @@ use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
-use Shopware\Core\Framework\Context;
 
 /**
  * @psalm-import-type TransactionRecord from TransactionStore
@@ -29,7 +26,6 @@ final readonly class WebhookProcessor
         private WebhookSignature $signature,
         private TransactionStore $store,
         private Connection $connection,
-        private TransactionStateSynchronizer $states,
         private LoggerInterface $logger,
         private SensitiveDataSanitizer $sanitizer,
         private JsonSerializer $json,
@@ -80,7 +76,7 @@ final readonly class WebhookProcessor
         }
 
         if (!preg_match(
-            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/',
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\z/',
             $event['created'],
         )) {
             throw new \InvalidArgumentException('Invalid webhook timestamp.', 400);
@@ -174,16 +170,10 @@ final readonly class WebhookProcessor
                         $fresh = $created >= $known;
 
                         if ($fresh) {
-                            $snapshot  = CheckoutSnapshot::fromWebhook($event, $record['snapshot']);
-                            $aggregate = isset($event['checkout']['statusOutput'])
-                                && ('PENDING_CAPTURE' !== ($record['snapshot']['status'] ?? '') || isset($event['payment']['status'])
-                                || [] !== ($event['paymentExecution']['events'] ?? []));
-                            $snapshot['needsRefresh'] = !$aggregate;
-                            $state                    = $record['state'];
-
-                            if ($aggregate) {
-                                $state = CheckoutSnapshot::state($snapshot, $record['amount']);
-                            }
+                            // The webhook only triggers a GET. Whoever can read the API secret (e.g. via
+                            // system_config:read) can sign webhooks, so the financial state comes from PAYONE only.
+                            $snapshot                 = $record['snapshot'];
+                            $snapshot['needsRefresh'] = true;
 
                             $this->store->update(
                                 $record['order_transaction_id'],
@@ -193,21 +183,9 @@ final readonly class WebhookProcessor
                                     'checkout_id'      => $record['checkout_id'] ?? $event['checkout']['id'] ?? null,
                                     'commerce_case_id' => $record['commerce_case_id'] ?? $event['commerceCase']['id'] ?? null,
                                     'payment_id'       => $record['payment_id'] ?? $event['payment']['id'] ?? $event['paymentExecution']['paymentId'] ?? null,
-                                    'state'            => $state,
                                     'next_sync_at'     => TransactionStore::now(),
                                 ],
                             );
-
-                            // A complete signed checkout summary is sufficient for the financial state.
-                            if ($aggregate) {
-                                $this->states->apply(
-                                    $record,
-                                    $snapshot,
-                                    Context::createCLIContext(),
-                                );
-                            }
-                            // Payment/refund resources can describe one partial operation. A GET obtains
-                            // the aggregate checkout before changing Shopware's financial state.
                         } else {
                             $this->store->update(
                                 $record['order_transaction_id'],

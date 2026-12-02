@@ -7,7 +7,6 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Checkout\CheckoutResultDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\LineItemResultDto;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
-use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookPayload;
 
 /**
  * @psalm-type Amounts = array{open?: int|null, collected?: int|null, cancelled?: int|null, refunded?: int|null, chargeback?: int|null}
@@ -21,7 +20,6 @@ use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookPayload;
  *     paymentId?: string|null, amounts?: Amounts, allowedActions?: list<string>, items?: list<SnapshotItem>,
  *     requestedItems?: list<RequestedItem>, needsRefresh?: bool, syncedAt?: string|null
  * }
- * @psalm-import-type Event from WebhookPayload
  */
 final class CheckoutSnapshot
 {
@@ -198,48 +196,6 @@ final class CheckoutSnapshot
                 throw new \InvalidArgumentException('Invalid checkout refresh marker.');
             }
             $snapshot['needsRefresh'] = $data['needsRefresh'];
-        }
-
-        return $snapshot;
-    }
-
-    /**
-     * @param Event $event
-     * @param Snapshot $previous
-     * @return Snapshot
-     */
-    public static function fromWebhook(array $event, array $previous): array
-    {
-        $checkout                   = $event['checkout'] ?? [];
-        $output                     = $checkout['statusOutput'] ?? [];
-        $snapshot                   = $previous;
-        $snapshot['checkoutId']     = $checkout['id'] ?? $previous['checkoutId'] ?? null;
-        $snapshot['checkoutStatus'] = $checkout['checkoutStatus'] ?? $previous['checkoutStatus'] ?? null;
-        $snapshot['paymentStatus']  = $output['paymentStatus'] ?? $previous['paymentStatus'] ?? null;
-
-        foreach ([
-            'open'       => 'openAmount',
-            'collected'  => 'collectedAmount',
-            'cancelled'  => 'cancelledAmount',
-            'refunded'   => 'refundedAmount',
-            'chargeback' => 'chargebackAmount',
-        ] as $key => $outputKey) {
-            $value = $output[$outputKey] ?? null;
-
-            if (is_int($value) && $value >= 0) {
-                $snapshot['amounts'][$key] = $value;
-            }
-        }
-
-        // Payment resources also contain refund/payout statuses. Only a payment's own status is used here.
-        if (isset($event['payment']['status'])) {
-            $snapshot['status'] = $event['payment']['status'];
-        }
-
-        foreach ($event['paymentExecution']['events'] ?? [] as $entry) {
-            if (isset($entry['paymentStatus'])) {
-                $snapshot['status'] = $entry['paymentStatus'];
-            }
         }
 
         return $snapshot;

@@ -88,8 +88,8 @@ final class CleanLogTaskHandler extends ScheduledTaskHandler
     }
 
     /**
-     * The webhook table only detects redelivered events. PAYONE stops redelivering after 24 hours, and an older
-     * event no longer changes the state anyway (see WebhookProcessor), so its row is not needed for long.
+     * The webhook table only detects redelivered events. PAYONE stops redelivering after 24 hours, and an event
+     * only triggers a GET anyway (see WebhookProcessor), so its row is not needed for long.
      */
     private function cleanWebhooks(): void
     {

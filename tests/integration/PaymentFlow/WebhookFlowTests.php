@@ -8,7 +8,7 @@ use Shopware\Core\Framework\Context;
 
 trait WebhookFlowTests
 {
-    public function testSignedWebhookIsIdempotentAndOlderEventsDoNotUndoPayment(): void
+    public function testSignedWebhookIsIdempotentAndOnlyTriggersAGet(): void
     {
         $this->mapped();
         $processor = $this->webhooks();
@@ -37,8 +37,14 @@ trait WebhookFlowTests
             'test-key',
             $this->signature($old),
         );
+        // Even a signed "captured" event changes nothing by itself: the secret can leak via system_config:read.
+        self::assertSame('open', $this->coreState());
+        self::assertSame('pending', $this->store->get(self::TX)['state']);
+        self::assertTrue($this->store->get(self::TX)['snapshot']['needsRefresh']);
+        self::assertLessThanOrEqual(gmdate('Y-m-d H:i:s.999'), $this->store->get(self::TX)['next_sync_at']);
+        $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout('CAPTURED', 1198));
+        $this->payments->refresh(self::TX, Context::createDefaultContext());
         self::assertSame('paid', $this->coreState());
-        self::assertSame('paid', $this->store->get(self::TX)['state']);
         self::assertSame(
             2,
             (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
@@ -76,7 +82,10 @@ trait WebhookFlowTests
             \InvalidArgumentException::class,
             409,
         );
-        self::assertSame('paid', $this->coreState());
+        self::assertSame(
+            1,
+            (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
+        );
     }
     public function testPaymentOnlyWebhookResolvesByReferenceAndReadsAggregate(): void
     {
