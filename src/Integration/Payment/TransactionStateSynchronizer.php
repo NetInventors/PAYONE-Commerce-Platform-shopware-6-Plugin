@@ -82,11 +82,14 @@ final readonly class TransactionStateSynchronizer
             return;
         }
 
-        // A stale/partial notification must never reopen a settled transaction.
+        // A stale/partial notification must never reopen a settled transaction. An authorization stays as it is
+        // while PAYONE reports an intermediate status (e.g. a requested capture): the core only gets from
+        // authorized to in_progress by way of paid.
         if ('pending' === $desired
             && in_array(
                 $current,
                 [
+                'authorized',
                 'paid',
                 'paid_partially',
                 'refunded',

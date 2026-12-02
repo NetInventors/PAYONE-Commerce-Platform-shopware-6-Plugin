@@ -287,6 +287,51 @@ trait WebhookFlowTests
 
         // failed -> paid -> cancel would fire paid flows (e.g. download release) for an unpaid order.
         self::assertSame('failed', $this->coreState());
+        self::assertSame([], $this->transitions);
+    }
+    public function testOnlyCollectedMoneyMayPassThroughPaid(): void
+    {
+        $this->mapped();
+        // A status mapping other than the default "cancel", as a merchant can configure it.
+        $this->configValues['statusFailed'] = 'fail';
+        $this->db->update(
+            'order_transaction',
+            [ 'state_id' => $this->stateIds['chargeback'] ],
+            [ 'id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX) ],
+        );
+
+        // The core only gets from chargeback to "fail" by way of paid. Rather no transition than that one.
+        $this->assertThrows(
+            fn () => $this->states->apply(
+                $this->store->get(self::TX),
+                [ 'status' => 'REJECTED' ],
+                Context::createDefaultContext(),
+            ),
+            \RuntimeException::class,
+        );
+        self::assertSame('chargeback', $this->coreState());
+        self::assertSame([], $this->transitions);
+    }
+    public function testAnAuthorizationSurvivesAnIntermediatePayoneStatus(): void
+    {
+        $this->mapped();
+        $this->payments->saveCheckout(
+            $this->store->get(self::TX),
+            $this->checkout('PENDING_CAPTURE'),
+            Context::createDefaultContext(),
+        );
+        self::assertSame('authorized', $this->coreState());
+        $this->transitions = [];
+
+        // Maps to "pending", which the core only reaches from authorized by way of paid.
+        $this->payments->saveCheckout(
+            $this->store->get(self::TX),
+            $this->checkout('CAPTURE_REQUESTED'),
+            Context::createDefaultContext(),
+        );
+
+        self::assertSame('authorized', $this->coreState());
+        self::assertSame([], $this->transitions);
     }
     public function testRefundOfAFailedPaymentStillReachesRefunded(): void
     {
@@ -305,6 +350,7 @@ trait WebhookFlowTests
 
         // Money was collected outside the shop's view, so the detour over paid is correct here.
         self::assertSame('refunded', $this->coreState());
+        self::assertSame([ 'paid', 'refund' ], $this->transitions);
     }
     public function testRejectedWebhooksAreLoggedOncePerWindow(): void
     {
