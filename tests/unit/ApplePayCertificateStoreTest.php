@@ -91,16 +91,25 @@ class ApplePayCertificateStoreTest extends TestCase
         self::assertFalse($this->store->status(self::PROFILE)['privateKey']);
     }
 
-    public function testAKeyStoredBeforeEncryptionKeepsWorkingAndIsEncryptedOnFirstUse(): void
+    public function testOnlyAKeyEncryptedForThisProfileIsAccepted(): void
     {
         [ $certificate, $key ] = ApplePayCertificateFactory::pair();
+        $other                 = 'fedcba9876543210fedcba9876543210';
+        $path                  = static fn (string $profile, string $file): string => 'payone-commerce-platform/apple-pay/' . $profile . '/' . $file;
         $this->store->saveCertificate(self::PROFILE, $certificate);
-        $path = 'payone-commerce-platform/apple-pay/' . self::PROFILE . '/merchant_id.key';
-        $this->filesystem->write($path, $key);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
 
-        self::assertTrue($this->store->isUsable(self::PROFILE));
-        self::assertStringNotContainsString('PRIVATE KEY', $this->filesystem->read($path));
-        self::assertTrue($this->store->isUsable(self::PROFILE));
+        // Copied to another profile, e.g. by someone with write access to the private filesystem.
+        $this->filesystem->write($path($other, 'merchant_id.pem'), $this->filesystem->read($path(self::PROFILE, 'merchant_id.pem')));
+        $this->filesystem->write($path($other, 'merchant_id.key'), $this->filesystem->read($path(self::PROFILE, 'merchant_id.key')));
+        self::assertFalse($this->store->status($other)['privateKey']);
+        self::assertFalse($this->store->isUsable($other));
+
+        // A planted plain key is not accepted either, and reading the status never writes.
+        $this->filesystem->write($path(self::PROFILE, 'merchant_id.key'), $key);
+        self::assertFalse($this->store->status(self::PROFILE)['privateKey']);
+        self::assertFalse($this->store->isUsable(self::PROFILE));
+        self::assertSame($key, $this->filesystem->read($path(self::PROFILE, 'merchant_id.key')));
     }
 
     public function testMismatchedOrExpiredPairsAreNotUsable(): void

@@ -14,9 +14,10 @@ use Symfony\Component\Finder\Finder;
  * filesystem. Nothing here hands the key or certificate back to a caller: the admin only gets the status, and
  * the merchant validation gets short-lived local copies for the TLS handshake.
  *
- * The key is encrypted with a key derived from APP_SECRET: other parts of the shop read the private filesystem
- * too, e.g. the import/export download serves any path stored in an import_export_file. After a change of
- * APP_SECRET the key can no longer be read and has to be uploaded again.
+ * The key is encrypted with a key derived from APP_SECRET and bound to its profile: other parts of the shop read
+ * the private filesystem too, e.g. the import/export download serves any path stored in an import_export_file.
+ * After a change of APP_SECRET the key can no longer be read and has to be uploaded again. A file that is not
+ * encrypted this way counts as missing, so nobody with write access to the filesystem can plant a key.
  */
 final readonly class ApplePayCertificateStore
 {
@@ -81,7 +82,7 @@ final readonly class ApplePayCertificateStore
         if (false === openssl_pkey_export($key, $pem)) {
             throw new ApplePayCertificateException('invalidPrivateKey');
         }
-        $this->privateFilesystem->write($this->path($profileId, 'privateKey'), $this->encrypt($pem));
+        $this->privateFilesystem->write($this->path($profileId, 'privateKey'), $this->encrypt($pem, $profileId));
     }
 
     /** @param 'certificate'|'privateKey' $type */
@@ -240,34 +241,31 @@ final readonly class ApplePayCertificateStore
         $stored = $this->privateFilesystem->read($path);
 
         if (!str_starts_with($stored, self::ENCRYPTED_PREFIX)) {
-            // Uploaded before keys were encrypted: keep it working and encrypt it now.
-            $pem = $this->pemBlock($stored, self::PRIVATE_KEY_LABEL);
-
-            if (null !== $pem) {
-                $this->privateFilesystem->write($path, $this->encrypt($pem));
-            }
-
-            return $pem;
+            return null;
         }
         $raw = base64_decode(substr($stored, strlen(self::ENCRYPTED_PREFIX)), true);
 
-        if (false === $raw || strlen($raw) <= \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
+        if (false === $raw || strlen($raw) <= \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES) {
             return null;
         }
-        $pem = sodium_crypto_secretbox_open(
-            substr($raw, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
-            substr($raw, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
+        $pem = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(
+            substr($raw, \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES),
+            $profileId,
+            substr($raw, 0, \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES),
             $this->encryptionKey(),
         );
 
         return false === $pem ? null : $pem;
     }
 
-    private function encrypt(string $pem): string
+    /** The profile ID is authenticated with the key, so a copy in another profile's directory is not accepted. */
+    private function encrypt(string $pem, string $profileId): string
     {
-        $nonce = random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        $nonce = random_bytes(\SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
 
-        return self::ENCRYPTED_PREFIX . base64_encode($nonce . sodium_crypto_secretbox($pem, $nonce, $this->encryptionKey()));
+        return self::ENCRYPTED_PREFIX . base64_encode(
+            $nonce . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($pem, $profileId, $nonce, $this->encryptionKey()),
+        );
     }
 
     /** @return non-empty-string */
@@ -277,7 +275,7 @@ final readonly class ApplePayCertificateStore
             throw new \LogicException('APP_SECRET is required to protect the Apple Pay private key.');
         }
 
-        return hash_hkdf('sha256', $this->appSecret, \SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'payone-commerce-platform/apple-pay-private-key');
+        return hash_hkdf('sha256', $this->appSecret, \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, 'payone-commerce-platform/apple-pay-private-key');
     }
 
     private function expired(\OpenSSLCertificate $certificate): bool
