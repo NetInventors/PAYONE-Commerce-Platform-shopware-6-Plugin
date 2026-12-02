@@ -102,8 +102,26 @@ final class SensitiveDataSanitizer
                 $value,
             )
                 ?? '';
+            // Printed IBAN format in groups of four, e.g. "NL91 ABNA 0417 1640 00"; upper case only, so that
+            // ordinary words are left alone.
             $value = preg_replace(
-                '/\b(?:\d[ -]?){13,19}\b/',
+                '/\b[A-Z]{2}\d{2}(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,3})?\b/',
+                '[redacted-iban]',
+                $value,
+            )
+                ?? '';
+            // A card number glued to letters has no word boundary. The whole digit run is taken, however long:
+            // it can continue past the number (expiry date, CVC), so it is masked as soon as any part of it is a
+            // valid card number. The Luhn check keeps digit runs of hex identifiers readable. This runs before
+            // the general rule, which would otherwise mask only the groups after the first one.
+            $value = preg_replace_callback(
+                '/(?<=[A-Za-z_])\d(?:[ .-]?\d){12,}|(?<!\d)\d(?:[ .-]?\d){12,}(?=[A-Za-z_])/',
+                static fn (array $match): string => self::containsCardNumber(preg_replace('/\D/', '', $match[0]) ?? '') ? '[redacted-number]' : $match[0],
+                $value,
+            )
+                ?? '';
+            $value = preg_replace(
+                '/\b\d(?:[ .-]?\d){12,18}\b/',
                 '[redacted-number]',
                 $value,
             )
@@ -169,5 +187,37 @@ final class SensitiveDataSanitizer
         }
 
         return $result;
+    }
+
+    private static function containsCardNumber(string $digits): bool
+    {
+        $length = strlen($digits);
+
+        for ($size = 13; $size <= min(19, $length); ++$size) {
+            for ($offset = 0; $offset + $size <= $length; ++$offset) {
+                if (self::luhn(substr($digits, $offset, $size))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function luhn(string $digits): bool
+    {
+        $sum = 0;
+
+        foreach (str_split(strrev($digits)) as $position => $digit) {
+            $digit = (int) $digit;
+
+            if (1 === $position % 2) {
+                $digit *= 2;
+                $digit -= $digit > 9 ? 9 : 0;
+            }
+            $sum += $digit;
+        }
+
+        return 0 === $sum % 10;
     }
 }
