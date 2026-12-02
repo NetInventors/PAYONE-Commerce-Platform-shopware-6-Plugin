@@ -22,7 +22,7 @@ use Shopware\Core\Framework\Uuid\Uuid;
  */
 final readonly class AftersalesQueueStore
 {
-    private const OLDER_JOB = 'SELECT 1 FROM payone_commerce_platform_aftersales_queue o WHERE o.order_transaction_id = q.order_transaction_id AND (o.created_at < q.created_at OR (o.created_at = q.created_at AND o.id < q.id))';
+    private const OLDER_CAPTURE = "SELECT 1 FROM payone_commerce_platform_aftersales_queue o WHERE o.order_transaction_id = q.order_transaction_id AND o.operation = 'capture' AND (o.created_at < q.created_at OR (o.created_at = q.created_at AND o.id < q.id))";
 
     public function __construct(
         private Connection $connection,
@@ -51,9 +51,9 @@ final readonly class AftersalesQueueStore
     }
 
     /**
-     * Jobs of one transaction run in the order they were created: a job waits while an older one is still
-     * pending. Otherwise a cancellation could overtake a deferred capture and release the authorization of goods
-     * that were already shipped.
+     * A cancellation waits while an older capture of the same transaction is still pending. Otherwise it could
+     * overtake a deferred capture and release the authorization of goods that were already shipped. Other jobs
+     * are not held back: a refund, for example, is independent of a capture that can never succeed.
      *
      * @return list<QueueRecord>
      */
@@ -62,16 +62,16 @@ final readonly class AftersalesQueueStore
         return array_map(
             $this->decode(...),
             $this->connection->fetchAllAssociative(
-                "SELECT q.* FROM payone_commerce_platform_aftersales_queue q WHERE q.state = 'pending' AND q.next_attempt_at <= UTC_TIMESTAMP(3) AND NOT EXISTS (" . self::OLDER_JOB . " AND o.state = 'pending') ORDER BY q.next_attempt_at LIMIT " . max(1, $limit),
+                "SELECT q.* FROM payone_commerce_platform_aftersales_queue q WHERE q.state = 'pending' AND q.next_attempt_at <= UTC_TIMESTAMP(3) AND NOT (q.operation = 'cancel' AND EXISTS (" . self::OLDER_CAPTURE . " AND o.state = 'pending')) ORDER BY q.next_attempt_at LIMIT " . max(1, $limit),
             ),
         );
     }
 
-    /** An older job that ended in manual review leaves the payment in a state the queue cannot judge. */
-    public function followsReview(string $id): bool
+    /** Whether a cancellation follows a capture that ended in manual review, i.e. shipped goods are unpaid. */
+    public function cancelsAfterReviewedCapture(string $id): bool
     {
         return false !== $this->connection->fetchOne(
-            'SELECT 1 FROM payone_commerce_platform_aftersales_queue q WHERE q.id = :id AND EXISTS (' . self::OLDER_JOB . " AND o.state = 'review')",
+            "SELECT 1 FROM payone_commerce_platform_aftersales_queue q WHERE q.id = :id AND q.operation = 'cancel' AND EXISTS (" . self::OLDER_CAPTURE . " AND o.state = 'review')",
             [ 'id' => $id ],
         );
     }

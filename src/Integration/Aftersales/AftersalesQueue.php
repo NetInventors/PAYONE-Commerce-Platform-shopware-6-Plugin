@@ -36,10 +36,10 @@ final readonly class AftersalesQueue
             $previousAttempts = $job['attempts'];
 
             try {
-                if ($this->queue->followsReview($jobId)) {
+                if ($this->queue->cancelsAfterReviewedCapture($jobId)) {
                     $this->queue->update($jobId, [ 'state' => 'review' ]);
                     $this->logger->warning(
-                        'Automatic PAYONE aftersales operation needs a review because an earlier one does.',
+                        'Automatic PAYONE cancellation needs a review because an earlier capture does.',
                         [ 'type' => 'aftersales', 'transaction_id' => $id, 'operation_id' => $jobId ],
                     );
 

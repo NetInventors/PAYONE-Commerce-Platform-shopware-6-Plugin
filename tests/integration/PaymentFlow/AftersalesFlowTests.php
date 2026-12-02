@@ -626,7 +626,7 @@ trait AftersalesFlowTests
         self::assertSame('pending', $this->queueState($capture));
     }
 
-    public function testAJobAfterAReviewedOneIsLeftToTheMerchantToo(): void
+    public function testACancellationAfterAReviewedCaptureIsLeftToTheMerchantToo(): void
     {
         $this->mapped();
         $capture = Uuid::randomHex();
@@ -643,6 +643,32 @@ trait AftersalesFlowTests
         $this->aftersalesQueue()->run();
 
         self::assertSame('review', $this->queueState($cancel));
+    }
+
+    public function testARefundIsNotHeldBackByAnEarlierCapture(): void
+    {
+        $this->mapped();
+        $pending  = Uuid::randomHex();
+        $reviewed = Uuid::randomHex();
+        $refund   = Uuid::randomHex();
+        // E.g. a direct debit: its capture job can never succeed and ends in review.
+        $this->enqueue($pending, 'capture', [ self::ITEM => 1 ]);
+        $this->enqueue($reviewed, 'capture', [ self::ITEM => 1 ]);
+        $this->db->executeStatement(
+            'UPDATE payone_commerce_platform_aftersales_queue SET attempts = 1, created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE, next_attempt_at = UTC_TIMESTAMP(3) + INTERVAL 2 MINUTE WHERE id = ?',
+            [ $pending ],
+        );
+        $this->db->executeStatement(
+            "UPDATE payone_commerce_platform_aftersales_queue SET state = 'review', created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE WHERE id = ?",
+            [ $reviewed ],
+        );
+        $this->enqueue($refund, 'refund', [ self::ITEM => 1 ]);
+        $this->checkouts->expects(self::atLeastOnce())->method('get')->willReturn($this->checkout());
+
+        $this->aftersalesQueue()->run();
+
+        // Processed: nothing is delivered yet, so there is nothing to refund and the job is done.
+        self::assertSame('completed', $this->queueState($refund));
     }
 
     private function aftersalesQueue(): \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue
