@@ -86,7 +86,7 @@ final class ArrayData
         $text = self::string($data, $key);
 
         if (preg_match(
-            '/^(-?\d+)\.0+$/',
+            '/^(-?\d+)\.0+\z/',
             $text,
             $matches,
         )) {

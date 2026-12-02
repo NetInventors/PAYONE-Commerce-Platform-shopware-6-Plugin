@@ -87,7 +87,7 @@ final class SensitiveDataSanitizer
                     true,
                 )
                     && is_string($item)
-                    && preg_match('/^[a-f0-9]{32}$/i', $item);
+                    && preg_match('/^[a-f0-9]{32}\z/i', $item);
                 $result[$key] = $sensitive ? '[redacted]' : ($identifier ? $item : $this->sanitize($item, $depth + 1));
             }
 

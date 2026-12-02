@@ -41,7 +41,7 @@ final class PayoneDebitPaymentHandler extends AbstractPcpPaymentHandler
 
         $creditorId = $profile->requireExtraConfig(DebitExtraConfig::class)->creditorId;
 
-        if (!preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{3}[A-Z0-9]{1,28}$/', $creditorId)) {
+        if (!preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{3}[A-Z0-9]{1,28}\z/', $creditorId)) {
             throw new \InvalidArgumentException('SEPA creditor ID is missing or invalid.');
         }
     }

@@ -17,7 +17,7 @@ final readonly class BnplInputValidator
     public const INPUT_FIELDS = [ 'deviceToken', 'dateOfBirth', 'bnplConsent' ];
 
     /** The PCP client SDK puts the Payla IDs into the path of the fingerprinting script URL. */
-    private const PAYLA_ID_PATTERN = '/^[a-zA-Z0-9_-]{1,100}$/';
+    private const PAYLA_ID_PATTERN = '/^[a-zA-Z0-9_-]{1,100}\z/';
 
     public function __construct(
         private PaymentInputValidator $inputValidator,

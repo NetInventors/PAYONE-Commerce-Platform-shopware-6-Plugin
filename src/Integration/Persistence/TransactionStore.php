@@ -130,7 +130,7 @@ final readonly class TransactionStore
         }
 
         if (null !== $reference && '' !== $reference
-            && (preg_match('/^[a-f0-9]{20}$/', $reference) || preg_match('/^sw-[a-f0-9]{32}$/', $reference))) {
+            && (preg_match('/^[a-f0-9]{20}\z/', $reference) || preg_match('/^sw-[a-f0-9]{32}\z/', $reference))) {
             $pattern = str_starts_with($reference, 'sw-') ? $reference : 'sw-' . $reference . '%';
             $rows    = $this->connection->fetchAllAssociative(
                 'SELECT * FROM payone_commerce_platform_transaction WHERE merchant_reference LIKE :reference AND merchant_id = :merchant AND environment = :environment LIMIT 2',
