@@ -103,6 +103,11 @@ final class SensitiveDataSanitizerTest extends TestCase
         yield 'glued card number followed by its CVC' => [ 'pan4111 1111 1111 1111 123', 'pan[redacted-number]' ];
         yield 'glued card number inside a longer digit run' => [ 'ref411111111111111112345678 failed', 'ref[redacted-number] failed' ];
         yield 'long digit run ending at letters' => [ 'no 12 3456 4111111111111111x', 'no [redacted-number]x' ];
+        yield 'card number followed by expiry and CVC without a gap' => [ 'card 41111111111111111229123 declined', 'card [redacted-number] declined' ];
+        yield 'lower case IBAN' => [ 'iban nl91 abna 0417 1640 00 rejected', 'iban [redacted-iban] rejected' ];
+        yield 'IBAN with dashes' => [ 'NL91-ABNA-0417-1640-00', '[redacted-iban]' ];
+        yield 'IBAN with non-breaking spaces' => [ "DE89\u{A0}3704\u{A0}0044\u{A0}0532\u{A0}0130\u{A0}00", '[redacted-iban]' ];
+        yield 'words shaped like an IBAN' => [ 'id42 from shop today', 'id42 from shop today' ];
         yield 'digit run of an identifier' => [ 'checkout a1234567890123f', 'checkout a1234567890123f' ];
         yield 'ordinary upper case words' => [ 'PAYMENT WAS REJECTED BY BANK', 'PAYMENT WAS REJECTED BY BANK' ];
     }

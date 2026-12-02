@@ -102,20 +102,19 @@ final class SensitiveDataSanitizer
                 $value,
             )
                 ?? '';
-            // Printed IBAN format in groups of four, e.g. "NL91 ABNA 0417 1640 00"; upper case only, so that
-            // ordinary words are left alone.
-            $value = preg_replace(
-                '/\b[A-Z]{2}\d{2}(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,3})?\b/',
-                '[redacted-iban]',
+            // Printed IBAN format in groups of four, e.g. "NL91 ABNA 0417 1640 00", also with dashes or
+            // non-breaking spaces. Ordinary words fit the pattern too, so it has to contain enough digits.
+            $value = preg_replace_callback(
+                '/\b[A-Z]{2}\d{2}(?:(?:[ -]|\xC2\xA0)[A-Z0-9]{4}){2,7}(?:(?:[ -]|\xC2\xA0)[A-Z0-9]{1,3})?\b/i',
+                static fn (array $match): string => preg_match_all('/\d/', $match[0]) >= 8 ? '[redacted-iban]' : $match[0],
                 $value,
             )
                 ?? '';
-            // A card number glued to letters has no word boundary. The whole digit run is taken, however long:
-            // it can continue past the number (expiry date, CVC), so it is masked as soon as any part of it is a
-            // valid card number. The Luhn check keeps digit runs of hex identifiers readable. This runs before
-            // the general rule, which would otherwise mask only the groups after the first one.
+            // A card number can be glued to letters or continue into its expiry date and CVC, which the
+            // general rule below misses. So the whole digit run is taken, however long, and masked as soon as
+            // any part of it is a valid card number. This runs first: the general rule would mask only a part.
             $value = preg_replace_callback(
-                '/(?<=[A-Za-z_])\d(?:[ .-]?\d){12,}|(?<!\d)\d(?:[ .-]?\d){12,}(?=[A-Za-z_])/',
+                '/(?<!\d)\d(?:[ .-]?\d){12,}/',
                 static fn (array $match): string => self::containsCardNumber(preg_replace('/\D/', '', $match[0]) ?? '') ? '[redacted-number]' : $match[0],
                 $value,
             )

@@ -31,6 +31,7 @@ final readonly class SanitizingProcessor implements ProcessorInterface
         } catch (\Throwable $error) {
             // Logging must not break the caller, and unsanitized data must not reach a handler.
             return $record->with(
+                message: 'Log record could not be sanitized.',
                 context: [ 'sanitization_failed' => $error::class ],
                 extra: [],
             );
