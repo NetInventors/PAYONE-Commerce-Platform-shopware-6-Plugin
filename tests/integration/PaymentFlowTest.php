@@ -1040,6 +1040,7 @@ final class PaymentFlowTest extends TestCase
             new WebhookSignature(),
             $this->store,
             $this->db,
+            $this->payments,
             $logger,
             new SensitiveDataSanitizer(),
             \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),

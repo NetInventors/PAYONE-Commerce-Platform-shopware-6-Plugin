@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Integration\Webhook;
 
 use Doctrine\DBAL\Connection;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
@@ -12,6 +13,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookSignature;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
+use Shopware\Core\Framework\Context;
 
 /**
  * @psalm-import-type TransactionRecord from TransactionStore
@@ -26,6 +28,7 @@ final readonly class WebhookProcessor
         private WebhookSignature $signature,
         private TransactionStore $store,
         private Connection $connection,
+        private PaymentOrchestrator $payments,
         private LoggerInterface $logger,
         private SensitiveDataSanitizer $sanitizer,
         private JsonSerializer $json,
@@ -122,11 +125,11 @@ final readonly class WebhookProcessor
 
             return;
         }
-        $hash = hash('sha256', $body);
-        $this->store->locked(
+        $hash     = hash('sha256', $body);
+        $recorded = $this->store->locked(
             $record['order_transaction_id'],
             /** @param TransactionRecord $record */
-            function (array $record) use ($event, $candidate, $hash, $created): void {
+            function (array $record) use ($event, $candidate, $hash, $created): bool {
                 $existing = $this->connection->fetchOne(
                     'SELECT body_hash FROM payone_commerce_platform_webhook WHERE event_id = :id AND merchant_id = :merchant AND environment = :env',
                     [
@@ -145,7 +148,7 @@ final readonly class WebhookProcessor
                         throw new \InvalidArgumentException('Webhook identifier reused with a different payload.', 409);
                     }
 
-                    return;
+                    return false;
                 }
 
                 if (isset($event['checkout']['id']) && null !== $record['checkout_id']
@@ -170,7 +173,7 @@ final readonly class WebhookProcessor
                         $fresh = $created >= $known;
 
                         if ($fresh) {
-                            // The webhook only triggers a GET. Whoever can read the API secret (e.g. via
+                            // The webhook only triggers the GET below. Whoever can read the API secret (e.g. via
                             // system_config:read) can sign webhooks, so the financial state comes from PAYONE only.
                             $snapshot                 = $record['snapshot'];
                             $snapshot['needsRefresh'] = true;
@@ -215,8 +218,23 @@ final readonly class WebhookProcessor
                         'event'             => $this->sanitizer->sanitize($event),
                     ],
                 );
+
+                return true;
             },
         );
+
+        if (!$recorded) {
+            return;
+        }
+
+        try {
+            // Asked right away, so a payment completed without the customer returning is known within the
+            // request. The lock is taken again: the GET may take seconds and must not hold the webhook's work.
+            $this->payments->refresh($record['order_transaction_id'], Context::createCLIContext());
+        } catch (\Throwable) {
+            // The event is stored and the sync task repeats the GET (next_sync_at is now); the failed call
+            // itself is in the API log. PAYONE must not redeliver because its API did not answer.
+        }
     }
 
     /**

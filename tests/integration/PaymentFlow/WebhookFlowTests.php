@@ -8,9 +8,11 @@ use Shopware\Core\Framework\Context;
 
 trait WebhookFlowTests
 {
-    public function testSignedWebhookIsIdempotentAndOnlyTriggersAGet(): void
+    public function testSignedWebhookAsksPayoneForTheStateAndIsIdempotent(): void
     {
         $this->mapped();
+        // One GET per stored event: the duplicate asks nothing.
+        $this->checkouts->expects(self::exactly(2))->method('get')->willReturn($this->checkout('CAPTURED', 1198));
         $processor = $this->webhooks();
         $body      = $this->event(
             'event-1',
@@ -22,6 +24,10 @@ trait WebhookFlowTests
             'test-key',
             $this->signature($body),
         );
+        // Known within the webhook request, e.g. when the customer never returns to the shop.
+        self::assertSame('paid', $this->coreState());
+        self::assertSame('paid', $this->store->get(self::TX)['state']);
+        self::assertArrayNotHasKey('needsRefresh', $this->store->get(self::TX)['snapshot']);
         $processor->process(
             $body,
             'test-key',
@@ -37,13 +43,6 @@ trait WebhookFlowTests
             'test-key',
             $this->signature($old),
         );
-        // Even a signed "captured" event changes nothing by itself: the secret can leak via system_config:read.
-        self::assertSame('open', $this->coreState());
-        self::assertSame('pending', $this->store->get(self::TX)['state']);
-        self::assertTrue($this->store->get(self::TX)['snapshot']['needsRefresh']);
-        self::assertLessThanOrEqual(gmdate('Y-m-d H:i:s.999'), $this->store->get(self::TX)['next_sync_at']);
-        $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout('CAPTURED', 1198));
-        $this->payments->refresh(self::TX, Context::createDefaultContext());
         self::assertSame('paid', $this->coreState());
         self::assertSame(
             2,
@@ -52,6 +51,47 @@ trait WebhookFlowTests
         self::assertStringNotContainsString(
             'apiSecret',
             (string) $this->db->fetchOne('SELECT snapshot FROM payone_commerce_platform_transaction'),
+        );
+    }
+    public function testASignedCapturedEventDoesNotMarkAnUnpaidOrderAsPaid(): void
+    {
+        $this->mapped();
+        // The API secret can leak via system_config:read, so a signature proves nothing about the payment.
+        $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout());
+        $body = $this->event(
+            'forged',
+            gmdate('Y-m-d\\TH:i:s\\Z'),
+            1198,
+        );
+        $this->webhooks()->process(
+            $body,
+            'test-key',
+            $this->signature($body),
+        );
+        self::assertSame('in_progress', $this->coreState());
+        self::assertSame('pending', $this->store->get(self::TX)['state']);
+    }
+    public function testWebhookIsKeptForTheSyncTaskWhenPayoneDoesNotAnswer(): void
+    {
+        $this->mapped();
+        $this->checkouts->expects(self::once())->method('get')->willThrowException($this->timeout());
+        $body = $this->event(
+            'event-1',
+            gmdate('Y-m-d\\TH:i:s\\Z'),
+            1198,
+        );
+        // No exception: PAYONE must not redeliver the event because its own API did not answer.
+        $this->webhooks()->process(
+            $body,
+            'test-key',
+            $this->signature($body),
+        );
+        self::assertSame('open', $this->coreState());
+        self::assertTrue($this->store->get(self::TX)['snapshot']['needsRefresh']);
+        self::assertLessThanOrEqual(gmdate('Y-m-d H:i:s.999'), $this->store->get(self::TX)['next_sync_at']);
+        self::assertSame(
+            1,
+            (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
         );
     }
     public function testWebhookIdCannotBeReusedWithAnotherSignedBody(): void
