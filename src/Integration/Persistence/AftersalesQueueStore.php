@@ -67,13 +67,20 @@ final readonly class AftersalesQueueStore
         );
     }
 
-    /** Whether a cancellation follows a capture that ended in manual review, i.e. shipped goods are unpaid. */
-    public function cancelsAfterReviewedCapture(string $id): bool
+    /**
+     * The state of an older capture of the same transaction that is not finished: "review" before "pending".
+     *
+     * @return 'review'|'pending'|null
+     */
+    public function unfinishedCapture(string $id): string|null
     {
-        return false !== $this->connection->fetchOne(
-            "SELECT 1 FROM payone_commerce_platform_aftersales_queue q WHERE q.id = :id AND q.operation = 'cancel' AND EXISTS (" . self::OLDER_CAPTURE . " AND o.state = 'review')",
+        /** @var mixed $state */
+        $state = $this->connection->fetchOne(
+            "SELECT o.state FROM payone_commerce_platform_aftersales_queue q JOIN payone_commerce_platform_aftersales_queue o ON o.order_transaction_id = q.order_transaction_id AND o.operation = 'capture' AND o.state IN ('pending', 'review') AND (o.created_at < q.created_at OR (o.created_at = q.created_at AND o.id < q.id)) WHERE q.id = :id ORDER BY o.state = 'review' DESC LIMIT 1",
             [ 'id' => $id ],
         );
+
+        return 'review' === $state || 'pending' === $state ? $state : null;
     }
 
     /** @param array{state?: string, attempts?: int, next_attempt_at?: string} $values */
