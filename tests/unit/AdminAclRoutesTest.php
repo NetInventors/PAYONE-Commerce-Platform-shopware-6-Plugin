@@ -66,7 +66,8 @@ class AdminAclRoutesTest extends TestCase
         self::assertTrue($this->allowed([ 'order:update', 'order_transaction:update' ], $actions));
         // Status reconciliation transitions the transaction, so reading the order is not enough.
         self::assertFalse($this->allowed([ 'order:read' ], $this->routes()['api.action.pcp.refresh']));
-        self::assertTrue($this->allowed([ 'order:update', 'order_transaction:update' ], $this->routes()['api.action.pcp.refresh']));
+        // The order editor role must be enough: it grants order:update, but not order_transaction:update.
+        self::assertSame([ 'order:update' ], $this->routes()['api.action.pcp.refresh']);
     }
 
     public function testTheConnectionTestNoLongerNeedsTheRightToWriteTheSystemConfig(): void
