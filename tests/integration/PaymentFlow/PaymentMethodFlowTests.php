@@ -63,7 +63,7 @@ trait PaymentMethodFlowTests
         return $log;
     }
 
-    public function testValidationFailureLogsAndChainsTheOriginalException(): void
+    public function testValidationFailureIsLoggedButNotChainedToTheCore(): void
     {
         $context = $this->createMock(SalesChannelContext::class);
         $method  = new PaymentMethodEntity();
@@ -78,7 +78,8 @@ trait PaymentMethodFlowTests
             $handler->validate(new Cart('test-cart'), new RequestDataBag([ 'pcpPayment' => [ 'csrf' => 'forged' ] ]), $context);
             self::fail('Validation must fail for a forged CSRF token.');
         } catch (PaymentException $exception) {
-            self::assertInstanceOf(AccessDeniedHttpException::class, $exception->getPrevious());
+            // Shopware logs a chained exception unsanitized; the plugin log below already has the cause.
+            self::assertNull($exception->getPrevious());
         }
         self::assertTrue($log->hasErrorThatContains('PAYONE payment validation failed.'));
         $context = $log->getRecords()[0]->context;
@@ -87,7 +88,7 @@ trait PaymentMethodFlowTests
         self::assertSame(self::METHOD, $context['payment_method_id']);
     }
 
-    public function testPaymentFailureLogsAndChainsTheOriginalException(): void
+    public function testPaymentFailureIsLoggedButNotChainedToTheCore(): void
     {
         $log     = new TestHandler();
         $handler = new PayPalV2PaymentHandler($this->handlerServices(new Logger('pcp', [ $log ])));
@@ -102,7 +103,8 @@ trait PaymentMethodFlowTests
             );
             self::fail('Payment must fail without a CSRF token.');
         } catch (PaymentException $exception) {
-            self::assertInstanceOf(AccessDeniedHttpException::class, $exception->getPrevious());
+            // Shopware logs a chained exception unsanitized; the plugin log below already has the cause.
+            self::assertNull($exception->getPrevious());
         }
         self::assertTrue($log->hasErrorThatContains('PAYONE payment failed.'));
         $context = $log->getRecords()[0]->context;

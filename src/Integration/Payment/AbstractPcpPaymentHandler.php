@@ -132,7 +132,8 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
                 'sales_channel_id'  => $context->getSalesChannelId(),
             ], $error instanceof PaymentInputException);
 
-            throw PaymentException::validatePreparedPaymentInterrupted('Please check the payment details and try again.', $error);
+            // Not passed on as previous: Shopware logs the chain unsanitized, and PAYONE may repeat customer data.
+            throw PaymentException::validatePreparedPaymentInterrupted('Please check the payment details and try again.');
         }
     }
 
@@ -177,7 +178,6 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             throw PaymentException::asyncProcessInterrupted(
                 $transaction->getOrderTransactionId(),
                 'The payment could not be completed. Please check its status before trying again.',
-                $error,
             );
         }
         $this->assertNotRejected(
@@ -218,7 +218,6 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
             throw PaymentException::asyncProcessInterrupted(
                 $transaction->getOrderTransactionId(),
                 'The payment has not been confirmed. Please check its status.',
-                $error,
             );
         }
 
