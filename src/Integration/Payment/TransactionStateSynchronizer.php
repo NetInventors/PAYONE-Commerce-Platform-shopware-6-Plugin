@@ -114,6 +114,11 @@ final readonly class TransactionStateSynchronizer
             return;
         }
 
+        // Failed and cancelled are both final states without money, so moving between them would only add a detour.
+        if (in_array($desired, [ 'failed', 'cancelled' ], true) && in_array($current, [ 'failed', 'cancelled' ], true)) {
+            return;
+        }
+
         // PAYONE reports a refund as long as it exists, so "paid" over a refund can only come from outdated data.
         // Chargeback is left out on purpose: a won dispute legitimately returns to paid.
         if (in_array($desired, [ 'paid', 'paid_partially' ], true)
@@ -160,9 +165,10 @@ final readonly class TransactionStateSynchronizer
         try {
             // Walk only documented transitions. This also handles delayed refunds arriving before "paid".
             $path = $this->path(
-                $record,
                 $current,
                 $action,
+                // Passing through "paid" fires paid flows (e.g. download release), so only money that was collected may use it.
+                in_array($desired, [ 'refunded', 'refunded_partially', 'chargeback' ], true),
             );
 
             foreach ($path as $step) {
@@ -203,17 +209,17 @@ final readonly class TransactionStateSynchronizer
     }
 
     /**
-     * @param TransactionRecord $record
      * @return list<string>
      */
     private function path(
-        array $record,
         string $current,
         string $action,
+        bool $viaPaid,
     ): array {
         $rows = $this->connection->fetchAllAssociative(
-            "SELECT f.technical_name AS from_state, t.technical_name AS to_state, tr.action_name FROM state_machine_transition tr JOIN state_machine_state f ON f.id = tr.from_state_id JOIN state_machine_state t ON t.id = tr.to_state_id JOIN state_machine sm ON sm.id = tr.state_machine_id WHERE sm.technical_name = 'order_transaction.state'",
+            "SELECT f.technical_name AS from_state, t.technical_name AS to_state, tr.action_name FROM state_machine_transition tr JOIN state_machine_state f ON f.id = tr.from_state_id JOIN state_machine_state t ON t.id = tr.to_state_id JOIN state_machine sm ON sm.id = tr.state_machine_id WHERE sm.technical_name = 'order_transaction.state' ORDER BY f.technical_name, tr.action_name, t.technical_name",
         );
+        $detours = $viaPaid ? [ 'reopen', 'process', 'paid' ] : [ 'reopen', 'process' ];
         /** @var list<array{0: string, 1: list<string>}> $queue */
         $queue   = [ [ $current, [] ] ];
         $visited = [];
@@ -236,15 +242,7 @@ final readonly class TransactionStateSynchronizer
                     return [ ...$path, $action ];
                 }
 
-                if (in_array(
-                    $step,
-                    [
-                        'reopen',
-                        'process',
-                        'paid',
-                    ],
-                    true,
-                )) {
+                if (in_array($step, $detours, true)) {
                     $queue[] = [ ArrayData::string($row, 'to_state'), [ ...$path, $step ] ];
                 }
             }

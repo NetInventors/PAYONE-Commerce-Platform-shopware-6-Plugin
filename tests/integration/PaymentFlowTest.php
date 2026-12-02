@@ -493,6 +493,22 @@ final class PaymentFlowTest extends TestCase
                 'reopen',
                 'open',
             ],
+            // Core order of the failed transitions on shops whose state machine has random ids.
+            [
+                'failed',
+                'paid',
+                'paid',
+            ],
+            [
+                'failed',
+                'reopen',
+                'open',
+            ],
+            [
+                'failed',
+                'process',
+                'in_progress',
+            ],
         ] as [
             $from,
             $action,
