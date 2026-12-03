@@ -3,10 +3,8 @@ name: CI
 on:
   push:
     branches:
+      # Release branches are tested by release.yml (only in the PAYONE repository)
       - main
-      # Release branches with a SemVer version, e.g. release/7.0.0 or release/7.0.0-rc1 (also in forks)
-      - 'release/[0-9]+.[0-9]+.[0-9]+'
-      - 'release/[0-9]+.[0-9]+.[0-9]+-*'
   pull_request:
   workflow_call:
   workflow_dispatch:

@@ -21,7 +21,7 @@ Express-Checkout, Ratenkauf und eine Speicherung wiederverwendbarer Karten- oder
 
 ## Einrichtung im Shopware-Projekt
 
-Ziel ist Shopware 6.7. Die PHP-Abhängigkeiten müssen im bestehenden Shopware-Projekt über Composer verfügbar sein, insbesondere `payone-gmbh/pcp-serversdk-php:^1.14.0` und der bisher verwendete `netinventors/shopware6-plugin-installer:^7.1.1`. Das ZIP enthält Quellcode, Tests und gebaute Assets; PHP-`vendor` und `node_modules` sind nicht eingebettet.
+Ziel ist Shopware 6.7. Die PHP-Abhängigkeiten müssen im bestehenden Shopware-Projekt über Composer verfügbar sein, insbesondere `payone-gmbh/pcp-serversdk-php:^1.14.0` und der bisher verwendete `netinventors/shopware6-plugin-installer:^7.1.1`. Das Release-ZIP enthält den Plugin-Code (`src`) mit den gebauten Storefront- und Administration-Assets, `composer.json`, Lizenz, Changelogs und diese Datei; Tests, PHP-`vendor` und `node_modules` sind nicht enthalten.
 
 Den Plugin-Ordner aktualisieren und im Shopware-Projekt ausführen:
 

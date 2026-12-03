@@ -24,13 +24,12 @@ psalm-report.html
 /dist
 /lurch
 /src/Resources/app/administration/.tmp
-/src/Resources/app/storefront/dist
 /src/Resources/app/storefront/src/plugins/*/dist
 /src/Resources/app/storefront/src/plugins/*/node_modules
 /src/Resources/app/storefront/src/plugins/*/package-lock.json
 /src/Resources/public/administration/.tmp
-/src/Resources/public/administration/.vite
-/src/Resources/public/administration/assets
+/src/Resources/public/administration/assets/*.map
+/src/Resources/app/storefront/dist/**/*.map
 /src/Resources/public/administration/css/*.css
 /src/Resources/public/administration/js/*.js
 /src/Resources/public/administration/js/*.js.map
