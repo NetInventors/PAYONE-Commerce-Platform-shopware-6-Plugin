@@ -1,22 +1,27 @@
 # Ein Release erstellen
 
-Schritt-für-Schritt-Anleitung für ein Release des Plugins. Entwickelt wird in GitLab (`shopware6/plugins/PayoneCommercePlatform`, Branch `7.0`); das Release selbst erstellt **ausschließlich das PAYONE-Repository** auf GitHub mit seinem Workflow *Release* ([release.yml](../../.github/workflows/release.yml)). In einem Fork führt ein Push auf `release/X.Y.Z` nur die Tests aus; Prüfen, Committen, Taggen und Veröffentlichen passieren nur im PAYONE-Repository.
+Schritt-für-Schritt-Anleitung für ein Release des Plugins. An einem Release sind zwei Seiten beteiligt:
 
-| Remote (Beispielname) | Repository                                                           | Rolle                                        |
-| --------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| `netinventors-gitlab` | `gitlab.netinventors.de/shopware6/plugins/PayoneCommercePlatform`    | Entwicklung, Merge Requests                  |
-| `netinventors-github` | `github.com/NetInventors/PAYONE-Commerce-Platform-shopware-6-Plugin` | Nur für Pull Requests nach PAYONE (einmalig) |
-| `upstream`            | `github.com/PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin`  | Release-Branches, `main`, Tags, Releases     |
+- **Net Inventors** entwickelt in GitLab (`shopware6/plugins/PayoneCommercePlatform`, Branch `7.0`), bereitet das Release vor und stellt es als Pull Request im PAYONE-Repository ein.
+- **PAYONE** mergt den Pull Request und veröffentlicht das Release. Das Release selbst erstellt **ausschließlich das PAYONE-Repository** auf GitHub mit seinem Workflow *Release* ([release.yml](../../.github/workflows/release.yml)).
 
-`X.Y.Z` steht für die neue Version, z. B. `7.0.1`; ein Pre-Release ist z. B. `7.0.1-rc1`. Alle Klickpfade beziehen sich auf das PAYONE-Repository auf github.com.
+| Abschnitt                                                                         | Wer           | Schritte |
+| --------------------------------------------------------------------------------- | ------------- | -------- |
+| [Einmalige Einrichtung](#einmalige-einrichtung)                                   | PAYONE        | A, B     |
+| [Release vorbereiten](#net-inventors-release-vorbereiten)                         | Net Inventors | 1 bis 5  |
+| [Release veröffentlichen](#payone-release-veröffentlichen)                        | PAYONE        | 6 bis 10 |
+| [Release nach GitLab zurückholen](#net-inventors-release-nach-gitlab-zurückholen) | Net Inventors | 11       |
+
+`X.Y.Z` steht für die neue Version, z. B. `7.0.1`; ein Pre-Release ist z. B. `7.0.1-rc1`.
 
 ## Was automatisch passiert und was nicht
 
 | Was                                                                    | Wer                                           |
 | ---------------------------------------------------------------------- | --------------------------------------------- |
-| Changelog-Einträge in `changelog/en/X.Y.Z.md`, `changelog/de/X.Y.Z.md` | **Ihr**, per Merge Request in GitLab          |
-| `INTEGRATION.md` bei geänderter Einrichtung                            | **Ihr**, per Merge Request in GitLab          |
-| Release-Branch pushen, Release freigeben                               | **Ihr**                                       |
+| Changelog-Einträge in `changelog/en/X.Y.Z.md`, `changelog/de/X.Y.Z.md` | Net Inventors, per Merge Request in GitLab    |
+| `INTEGRATION.md` bei geänderter Einrichtung                            | Net Inventors, per Merge Request in GitLab    |
+| Pull Request `release/X.Y.Z` → `main` im PAYONE-Repository             | Net Inventors                                 |
+| Pull Request mergen, Branch `release/X.Y.Z` anlegen, Release freigeben | PAYONE                                        |
 | `"version"` in der `composer.json`                                     | Workflow, aus dem Branchnamen `release/X.Y.Z` |
 | Storefront- und Administration-Assets                                  | Workflow, mit `shopware-cli`                  |
 | `CHANGELOG.md` und `CHANGELOG_de-DE.md` im Wurzelverzeichnis           | Workflow, aus den Dateien in `changelog/`     |
@@ -26,23 +31,9 @@ Schritt-für-Schritt-Anleitung für ein Release des Plugins. Entwickelt wird in 
 
 ## Einmalige Einrichtung
 
-Nur vor dem ersten Release nötig.
+Für PAYONE, nur vor dem ersten Release nötig. Alle Klickpfade beziehen sich auf das PAYONE-Repository auf github.com.
 
-### A. Pull Request mergen (gemeinsame Historie)
-
-1. *Pull requests* → den Pull Request `NetInventors:7.0` → `main` öffnen.
-2. Unten beim Merge-Button auf den **Pfeil ▾** klicken und **Create a merge commit** wählen (nicht *Squash and merge*, nicht *Rebase and merge*).
-3. **Merge pull request** → **Confirm merge**.
-4. GitHub legt dabei einen eigenen Merge-Commit an. `7.0` deshalb einmal vorspulen:
-
-   ```bash
-   git fetch upstream
-   git checkout 7.0
-   git merge --ff-only upstream/main
-   git push netinventors-gitlab 7.0
-   ```
-
-### B. Environment `release` anlegen (Freigabe)
+### A. Environment `release` anlegen (Freigabe)
 
 1. *Settings* → links *Environments* → **New environment**.
 2. Name `release` → **Configure environment**.
@@ -52,13 +43,22 @@ Nur vor dem ersten Release nötig.
 
 **Ohne Required reviewers gibt es keinen Freigabeschritt**: GitHub führt das Veröffentlichen dann direkt nach den Tests aus.
 
-### C. Actions und Schutzregeln prüfen
+### B. Actions und Schutzregeln prüfen
 
-1. *Settings* → *Actions* → *General*: Actions müssen erlaubt sein (*Allow all actions and reusable workflows* oder mindestens GitHub-eigene Actions).
+1. *Settings* → *Actions* → *General*: Actions müssen erlaubt sein (*Allow all actions and reusable workflows*). Sind nur ausgewählte Actions erlaubt, brauchen die Workflows die GitHub-eigenen Actions und `shivammathur/setup-php`.
 2. *Settings* → *Rules* → *Rulesets* (bzw. *Branches* bei klassischem Branch-Schutz): Sind `main` oder Tags geschützt, muss der Workflow trotzdem pushen dürfen. Im Ruleset unter *Bypass list* → **Add bypass** → **GitHub Actions** eintragen und speichern. Der Workflow spult `main` vor und legt den Tag an.
-3. Wer Releases startet, braucht Schreibrechte auf das Repository (Push auf `release/*`).
 
-## Pro Release
+Net Inventors braucht keine Schreibrechte auf das PAYONE-Repository.
+
+## Net Inventors: Release vorbereiten
+
+Beispielnamen der Remotes in den Befehlen:
+
+| Remote                | Repository                                                           | Rolle                                  |
+| --------------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| `netinventors-gitlab` | `gitlab.netinventors.de/shopware6/plugins/PayoneCommercePlatform`    | Entwicklung, Merge Requests            |
+| `netinventors-github` | `github.com/NetInventors/PAYONE-Commerce-Platform-shopware-6-Plugin` | Release-Branches für die Pull Requests |
+| `upstream`            | `github.com/PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin`  | `main`, Tags, Releases (nur lesend)    |
 
 ### Schritt 1: Version festlegen
 
@@ -88,41 +88,65 @@ git merge-base --is-ancestor upstream/main netinventors-gitlab/7.0 && echo "ok: 
 git ls-remote --tags upstream "X.Y.Z"    # darf nichts ausgeben
 ```
 
-Fehlt `main` in `7.0`, zuerst Schritt 8 des letzten Releases nachholen.
+Fehlt `main` in `7.0`, zuerst Schritt 11 des letzten Releases nachholen.
 
-### Schritt 4: Release-Branch pushen
+### Schritt 4: Release-Branch in den Fork pushen
 
 ```bash
-git push upstream netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
+git push netinventors-github netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
 ```
+
+Im Fork startet damit der Workflow *Release*, führt dort aber nur die Tests aus ([ci.yml](../../.github/workflows/ci.yml): ECS, Psalm und PHPUnit für PHP 8.2 bis 8.5). Alle anderen Jobs werden im Fork übersprungen. Den Lauf unter *Actions* im Fork abwarten; er muss grün sein.
+
+Schlägt ein Test fehl, in GitLab korrigieren (Schritt 2) und den Branch erneut pushen: `git push -f netinventors-github netinventors-gitlab/7.0:refs/heads/release/X.Y.Z`.
+
+### Schritt 5: Pull Request bei PAYONE stellen
+
+1. Im PAYONE-Repository *Pull requests* → **New pull request** → **compare across forks**.
+2. *base*: `PAYONE-GmbH/…`, Branch `main`. *head*: `NetInventors/…`, Branch `release/X.Y.Z`.
+3. Titel `Release X.Y.Z`, in die Beschreibung die Changelog-Einträge der Version.
+4. **Create pull request** und PAYONE Bescheid geben.
+
+Ein korrigierter Push auf `release/X.Y.Z` im Fork (Schritt 4) aktualisiert den Pull Request, solange er nicht gemergt ist.
+
+## PAYONE: Release veröffentlichen
+
+Alle Klickpfade beziehen sich auf das PAYONE-Repository auf github.com.
+
+### Schritt 6: Pull Request mergen
+
+1. *Pull requests* → den Pull Request `Release X.Y.Z` öffnen. Die Tests laufen dort noch einmal; kommt der Pull Request aus einem Fork, fragt GitHub eventuell vorher nach **Approve and run**.
+2. Unten beim Merge-Button auf den **Pfeil ▾** klicken und **Create a merge commit** wählen. **Nicht** *Squash and merge* und **nicht** *Rebase and merge*: Beide erzeugen neue Commits, und die Historie passt danach nicht mehr zum Entwicklungs-Repository.
+3. **Merge pull request** → **Confirm merge**.
+
+Das Mergen allein veröffentlicht noch nichts.
+
+### Schritt 7: Branch `release/X.Y.Z` anlegen
+
+1. *Code* → auf die Branch-Auswahl klicken (dort steht `main`).
+2. In das Suchfeld `release/X.Y.Z` eintippen, mit der Version aus dem Titel des Pull Requests.
+3. **Create branch release/X.Y.Z from main** klicken.
 
 Damit startet der Workflow *Release*. Ohne Freigabe laufen nur diese beiden Jobs, parallel; sie ändern nichts im Repository:
 
 1. **Check release:** Version aus dem Branchnamen ist SemVer, der Tag ist noch frei, `main` ist im Branch enthalten, `changelog/en/X.Y.Z.md` und `changelog/de/X.Y.Z.md` haben Inhalt.
-2. **Test / …:** die CI ([ci.yml](../../.github/workflows/ci.yml)): ECS, Psalm und PHPUnit für PHP 8.2 bis 8.5.
+2. **Test / …:** die CI: ECS, Psalm und PHPUnit für PHP 8.2 bis 8.5.
 
-### Schritt 5: Lauf beobachten
+### Schritt 8: Lauf beobachten
 
 1. Oben auf **Actions** klicken → links den Workflow **Release** wählen.
 2. Den obersten Lauf mit dem Branch `release/X.Y.Z` öffnen. Die Übersicht zeigt die Jobs als Graph: *Check release* und *Test* nebeneinander, danach *Commit, tag and push* → *Build plugin ZIP* → *Create release*.
 3. Ein Klick auf einen Job zeigt dessen Log.
 
-Alternativ im Terminal:
+Schlägt *Check release* oder ein Test fehl, wurde nichts getaggt oder veröffentlicht. Net Inventors Bescheid geben; siehe [Fehlerbehebung](#fehlerbehebung).
 
-```bash
-gh run list --repo PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin --workflow release.yml --branch release/X.Y.Z
-gh run watch --repo PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin <run-id>
-```
-
-Schlägt *Check release* oder ein Test fehl, in GitLab korrigieren (Schritt 2) und den Branch erneut pushen: `git push -f upstream netinventors-gitlab/7.0:refs/heads/release/X.Y.Z`. Bis zur Freigabe wurde nichts getaggt oder veröffentlicht.
-
-### Schritt 6: Freigeben
+### Schritt 9: Freigeben
 
 Sind Check und Tests grün, steht im Lauf der Hinweis *This workflow is waiting for review* und der Job *Commit, tag and push* wartet.
 
 1. **Review deployments** klicken.
 2. Das Environment **release** anhaken, optional einen Kommentar eingeben.
-3. **Approve and deploy** klicken. (Mit **Reject** wird das Release abgebrochen; ein nicht freigegebener Lauf kann auch einfach liegen bleiben.)
+3. **Approve and deploy** klicken. (Mit **Reject** wird das Release abgebrochen.)
 
 Nach der Freigabe läuft der Rest automatisch:
 
@@ -141,45 +165,48 @@ Nach der Freigabe läuft der Rest automatisch:
 
 Version, Assets und Changelogs gehören in den getaggten Commit, weil Packagist eine Version aus dem Archiv ihres Tags installiert und Tags überspringt, deren Version in der `composer.json` abweicht.
 
-### Schritt 7: Ergebnis prüfen
+### Schritt 10: Ergebnis prüfen und aufräumen
 
 1. *Code* → rechts **Releases** → `X.Y.Z` öffnen: Unter *Assets* liegt `PayoneCommercePlatform-X.Y.Z.zip`, darüber die Release Notes.
 2. *Code* → Branch-Auswahl **main**: Der letzte Commit ist `Release X.Y.Z`.
-3. Im Terminal:
-
-   ```bash
-   git fetch upstream --tags
-   git show X.Y.Z:composer.json | grep '"version"'
-   git show X.Y.Z --stat --format='%s'
-   ```
+3. Den Release-Branch löschen: *Code* → Branch-Auswahl → *View all branches* → Papierkorb bei `release/X.Y.Z`.
+4. Net Inventors Bescheid geben, dass das Release veröffentlicht ist.
 
 Packagist übernimmt die Version automatisch, sobald das Paket `payone-gmbh/pcp-shopware-6` dort mit dem PAYONE-Repository registriert ist (bisher nicht registriert).
 
-### Schritt 8: Release-Commit nach GitLab zurückholen
+## Net Inventors: Release nach GitLab zurückholen
+
+### Schritt 11: Release-Commit übernehmen
+
+`main` im PAYONE-Repository enthält jetzt zwei Commits, die in GitLab fehlen: den Merge-Commit des Pull Requests und den Commit `Release X.Y.Z`.
 
 ```bash
-git fetch upstream
+git fetch upstream --tags
+git show X.Y.Z:composer.json | grep '"version"'   # zeigt X.Y.Z
 git checkout 7.0
 git merge --ff-only upstream/main   # oder ein normaler Merge, wenn 7.0 inzwischen weiter ist
 git push netinventors-gitlab 7.0    # oder per Merge Request, wenn 7.0 geschützt ist
+git push netinventors-github --delete release/X.Y.Z
 ```
 
-So stehen Version, Assets und Changelogs auch in `7.0`, und der nächste Release-Branch enthält wieder `main`. Den Release-Branch danach löschen: *Code* → Branch-Auswahl → *View all branches* → Papierkorb bei `release/X.Y.Z`, oder `git push upstream --delete release/X.Y.Z`.
+So stehen Version, Assets und Changelogs auch in `7.0`, und der nächste Release-Branch enthält wieder `main`.
 
 ## Fehlerbehebung
 
-| Problem                                          | Lösung                                                                                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Nur die Tests laufen, der Rest wird übersprungen | Der Branch wurde in einen Fork gepusht; Releases entstehen nur im PAYONE-Repository                                                        |
-| Nach dem Push startet kein Lauf                  | Der Branch heißt nicht `release/X.Y.Z`                                                                                                     |
-| „does not end in a SemVer version“               | Den Branch `release/X.Y.Z` oder `release/X.Y.Z-<Zusatz>` nennen                                                                            |
-| „The tag X.Y.Z already exists“                   | Die Version ist schon veröffentlicht; eine neue Version verwenden (z. B. den nächsten RC)                                                  |
-| „main is not contained in release/X.Y.Z“         | `7.0` auf `upstream/main` vorspulen (Schritt 8) und den Release-Branch neu pushen                                                          |
-| „No section for X.Y.Z in CHANGELOG…“             | `changelog/en/X.Y.Z.md` oder `changelog/de/X.Y.Z.md` fehlt oder ist leer                                                                   |
-| Test schlägt fehl                                | In GitLab korrigieren, Release-Branch mit `git push -f` erneut pushen                                                                      |
-| Lauf wartet bei „Commit, tag and push“           | Freigabe steht aus: im Lauf **Review deployments** (Schritt 6)                                                                             |
-| „release/X.Y.Z has moved since this run started“ | Der Branch wurde nach diesem Lauf erneut gepusht; den neueren Lauf freigeben                                                               |
-| Push von `main` oder des Tags abgewiesen         | Schutzregeln blockieren den Workflow; GitHub Actions eine Ausnahme erlauben (Einrichtung C), dann **Re-run jobs** → **Re-run failed jobs** |
-| ZIP oder Release scheitern nach dem Tag          | Tag und `main` stehen schon; im Lauf **Re-run jobs** → **Re-run failed jobs**, nicht neu pushen                                            |
+| Problem                                              | Lösung                                                                                                                                                                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nur die Tests laufen, der Rest wird übersprungen     | Der Lauf gehört zum Fork (Schritt 4); Releases entstehen nur im PAYONE-Repository (Schritt 7)                                                                                                                          |
+| Nach dem Mergen des Pull Requests passiert nichts    | Der Branch `release/X.Y.Z` fehlt noch im PAYONE-Repository (Schritt 7)                                                                                                                                                 |
+| Nach dem Anlegen des Branches startet kein Lauf      | Der Branch heißt nicht `release/X.Y.Z`; löschen und richtig benannt neu anlegen                                                                                                                                        |
+| „does not end in a SemVer version“                   | Den Branch `release/X.Y.Z` oder `release/X.Y.Z-<Zusatz>` nennen                                                                                                                                                        |
+| „The tag X.Y.Z already exists“                       | Die Version ist schon veröffentlicht; eine neue Version verwenden (z. B. den nächsten RC)                                                                                                                              |
+| „main is not contained in release/X.Y.Z“             | Der Branch wurde nicht von `main` angelegt; löschen und von `main` neu anlegen (Schritt 7)                                                                                                                             |
+| „No section for X.Y.Z in CHANGELOG…“                 | `changelog/en/X.Y.Z.md` oder `changelog/de/X.Y.Z.md` fehlt oder ist leer; siehe nächste Zeile                                                                                                                          |
+| Check oder Test schlägt im PAYONE-Repository fehl    | Net Inventors korrigiert in GitLab und stellt einen neuen Pull Request (Schritte 2 bis 5). PAYONE lehnt einen wartenden Lauf ab (**Reject**), löscht `release/X.Y.Z`, mergt und legt den Branch neu an (Schritte 6, 7) |
+| Lauf wartet bei „Commit, tag and push“               | Freigabe steht aus: im Lauf **Review deployments** (Schritt 9)                                                                                                                                                         |
+| Neuer Lauf startet nicht, solange ein älterer wartet | Es läuft immer nur ein Release-Lauf; den älteren mit **Reject** ablehnen oder mit **Cancel run** abbrechen                                                                                                             |
+| „release/X.Y.Z has moved since this run started“     | Der Branch wurde nach diesem Lauf verändert; den neueren Lauf freigeben                                                                                                                                                |
+| Push von `main` oder des Tags abgewiesen             | Schutzregeln blockieren den Workflow; GitHub Actions eine Ausnahme erlauben (Einrichtung B), dann **Re-run jobs** → **Re-run failed jobs**                                                                             |
+| ZIP oder Release scheitern nach dem Tag              | Tag und `main` stehen schon; im Lauf **Re-run jobs** → **Re-run failed jobs**, den Branch nicht neu anlegen                                                                                                            |
 
 [Index](index.md) · [English](../en/release.md)
