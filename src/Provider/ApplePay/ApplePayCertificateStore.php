@@ -96,7 +96,7 @@ final readonly class ApplePayCertificateStore
         foreach ($this->privateFilesystem->listContents(self::BASE_DIRECTORY, false) as $item) {
             $profileId = basename($item->path());
 
-            if ($item->isDir() && preg_match('/^[0-9a-f]{32}$/', $profileId) && !in_array($profileId, $existingProfileIds, true)) {
+            if ($item->isDir() && preg_match('/^[0-9a-f]{32}\z/', $profileId) && !in_array($profileId, $existingProfileIds, true)) {
                 $this->privateFilesystem->deleteDirectory($item->path());
             }
         }
@@ -244,7 +244,7 @@ final readonly class ApplePayCertificateStore
         }
         $commonName = $subject['CN'] ?? null;
 
-        if (is_string($commonName) && preg_match('/^Merchant ID:\s*(\S+)$/', $commonName, $match)) {
+        if (is_string($commonName) && preg_match('/^Merchant ID:\s*(\S+)\z/', $commonName, $match)) {
             return $match[1];
         }
 
@@ -281,7 +281,7 @@ final readonly class ApplePayCertificateStore
     private function directory(string $profileId): string
     {
         // The profile ID ends up in a path, so only accept what Shopware generates.
-        if (!preg_match('/^[0-9a-f]{32}$/', $profileId)) {
+        if (!preg_match('/^[0-9a-f]{32}\z/', $profileId)) {
             throw new \InvalidArgumentException('Invalid payment profile ID.');
         }
 

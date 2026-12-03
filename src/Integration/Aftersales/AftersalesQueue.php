@@ -36,6 +36,12 @@ final readonly class AftersalesQueue
             $previousAttempts = $job['attempts'];
 
             try {
+                // Shipped goods whose capture is unresolved: a cancellation would release their authorization.
+                if ('cancel' === $action && 'review' === $this->queue->unfinishedCapture($jobId)) {
+                    $this->reviewAfterCapture($jobId, $id);
+
+                    continue;
+                }
                 $record    = $this->payments->refresh($id, Context::createCLIContext());
                 $operation = $this->operations->get($jobId);
 
@@ -103,6 +109,16 @@ final readonly class AftersalesQueue
                         'CONSUMER_REQUEST',
                         Context::createCLIContext(),
                     );
+                } elseif ('refund' === $action && null !== ($capture = $this->queue->unfinishedCapture($jobId))) {
+                    // Nothing is captured yet, but an older capture may still collect the money. Completing the
+                    // refund now would silently skip it.
+                    if ('review' === $capture) {
+                        $this->reviewAfterCapture($jobId, $id);
+
+                        continue;
+                    }
+
+                    throw new \RuntimeException('The refund waits for an earlier capture.');
                 }
                 $this->queue->update($jobId, [ 'state' => 'completed' ]);
             } catch (\Throwable $error) {
@@ -130,5 +146,14 @@ final readonly class AftersalesQueue
                 );
             }
         }
+    }
+
+    private function reviewAfterCapture(string $jobId, string $transactionId): void
+    {
+        $this->queue->update($jobId, [ 'state' => 'review' ]);
+        $this->logger->warning(
+            'Automatic PAYONE aftersales operation needs a review because an earlier capture does.',
+            [ 'type' => 'aftersales', 'transaction_id' => $transactionId, 'operation_id' => $jobId ],
+        );
     }
 }

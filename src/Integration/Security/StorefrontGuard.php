@@ -19,7 +19,7 @@ final class StorefrontGuard
         /** @var mixed $token */
         $token = $session->get($key);
 
-        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}\z/', $token)) {
             $token = bin2hex(random_bytes(32));
             $session->set($key, $token);
         }

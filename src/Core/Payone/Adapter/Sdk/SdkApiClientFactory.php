@@ -78,6 +78,12 @@ final readonly class SdkApiClientFactory
             apiSecret: $credentials->apiSecret,
             host: $hosts[$hostKey]['url'],
             integrator: 'NetInventors PayoneCommercePlatform',
+            // The SDK default sends php_uname() (host name, kernel) to PAYONE; the OS family is enough.
+            serverMetaInfo: [
+                'platformIdentifier' => sprintf('%s; php version %s', \PHP_OS_FAMILY, \PHP_VERSION),
+                'sdkIdentifier'      => 'PHPServerSDK/v' . CommunicatorConfiguration::SDK_VERSION,
+                'sdkCreator'         => 'PAYONE GmbH',
+            ],
             httpClient: new Client(
                 [
                     'handler'         => $handler,

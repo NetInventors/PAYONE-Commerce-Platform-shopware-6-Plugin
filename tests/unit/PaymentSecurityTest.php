@@ -200,6 +200,7 @@ final class PaymentSecurityTest extends TestCase
             'https://apple-pay-gateway.apple.com/paymentservices/startSession?target=internal',
             'https://apple-pay-gateway.apple.com/paymentservices/startSession#fragment',
             'https://apple-pay-gateway.apple.com/../../private',
+            'https://apple-pay-gateway.apple.com:0443/paymentservices/startSession',
         ] as $url) {
             yield [ $url, false ];
         }

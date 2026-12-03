@@ -13,7 +13,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class AppleMerchantValidator
 {
-    private const DOMAIN_PATTERN = '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i';
+    private const DOMAIN_PATTERN = '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}\z/i';
 
     public function __construct(
         private PaymentProfileResolver $profiles,
@@ -90,7 +90,9 @@ final readonly class AppleMerchantValidator
             && !isset($parts['query'])
             && !isset($parts['fragment'])
             && '/paymentservices/startSession' === ($parts['path'] ?? '')
-            && !preg_match('/[\x00-\x20\x7f]/', $url);
+            && !preg_match('/[\x00-\x20\x7f]/', $url)
+            // parse_url() tolerates junk after the port; only the exact form Apple sends is accepted.
+            && $url === 'https://' . ($parts['host'] ?? '') . (isset($parts['port']) ? ':443' : '') . '/paymentservices/startSession';
     }
 
     private function config(string $paymentMethodId, string $salesChannelId, Context $context): ApplePayExtraConfig|null

@@ -65,7 +65,7 @@ final class UpdateCheckController extends AbstractController
         $version = $request->request->getString('version');
         $userId  = $this->userId($context);
 
-        if (null === $userId || !preg_match('/^\d+\.\d+\.\d+$/', $version)) {
+        if (null === $userId || !preg_match('/^\d+\.\d+\.\d+\z/', $version)) {
             return new Response(null, Response::HTTP_BAD_REQUEST);
         }
         $existing = $this->userConfig($userId, $context);

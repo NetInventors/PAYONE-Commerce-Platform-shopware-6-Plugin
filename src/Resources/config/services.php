@@ -6,6 +6,7 @@ use Doctrine\DBAL\Connection;
 use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use PayoneCommercePlatform\Shopware6\Monolog\DatabaseHandler;
+use PayoneCommercePlatform\Shopware6\Monolog\SanitizingProcessor;
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistry;
 use PayoneCommercePlatform\Shopware6\PaymentMethod\PcpPaymentMethodRegistryServiceFactory;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
@@ -52,6 +53,10 @@ return static function (ContainerConfigurator $container): void {
         ->lazy()
         ->factory([ service(PluginConfigFactory::class), 'create' ])
         ->tag('proxy', [ 'interface' => PluginConfigStructInterface::class ]);
+
+    $services->set(SanitizingProcessor::class)
+        ->args([ service(SensitiveDataSanitizer::class) ])
+        ->tag('monolog.processor', [ 'channel' => 'payone_commerce_platform' ]);
 
     $services->set(DatabaseHandler::class)
         ->args([

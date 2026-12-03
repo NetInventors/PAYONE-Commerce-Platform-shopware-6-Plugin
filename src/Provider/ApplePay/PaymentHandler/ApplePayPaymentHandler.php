@@ -122,7 +122,7 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
             }
         }
 
-        if (!preg_match('/^[a-f0-9]{64}$/i', $token->header->transactionId)) {
+        if (!preg_match('/^[a-f0-9]{64}\z/i', $token->header->transactionId)) {
             throw new PaymentInputException('Invalid Apple Pay transaction identifier.');
         }
 

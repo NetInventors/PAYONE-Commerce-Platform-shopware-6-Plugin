@@ -81,7 +81,7 @@
                                         class="payone-payment-profile-list__connection-status sw-icon--product-status is--inactive"
                                         name="regular-times-s"
                                         size="16px"
-                                        v-tooltip="{ message: testResults[item.id].message || $t('payone-commerce-platform.payment-profile.test-connection.messageError') }"
+                                        v-tooltip="{ message: escapeHtml(testResults[item.id].message) || $t('payone-commerce-platform.payment-profile.test-connection.messageError') }"
                                     />
 
                                     <router-link

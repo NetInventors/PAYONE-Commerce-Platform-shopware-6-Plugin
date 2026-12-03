@@ -8,9 +8,11 @@ use Shopware\Core\Framework\Context;
 
 trait WebhookFlowTests
 {
-    public function testSignedWebhookIsIdempotentAndOlderEventsDoNotUndoPayment(): void
+    public function testSignedWebhookAsksPayoneForTheStateAndIsIdempotent(): void
     {
         $this->mapped();
+        // One GET per stored event: the duplicate asks nothing.
+        $this->checkouts->expects(self::exactly(2))->method('get')->willReturn($this->checkout('CAPTURED', 1198));
         $processor = $this->webhooks();
         $body      = $this->event(
             'event-1',
@@ -22,6 +24,10 @@ trait WebhookFlowTests
             'test-key',
             $this->signature($body),
         );
+        // Known within the webhook request, e.g. when the customer never returns to the shop.
+        self::assertSame('paid', $this->coreState());
+        self::assertSame('paid', $this->store->get(self::TX)['state']);
+        self::assertArrayNotHasKey('needsRefresh', $this->store->get(self::TX)['snapshot']);
         $processor->process(
             $body,
             'test-key',
@@ -38,7 +44,6 @@ trait WebhookFlowTests
             $this->signature($old),
         );
         self::assertSame('paid', $this->coreState());
-        self::assertSame('paid', $this->store->get(self::TX)['state']);
         self::assertSame(
             2,
             (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
@@ -46,6 +51,47 @@ trait WebhookFlowTests
         self::assertStringNotContainsString(
             'apiSecret',
             (string) $this->db->fetchOne('SELECT snapshot FROM payone_commerce_platform_transaction'),
+        );
+    }
+    public function testASignedCapturedEventDoesNotMarkAnUnpaidOrderAsPaid(): void
+    {
+        $this->mapped();
+        // The API secret can leak via system_config:read, so a signature proves nothing about the payment.
+        $this->checkouts->expects(self::once())->method('get')->willReturn($this->checkout());
+        $body = $this->event(
+            'forged',
+            gmdate('Y-m-d\\TH:i:s\\Z'),
+            1198,
+        );
+        $this->webhooks()->process(
+            $body,
+            'test-key',
+            $this->signature($body),
+        );
+        self::assertSame('in_progress', $this->coreState());
+        self::assertSame('pending', $this->store->get(self::TX)['state']);
+    }
+    public function testWebhookIsKeptForTheSyncTaskWhenPayoneDoesNotAnswer(): void
+    {
+        $this->mapped();
+        $this->checkouts->expects(self::once())->method('get')->willThrowException($this->timeout());
+        $body = $this->event(
+            'event-1',
+            gmdate('Y-m-d\\TH:i:s\\Z'),
+            1198,
+        );
+        // No exception: PAYONE must not redeliver the event because its own API did not answer.
+        $this->webhooks()->process(
+            $body,
+            'test-key',
+            $this->signature($body),
+        );
+        self::assertSame('open', $this->coreState());
+        self::assertTrue($this->store->get(self::TX)['snapshot']['needsRefresh']);
+        self::assertLessThanOrEqual(gmdate('Y-m-d H:i:s.999'), $this->store->get(self::TX)['next_sync_at']);
+        self::assertSame(
+            1,
+            (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
         );
     }
     public function testWebhookIdCannotBeReusedWithAnotherSignedBody(): void
@@ -76,7 +122,10 @@ trait WebhookFlowTests
             \InvalidArgumentException::class,
             409,
         );
-        self::assertSame('paid', $this->coreState());
+        self::assertSame(
+            1,
+            (int) $this->db->fetchOne('SELECT COUNT(*) FROM payone_commerce_platform_webhook'),
+        );
     }
     public function testPaymentOnlyWebhookResolvesByReferenceAndReadsAggregate(): void
     {
@@ -220,6 +269,88 @@ trait WebhookFlowTests
 
         // Core allows refunded_partially -> reopen -> open -> paid, so only the guard keeps the refund.
         self::assertSame('refunded_partially', $this->coreState());
+    }
+    public function testCancellationOfAFailedPaymentNeverPassesThroughPaid(): void
+    {
+        $this->mapped();
+        $this->db->update(
+            'order_transaction',
+            [ 'state_id' => $this->stateIds['failed'] ],
+            [ 'id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX) ],
+        );
+
+        $this->states->apply(
+            $this->store->get(self::TX),
+            \PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot::fromDto($this->checkout('CANCELLED', redirect: false)),
+            Context::createDefaultContext(),
+        );
+
+        // failed -> paid -> cancel would fire paid flows (e.g. download release) for an unpaid order.
+        self::assertSame('failed', $this->coreState());
+        self::assertSame([], $this->transitions);
+    }
+    public function testOnlyCollectedMoneyMayPassThroughPaid(): void
+    {
+        $this->mapped();
+        // A status mapping other than the default "cancel", as a merchant can configure it.
+        $this->configValues['statusFailed'] = 'fail';
+        $this->db->update(
+            'order_transaction',
+            [ 'state_id' => $this->stateIds['chargeback'] ],
+            [ 'id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX) ],
+        );
+
+        // The core only gets from chargeback to "fail" by way of paid. Rather no transition than that one.
+        $this->assertThrows(
+            fn () => $this->states->apply(
+                $this->store->get(self::TX),
+                [ 'status' => 'REJECTED' ],
+                Context::createDefaultContext(),
+            ),
+            \RuntimeException::class,
+        );
+        self::assertSame('chargeback', $this->coreState());
+        self::assertSame([], $this->transitions);
+    }
+    public function testAnAuthorizationSurvivesAnIntermediatePayoneStatus(): void
+    {
+        $this->mapped();
+        $this->payments->saveCheckout(
+            $this->store->get(self::TX),
+            $this->checkout('PENDING_CAPTURE'),
+            Context::createDefaultContext(),
+        );
+        self::assertSame('authorized', $this->coreState());
+        $this->transitions = [];
+
+        // Maps to "pending", which the core only reaches from authorized by way of paid.
+        $this->payments->saveCheckout(
+            $this->store->get(self::TX),
+            $this->checkout('CAPTURE_REQUESTED'),
+            Context::createDefaultContext(),
+        );
+
+        self::assertSame('authorized', $this->coreState());
+        self::assertSame([], $this->transitions);
+    }
+    public function testRefundOfAFailedPaymentStillReachesRefunded(): void
+    {
+        $this->mapped();
+        $this->db->update(
+            'order_transaction',
+            [ 'state_id' => $this->stateIds['failed'] ],
+            [ 'id' => \Shopware\Core\Framework\Uuid\Uuid::fromHexToBytes(self::TX) ],
+        );
+
+        $this->states->apply(
+            $this->store->get(self::TX),
+            [ 'status' => 'REFUNDED' ],
+            Context::createDefaultContext(),
+        );
+
+        // Money was collected outside the shop's view, so the detour over paid is correct here.
+        self::assertSame('refunded', $this->coreState());
+        self::assertSame([ 'paid', 'refund' ], $this->transitions);
     }
     public function testRejectedWebhooksAreLoggedOncePerWindow(): void
     {

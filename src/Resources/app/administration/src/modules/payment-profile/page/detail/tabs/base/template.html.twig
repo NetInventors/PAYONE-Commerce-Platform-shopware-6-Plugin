@@ -74,7 +74,7 @@
                             v-model="merchantIdInput"
                             :placeholder="pluginDefault('merchantId')"
                             :label="$t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId')"
-                            :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpMerchantId', { value: credentialValueLabel('merchantId') })"
+                            :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpMerchantId', { value: escapeHtml(credentialValueLabel('merchantId')) })"
                         ></mt-text-field>
                     </div>
                 {% endblock %}

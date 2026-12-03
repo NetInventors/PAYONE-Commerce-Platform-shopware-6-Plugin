@@ -27,12 +27,15 @@ Shopware.Component.override('sw-desktop', {
                         latestVersion: status.latestVersion,
                         installedVersion: status.installedVersion,
                     }),
-                    actions: [
-                        {
-                            label: this.$t('payone-commerce-platform.update-check.openRelease'),
-                            route: status.releaseUrl,
-                        },
-                    ],
+                    // Same check as the dashboard card: the core opens any parsable URL, javascript: included.
+                    actions: status.releaseUrl?.startsWith('https://github.com/')
+                        ? [
+                            {
+                                label: this.$t('payone-commerce-platform.update-check.openRelease'),
+                                route: status.releaseUrl,
+                            },
+                        ]
+                        : [],
                 });
                 updateCheck.markNotified(status.latestVersion);
             });

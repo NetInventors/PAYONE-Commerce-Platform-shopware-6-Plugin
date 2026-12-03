@@ -604,4 +604,109 @@ trait AftersalesFlowTests
             ),
         );
     }
+    public function testALaterCancellationWaitsForADeferredCapture(): void
+    {
+        $this->mapped();
+        $capture = Uuid::randomHex();
+        $cancel  = Uuid::randomHex();
+        // The goods were shipped, but the capture failed and waits for its retry.
+        $this->enqueue($capture, 'capture', [ self::ITEM => 2 ]);
+        $this->db->executeStatement(
+            'UPDATE payone_commerce_platform_aftersales_queue SET attempts = 1, created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE, next_attempt_at = UTC_TIMESTAMP(3) + INTERVAL 2 MINUTE WHERE id = ?',
+            [ $capture ],
+        );
+        // Then the customer cancels the order. Run first, this would release the authorization.
+        $this->enqueue($cancel, 'cancel', []);
+        $this->checkouts->expects(self::never())->method('get');
+        $this->orders->expects(self::never())->method('cancel');
+
+        $this->aftersalesQueue()->run();
+
+        self::assertSame('pending', $this->queueState($cancel));
+        self::assertSame('pending', $this->queueState($capture));
+    }
+
+    public function testACancellationAfterAReviewedCaptureIsLeftToTheMerchantToo(): void
+    {
+        $this->mapped();
+        $capture = Uuid::randomHex();
+        $cancel  = Uuid::randomHex();
+        $this->enqueue($capture, 'capture', [ self::ITEM => 2 ]);
+        $this->db->executeStatement(
+            "UPDATE payone_commerce_platform_aftersales_queue SET state = 'review', created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE WHERE id = ?",
+            [ $capture ],
+        );
+        $this->enqueue($cancel, 'cancel', []);
+        $this->checkouts->expects(self::never())->method('get');
+        $this->orders->expects(self::never())->method('cancel');
+
+        $this->aftersalesQueue()->run();
+
+        self::assertSame('review', $this->queueState($cancel));
+    }
+
+    public function testARefundWithNothingCapturedYetWaitsForAnEarlierCapture(): void
+    {
+        $this->mapped();
+        $capture = Uuid::randomHex();
+        $refund  = Uuid::randomHex();
+        // Shipped, capture deferred, then returned: PAYONE has nothing delivered yet.
+        $this->enqueue($capture, 'capture', [ self::ITEM => 1 ]);
+        $this->db->executeStatement(
+            'UPDATE payone_commerce_platform_aftersales_queue SET attempts = 1, created_at = UTC_TIMESTAMP(3) - INTERVAL 5 MINUTE, next_attempt_at = UTC_TIMESTAMP(3) + INTERVAL 2 MINUTE WHERE id = ?',
+            [ $capture ],
+        );
+        $this->enqueue($refund, 'refund', [ self::ITEM => 1 ]);
+        $this->checkouts->expects(self::atLeastOnce())->method('get')->willReturn($this->checkout());
+        $this->orders->expects(self::never())->method('return');
+
+        $this->aftersalesQueue()->run();
+
+        // Not completed: the capture may still collect the money that then has to be refunded.
+        self::assertSame('pending', $this->queueState($refund));
+        self::assertSame(1, (int) $this->db->fetchOne('SELECT attempts FROM payone_commerce_platform_aftersales_queue WHERE id = ?', [ $refund ]));
+
+        $this->db->executeStatement(
+            "UPDATE payone_commerce_platform_aftersales_queue SET state = 'review' WHERE id = ?",
+            [ $capture ],
+        );
+        $this->db->executeStatement(
+            'UPDATE payone_commerce_platform_aftersales_queue SET next_attempt_at = UTC_TIMESTAMP(3) WHERE id = ?',
+            [ $refund ],
+        );
+        $this->aftersalesQueue()->run();
+
+        self::assertSame('review', $this->queueState($refund));
+    }
+
+    public function testARefundWithoutAnEarlierCaptureCompletesWhenNothingIsDelivered(): void
+    {
+        $this->mapped();
+        $refund = Uuid::randomHex();
+        $this->enqueue($refund, 'refund', [ self::ITEM => 1 ]);
+        $this->checkouts->expects(self::atLeastOnce())->method('get')->willReturn($this->checkout());
+
+        $this->aftersalesQueue()->run();
+
+        self::assertSame('completed', $this->queueState($refund));
+    }
+
+    private function aftersalesQueue(): \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue
+    {
+        return new \PayoneCommercePlatform\Shopware6\Integration\Aftersales\AftersalesQueue(
+            $this->queue,
+            $this->operations,
+            $this->aftersales(),
+            $this->payments,
+            new NullLogger(),
+        );
+    }
+
+    private function queueState(string $id): string
+    {
+        return (string) $this->db->fetchOne(
+            'SELECT state FROM payone_commerce_platform_aftersales_queue WHERE id = ?',
+            [ $id ],
+        );
+    }
 }

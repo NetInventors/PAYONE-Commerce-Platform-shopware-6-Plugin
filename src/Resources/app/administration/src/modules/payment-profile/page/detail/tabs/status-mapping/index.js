@@ -1,6 +1,7 @@
 import template from './template.html.twig';
 import { INHERITED_VALUE } from '../../../../../../constant/inherited-value';
 import { CONFIG_DOMAIN, cacheKey } from '../../../../../../store/plugin-config';
+import { escapeHtml } from '../../../../../../constant/escape-html';
 
 const { Component } = Shopware;
 const { Criteria }  = Shopware.Data;
@@ -65,7 +66,7 @@ Component.register('payone-payment-profile-detail-status-mapping', {
         statusMappingOptionsFor() {
             return (field) => {
                 const resolvedValue  = this.pluginConfigValue(field);
-                const resolvedLabel  = resolvedValue ? this.getTransitionActionLabel(resolvedValue) : null;
+                const resolvedLabel  = resolvedValue ? this.inheritedActionLabel(resolvedValue) : null;
                 const inheritPreview = resolvedLabel
                     ? this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.currently', { value: resolvedLabel })
                     : this.$t('payone-commerce-platform.payment-profile.detail.inherit-preview.empty');
@@ -118,6 +119,15 @@ Component.register('payone-payment-profile-detail-status-mapping', {
             const suffix = field.replace('status', '');
 
             return this.$t(`payone-commerce-platform.payment-profile.detail.status-mapping.status.${suffix.charAt(0).toLowerCase()}${suffix.slice(1)}`);
+        },
+
+        // The inherited value comes from system_config and is not limited to known actions.
+        inheritedActionLabel(actionName) {
+            if (this.transitionActions.some((action) => action.value === actionName)) {
+                return this.getTransitionActionLabel(actionName);
+            }
+
+            return escapeHtml(actionName);
         },
 
         getTransitionActionLabel(actionName) {

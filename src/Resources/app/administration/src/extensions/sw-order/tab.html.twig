@@ -145,6 +145,7 @@
             </div>
 
             <mt-button
+                v-if="acl.can('order.editor')"
                 v-tooltip="{ message: $t('pcpAdmin.refreshHint'), width: 280 }"
                 class="pcp-order-tab__refresh"
                 variant="secondary"

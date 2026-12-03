@@ -87,7 +87,7 @@ final class SensitiveDataSanitizer
                     true,
                 )
                     && is_string($item)
-                    && preg_match('/^[a-f0-9]{32}$/i', $item);
+                    && preg_match('/^[a-f0-9]{32}\z/i', $item);
                 $result[$key] = $sensitive ? '[redacted]' : ($identifier ? $item : $this->sanitize($item, $depth + 1));
             }
 
@@ -102,8 +102,25 @@ final class SensitiveDataSanitizer
                 $value,
             )
                 ?? '';
+            // Printed IBAN format in groups of four, e.g. "NL91 ABNA 0417 1640 00", also with dashes or
+            // non-breaking spaces. Ordinary words fit the pattern too, so it has to contain enough digits.
+            $value = preg_replace_callback(
+                '/\b[A-Z]{2}\d{2}(?:(?:[ -]|\xC2\xA0)[A-Z0-9]{4}){2,7}(?:(?:[ -]|\xC2\xA0)[A-Z0-9]{1,3})?\b/i',
+                static fn (array $match): string => preg_match_all('/\d/', $match[0]) >= 8 ? '[redacted-iban]' : $match[0],
+                $value,
+            )
+                ?? '';
+            // A card number can be glued to letters or continue into its expiry date and CVC, which the
+            // general rule below misses. So the whole digit run is taken, however long, and masked as soon as
+            // any part of it is a valid card number. This runs first: the general rule would mask only a part.
+            $value = preg_replace_callback(
+                '/(?<!\d)\d(?:[ .-]?\d){12,}/',
+                static fn (array $match): string => self::containsCardNumber(preg_replace('/\D/', '', $match[0]) ?? '') ? '[redacted-number]' : $match[0],
+                $value,
+            )
+                ?? '';
             $value = preg_replace(
-                '/\b(?:\d[ -]?){13,19}\b/',
+                '/\b\d(?:[ .-]?\d){12,18}\b/',
                 '[redacted-number]',
                 $value,
             )
@@ -169,5 +186,37 @@ final class SensitiveDataSanitizer
         }
 
         return $result;
+    }
+
+    private static function containsCardNumber(string $digits): bool
+    {
+        $length = strlen($digits);
+
+        for ($size = 13; $size <= min(19, $length); ++$size) {
+            for ($offset = 0; $offset + $size <= $length; ++$offset) {
+                if (self::luhn(substr($digits, $offset, $size))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function luhn(string $digits): bool
+    {
+        $sum = 0;
+
+        foreach (str_split(strrev($digits)) as $position => $digit) {
+            $digit = (int) $digit;
+
+            if (1 === $position % 2) {
+                $digit *= 2;
+                $digit -= $digit > 9 ? 9 : 0;
+            }
+            $sum += $digit;
+        }
+
+        return 0 === $sum % 10;
     }
 }

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Integration\Webhook;
 
 use Doctrine\DBAL\Connection;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
-use PayoneCommercePlatform\Shopware6\Integration\Payment\TransactionStateSynchronizer;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\PaymentOrchestrator;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Integration\Security\SensitiveDataSanitizer;
 use PayoneCommercePlatform\Shopware6\Integration\Security\WebhookKeyResolver;
@@ -29,7 +28,7 @@ final readonly class WebhookProcessor
         private WebhookSignature $signature,
         private TransactionStore $store,
         private Connection $connection,
-        private TransactionStateSynchronizer $states,
+        private PaymentOrchestrator $payments,
         private LoggerInterface $logger,
         private SensitiveDataSanitizer $sanitizer,
         private JsonSerializer $json,
@@ -80,7 +79,7 @@ final readonly class WebhookProcessor
         }
 
         if (!preg_match(
-            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/',
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\z/',
             $event['created'],
         )) {
             throw new \InvalidArgumentException('Invalid webhook timestamp.', 400);
@@ -126,11 +125,11 @@ final readonly class WebhookProcessor
 
             return;
         }
-        $hash = hash('sha256', $body);
-        $this->store->locked(
+        $hash     = hash('sha256', $body);
+        $recorded = $this->store->locked(
             $record['order_transaction_id'],
             /** @param TransactionRecord $record */
-            function (array $record) use ($event, $candidate, $hash, $created): void {
+            function (array $record) use ($event, $candidate, $hash, $created): bool {
                 $existing = $this->connection->fetchOne(
                     'SELECT body_hash FROM payone_commerce_platform_webhook WHERE event_id = :id AND merchant_id = :merchant AND environment = :env',
                     [
@@ -149,7 +148,7 @@ final readonly class WebhookProcessor
                         throw new \InvalidArgumentException('Webhook identifier reused with a different payload.', 409);
                     }
 
-                    return;
+                    return false;
                 }
 
                 if (isset($event['checkout']['id']) && null !== $record['checkout_id']
@@ -174,16 +173,10 @@ final readonly class WebhookProcessor
                         $fresh = $created >= $known;
 
                         if ($fresh) {
-                            $snapshot  = CheckoutSnapshot::fromWebhook($event, $record['snapshot']);
-                            $aggregate = isset($event['checkout']['statusOutput'])
-                                && ('PENDING_CAPTURE' !== ($record['snapshot']['status'] ?? '') || isset($event['payment']['status'])
-                                || [] !== ($event['paymentExecution']['events'] ?? []));
-                            $snapshot['needsRefresh'] = !$aggregate;
-                            $state                    = $record['state'];
-
-                            if ($aggregate) {
-                                $state = CheckoutSnapshot::state($snapshot, $record['amount']);
-                            }
+                            // The webhook only triggers the GET below. Whoever can read the API secret (e.g. via
+                            // system_config:read) can sign webhooks, so the financial state comes from PAYONE only.
+                            $snapshot                 = $record['snapshot'];
+                            $snapshot['needsRefresh'] = true;
 
                             $this->store->update(
                                 $record['order_transaction_id'],
@@ -193,21 +186,9 @@ final readonly class WebhookProcessor
                                     'checkout_id'      => $record['checkout_id'] ?? $event['checkout']['id'] ?? null,
                                     'commerce_case_id' => $record['commerce_case_id'] ?? $event['commerceCase']['id'] ?? null,
                                     'payment_id'       => $record['payment_id'] ?? $event['payment']['id'] ?? $event['paymentExecution']['paymentId'] ?? null,
-                                    'state'            => $state,
                                     'next_sync_at'     => TransactionStore::now(),
                                 ],
                             );
-
-                            // A complete signed checkout summary is sufficient for the financial state.
-                            if ($aggregate) {
-                                $this->states->apply(
-                                    $record,
-                                    $snapshot,
-                                    Context::createCLIContext(),
-                                );
-                            }
-                            // Payment/refund resources can describe one partial operation. A GET obtains
-                            // the aggregate checkout before changing Shopware's financial state.
                         } else {
                             $this->store->update(
                                 $record['order_transaction_id'],
@@ -237,8 +218,23 @@ final readonly class WebhookProcessor
                         'event'             => $this->sanitizer->sanitize($event),
                     ],
                 );
+
+                return true;
             },
         );
+
+        if (!$recorded) {
+            return;
+        }
+
+        try {
+            // Asked right away, so a payment completed without the customer returning is known within the
+            // request. The lock is taken again: the GET may take seconds and must not hold the webhook's work.
+            $this->payments->refresh($record['order_transaction_id'], Context::createCLIContext());
+        } catch (\Throwable) {
+            // The event is stored and the sync task repeats the GET (next_sync_at is now); the failed call
+            // itself is in the API log. PAYONE must not redeliver because its API did not answer.
+        }
     }
 
     /**

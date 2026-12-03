@@ -156,6 +156,9 @@ final class PaymentFlowTest extends TestCase
 
     private array $stateIds;
 
+    /** @var list<string> the transitions the state machine was asked for, in order */
+    private array $transitions = [];
+
     private array $configValues = [];
 
     private const TX = '11111111111111111111111111111111';
@@ -271,7 +274,9 @@ final class PaymentFlowTest extends TestCase
                     'cancel'           => 'cancelled',
                     'chargeback'       => 'chargeback',
                     'reopen'           => 'open',
+                    'fail'             => 'failed',
                 ][$transition->getTransitionName()];
+                $this->transitions[] = $transition->getTransitionName();
                 $this->db->update(
                     'order_transaction',
                     [ 'state_id' => $this->stateIds[$next] ],
@@ -402,7 +407,8 @@ final class PaymentFlowTest extends TestCase
             'CREATE TABLE order_delivery_position (id BINARY(16), version_id BINARY(16), order_delivery_id BINARY(16), order_line_item_id BINARY(16), quantity INT, PRIMARY KEY(id, version_id)) ENGINE=InnoDB',
         );
         (new Migration1785159649InitialRelease())->update($this->db);
-        $this->stateIds = [];
+        $this->stateIds    = [];
+        $this->transitions = [];
         $machine        = Uuid::randomBytes();
         $this->db->insert(
             'state_machine',
@@ -420,6 +426,8 @@ final class PaymentFlowTest extends TestCase
             'cancelled',
             'failed',
             'chargeback',
+            'unconfirmed',
+            'reminded',
             'shipped',
             'shipped_partially',
             'returned',
@@ -432,67 +440,70 @@ final class PaymentFlowTest extends TestCase
             );
         }
 
+        // The order_transaction transitions of Shopware 6.7, as the core migrations create them.
         foreach ([
-            [
-                'open',
-                'process',
-                'in_progress',
-            ],
-            [
-                'in_progress',
-                'authorize',
-                'authorized',
-            ],
-            [
-                'in_progress',
-                'paid',
-                'paid',
-            ],
-            [
-                'in_progress',
-                'paid_partially',
-                'paid_partially',
-            ],
-            [
-                'authorized',
-                'paid',
-                'paid',
-            ],
-            [
-                'paid',
-                'refund',
-                'refunded',
-            ],
-            [
-                'paid',
-                'refund_partially',
-                'refunded_partially',
-            ],
-            [
-                'refunded_partially',
-                'refund',
-                'refunded',
-            ],
-            [
-                'open',
-                'cancel',
-                'cancelled',
-            ],
-            [
-                'in_progress',
-                'cancel',
-                'cancelled',
-            ],
-            [
-                'cancelled',
-                'reopen',
-                'open',
-            ],
-            [
-                'refunded_partially',
-                'reopen',
-                'open',
-            ],
+            [ 'authorized', 'cancel', 'cancelled' ],
+            [ 'authorized', 'fail', 'failed' ],
+            [ 'authorized', 'paid', 'paid' ],
+            [ 'authorized', 'paid_partially', 'paid_partially' ],
+            [ 'cancelled', 'paid', 'paid' ],
+            [ 'cancelled', 'process_unconfirmed', 'unconfirmed' ],
+            [ 'cancelled', 'refund', 'refunded' ],
+            [ 'cancelled', 'refund_partially', 'refunded_partially' ],
+            [ 'cancelled', 'reopen', 'open' ],
+            [ 'chargeback', 'cancel', 'cancelled' ],
+            [ 'chargeback', 'paid', 'paid' ],
+            [ 'chargeback', 'paid_partially', 'paid_partially' ],
+            [ 'failed', 'fail', 'failed' ],
+            [ 'failed', 'paid', 'paid' ],
+            [ 'failed', 'paid_partially', 'paid_partially' ],
+            [ 'failed', 'process', 'in_progress' ],
+            [ 'failed', 'process_unconfirmed', 'unconfirmed' ],
+            [ 'failed', 'reopen', 'open' ],
+            [ 'in_progress', 'authorize', 'authorized' ],
+            [ 'in_progress', 'cancel', 'cancelled' ],
+            [ 'in_progress', 'fail', 'failed' ],
+            [ 'in_progress', 'paid', 'paid' ],
+            [ 'in_progress', 'paid_partially', 'paid_partially' ],
+            [ 'in_progress', 'reopen', 'open' ],
+            [ 'open', 'authorize', 'authorized' ],
+            [ 'open', 'cancel', 'cancelled' ],
+            [ 'open', 'fail', 'failed' ],
+            [ 'open', 'paid', 'paid' ],
+            [ 'open', 'paid_partially', 'paid_partially' ],
+            [ 'open', 'process', 'in_progress' ],
+            [ 'open', 'process_unconfirmed', 'unconfirmed' ],
+            [ 'open', 'remind', 'reminded' ],
+            [ 'paid', 'cancel', 'cancelled' ],
+            [ 'paid', 'chargeback', 'chargeback' ],
+            [ 'paid', 'refund', 'refunded' ],
+            [ 'paid', 'refund_partially', 'refunded_partially' ],
+            [ 'paid', 'reopen', 'open' ],
+            [ 'paid_partially', 'cancel', 'cancelled' ],
+            [ 'paid_partially', 'chargeback', 'chargeback' ],
+            [ 'paid_partially', 'paid', 'paid' ],
+            [ 'paid_partially', 'process', 'in_progress' ],
+            [ 'paid_partially', 'process_unconfirmed', 'unconfirmed' ],
+            [ 'paid_partially', 'refund', 'refunded' ],
+            [ 'paid_partially', 'refund_partially', 'refunded_partially' ],
+            [ 'paid_partially', 'remind', 'reminded' ],
+            [ 'paid_partially', 'reopen', 'open' ],
+            [ 'refunded_partially', 'cancel', 'cancelled' ],
+            [ 'refunded_partially', 'refund', 'refunded' ],
+            [ 'refunded_partially', 'reopen', 'open' ],
+            [ 'reminded', 'authorize', 'authorized' ],
+            [ 'reminded', 'cancel', 'cancelled' ],
+            [ 'reminded', 'paid', 'paid' ],
+            [ 'reminded', 'paid_partially', 'paid_partially' ],
+            [ 'reminded', 'process', 'in_progress' ],
+            [ 'reminded', 'process_unconfirmed', 'unconfirmed' ],
+            [ 'reminded', 'reopen', 'open' ],
+            [ 'unconfirmed', 'authorize', 'authorized' ],
+            [ 'unconfirmed', 'cancel', 'cancelled' ],
+            [ 'unconfirmed', 'fail', 'failed' ],
+            [ 'unconfirmed', 'paid', 'paid' ],
+            [ 'unconfirmed', 'paid_partially', 'paid_partially' ],
+            [ 'unconfirmed', 'reopen', 'open' ],
         ] as [
             $from,
             $action,
@@ -1024,7 +1035,7 @@ final class PaymentFlowTest extends TestCase
             new WebhookSignature(),
             $this->store,
             $this->db,
-            $this->states,
+            $this->payments,
             $logger,
             new SensitiveDataSanitizer(),
             \PayoneCommercePlatform\Shopware6\Tests\Unit\JsonSerializerFactory::create(),
