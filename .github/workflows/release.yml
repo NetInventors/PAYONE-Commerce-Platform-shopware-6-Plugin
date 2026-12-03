@@ -4,8 +4,8 @@ name: Release
 #   1. check  : version from the branch name, tag not taken, main can be fast-forwarded, changelog section exists
 #   2. test   : the CI (ci.yml)
 #   3. publish: waits for approval (environment "release"), builds the storefront and administration assets, sets
-#               "version" in composer.json, commits both ("Release X.Y.Z"), fast-forwards main to that commit and
-#               creates the tag X.Y.Z (one atomic push)
+#               "version" in composer.json, generates CHANGELOG.md and CHANGELOG_de-DE.md, commits all of it
+#               ("Release X.Y.Z"), fast-forwards main to that commit and creates the tag X.Y.Z (one atomic push)
 #   4. package: builds the plugin ZIP from the tag
 #   5. release: creates the GitHub release with the ZIP and the changelog section
 #
@@ -142,6 +142,10 @@ jobs:
           jq --arg version "$VERSION" '.version = $version' composer.json > composer.json.tmp
           mv composer.json.tmp composer.json
 
+      # Root changelogs from changelog/<language>/*.md; the released version gets today's date (= the tag's date).
+      - name: Generate changelogs
+        run: RELEASE_VERSION="$VERSION" RELEASE_DATE="$(date -u +%F)" scripts/generate-changelog.sh
+
       - name: Commit and tag
         id: commit
         run: |
@@ -150,7 +154,7 @@ jobs:
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add composer.json
+          git add composer.json CHANGELOG.md CHANGELOG_de-DE.md
           git add -A src/Resources/app/storefront/dist src/Resources/public/administration
 
           # Version and assets may already be up to date (e.g. committed in the development repository)
@@ -181,12 +185,8 @@ jobs:
         with:
           ref: ${{ needs.publish.outputs.sha }}
           persist-credentials: false
-          # The changelog dates come from the git tags.
-          fetch-depth: 0
 
-      - name: Generate changelogs
-        run: scripts/generate-changelog.sh
-
+      # The changelogs, assets and version are part of the tagged commit
       - name: Build plugin ZIP
         run: |
           pack="$RUNNER_TEMP/pack/PayoneCommercePlatform"
@@ -223,7 +223,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           sparse-checkout: |
-            changelog
+            /CHANGELOG.md
             scripts
           sparse-checkout-cone-mode: false
 
@@ -232,10 +232,9 @@ jobs:
           name: plugin-zip
           path: ${{ runner.temp }}/dist
 
+      # From the CHANGELOG.md committed in the release commit
       - name: Extract release notes
-        run: |
-          scripts/generate-changelog.sh
-          scripts/changelog-section.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+        run: scripts/changelog-section.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub release
         env:

@@ -71,7 +71,7 @@ The QA image tags are pinned in `ci.yml` and in the GitLab template; update both
 
 ## Changelog
 
-One file per version and language: `changelog/en/<version>.md`, `changelog/de/<version>.md`. [scripts/generate-changelog.sh](../../scripts/generate-changelog.sh) generates `CHANGELOG.md` and `CHANGELOG_de-DE.md` (not committed; dates from the git tags), [scripts/changelog-section.sh](../../scripts/changelog-section.sh) prints the section of one version for the release notes.
+One file per version and language: `changelog/en/<version>.md`, `changelog/de/<version>.md`. [scripts/generate-changelog.sh](../../scripts/generate-changelog.sh) generates the root changelogs `CHANGELOG.md` and `CHANGELOG_de-DE.md` (dates from the git tags). They are committed: the release workflow regenerates them in every release commit, with the release date for the new version, so they are part of the tag, the Packagist archive and the ZIP. Edit only the files in `changelog/`, never the root changelogs, [scripts/changelog-section.sh](../../scripts/changelog-section.sh) prints the section of one version for the release notes.
 
 ## Conventions
 

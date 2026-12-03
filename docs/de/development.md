@@ -71,7 +71,7 @@ Die Tags der QA-Images sind in `ci.yml` und im GitLab-Template festgelegt; beide
 
 ## Changelog
 
-Eine Datei je Version und Sprache: `changelog/en/<version>.md`, `changelog/de/<version>.md`. [scripts/generate-changelog.sh](../../scripts/generate-changelog.sh) erzeugt `CHANGELOG.md` und `CHANGELOG_de-DE.md` (nicht eingecheckt; das Datum kommt aus den Git-Tags), [scripts/changelog-section.sh](../../scripts/changelog-section.sh) gibt den Abschnitt einer Version für die Release Notes aus.
+Eine Datei je Version und Sprache: `changelog/en/<version>.md`, `changelog/de/<version>.md`. [scripts/generate-changelog.sh](../../scripts/generate-changelog.sh) erzeugt die Root-Changelogs `CHANGELOG.md` und `CHANGELOG_de-DE.md` (das Datum kommt aus den Git-Tags). Sie sind eingecheckt: Der Release-Workflow erzeugt sie in jedem Release-Commit neu, für die neue Version mit dem Release-Datum, so dass sie im Tag, im Packagist-Archiv und im ZIP stehen. Bearbeitet werden nur die Dateien in `changelog/`, nie die Root-Changelogs, [scripts/changelog-section.sh](../../scripts/changelog-section.sh) gibt den Abschnitt einer Version für die Release Notes aus.
 
 ## Konventionen
 

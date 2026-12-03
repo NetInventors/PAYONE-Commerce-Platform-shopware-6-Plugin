@@ -9,8 +9,6 @@ psalm-report.html
 /.env
 /.env.*
 /.phpunit.cache
-/CHANGELOG.md
-/CHANGELOG_*.md
 /composer.json.dist
 /composer.lock
 /composer.lock.dist

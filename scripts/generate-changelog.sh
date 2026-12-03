@@ -6,7 +6,10 @@
 #
 # The output follows Keep a Changelog (https://keepachangelog.com/en/1.1.0/): one "## [<version>] - <date>"
 # section per version, newest first. The date is the commit date of the version's git tag (<version> or
-# v<version>) and is left out for versions without a tag. The generated files are not committed.
+# v<version>) and is left out for versions without a tag.
+#
+# The release workflow commits the generated files in the release commit, before the tag exists. For the version being
+# released it passes the date: RELEASE_VERSION=<version> RELEASE_DATE=<YYYY-MM-DD> scripts/generate-changelog.sh
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -38,6 +41,8 @@ generate() {
 
             if date="$(tag_date "$version")"; then
                 heading="${heading} - ${date}"
+            elif [ "$version" = "${RELEASE_VERSION:-}" ] && [ -n "${RELEASE_DATE:-}" ]; then
+                heading="${heading} - ${RELEASE_DATE}"
             fi
 
             printf '\n%s\n\n' "$heading"
