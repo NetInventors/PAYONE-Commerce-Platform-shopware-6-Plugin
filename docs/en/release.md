@@ -1,6 +1,6 @@
 # Creating a release
 
-Step-by-step guide for a release of the plugin. Development happens in GitLab (`shopware6/plugins/PayoneCommercePlatform`, branch `7.0`); the release itself is created **only by the PAYONE repository** on GitHub with its *Release* workflow ([release.yml](../../.github/workflows/release.yml)). Nothing of the release process runs in a fork.
+Step-by-step guide for a release of the plugin. Development happens in GitLab (`shopware6/plugins/PayoneCommercePlatform`, branch `7.0`); the release itself is created **only by the PAYONE repository** on GitHub with its *Release* workflow ([release.yml](../../.github/workflows/release.yml)). In a fork a push to `release/X.Y.Z` only runs the tests; checking, committing, tagging and releasing happen only in the PAYONE repository.
 
 | Remote (example name) | Repository                                                           | Role                                     |
 | --------------------- | -------------------------------------------------------------------- | ---------------------------------------- |
@@ -96,7 +96,7 @@ If `main` is missing in `7.0`, first catch up on step 8 of the last release.
 git push upstream netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
 ```
 
-This starts the *Release* workflow. Without approval only these jobs run; they change nothing in the repository:
+This starts the *Release* workflow. Without approval only these two jobs run, in parallel; they change nothing in the repository:
 
 1. **Check release:** the version from the branch name is SemVer, the tag is free, `main` is contained in the branch, `changelog/en/X.Y.Z.md` and `changelog/de/X.Y.Z.md` have content.
 2. **Test / …:** the CI ([ci.yml](../../.github/workflows/ci.yml)): ECS, Psalm and PHPUnit for PHP 8.2 to 8.5.
@@ -104,7 +104,7 @@ This starts the *Release* workflow. Without approval only these jobs run; they c
 ### Step 5: Watch the run
 
 1. Click **Actions** at the top → choose the workflow **Release** on the left.
-2. Open the top run with the branch `release/X.Y.Z`. The summary shows the jobs as a graph: *Check release* → *Test* → *Commit, tag and push* → *Build plugin ZIP* → *Create release*.
+2. Open the top run with the branch `release/X.Y.Z`. The summary shows the jobs as a graph: *Check release* and *Test* side by side, then *Commit, tag and push* → *Build plugin ZIP* → *Create release*.
 3. Clicking a job shows its log.
 
 Or in the terminal:
@@ -170,7 +170,8 @@ This keeps version, assets and changelogs in `7.0`, and the next release branch 
 
 | Problem                                          | Fix                                                                                                                          |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| No run starts after the push                     | The branch was not pushed to the PAYONE repository or is not named `release/X.Y.Z`                                           |
+| Only the tests run, the rest is skipped          | The branch was pushed to a fork; releases are only created in the PAYONE repository                                          |
+| No run starts after the push                     | The branch is not named `release/X.Y.Z`                                                                                      |
 | "does not end in a SemVer version"               | Name the branch `release/X.Y.Z` or `release/X.Y.Z-<suffix>`                                                                  |
 | "The tag X.Y.Z already exists"                   | The version is already released; use a new version (e.g. the next RC)                                                        |
 | "main is not contained in release/X.Y.Z"         | Fast-forward `7.0` to `upstream/main` (step 8) and push the release branch again                                             |

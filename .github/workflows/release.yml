@@ -1,6 +1,6 @@
 name: Release
 
-# A push to release/X.Y.Z in the PAYONE repository releases version X.Y.Z. Nothing of it runs in a fork:
+# A push to release/X.Y.Z in the PAYONE repository releases version X.Y.Z. In a fork only the tests run:
 #   1. check  : version from the branch name, tag not taken, main can be fast-forwarded, changelog section exists
 #   2. test   : the CI (ci.yml)
 #   3. publish: waits for approval (environment "release"), builds the storefront and administration assets, sets
@@ -78,9 +78,10 @@ jobs:
           scripts/changelog-section.sh "$VERSION" > /dev/null
           CHANGELOG_FILE=CHANGELOG_de-DE.md scripts/changelog-section.sh "$VERSION" > /dev/null
 
+  # Runs everywhere, also in forks (no dependency on check): only the jobs that write or publish are limited to the
+  # PAYONE repository.
   test:
     name: Test
-    needs: check
     uses: ./.github/workflows/ci.yml
 
   publish:

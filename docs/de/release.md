@@ -1,6 +1,6 @@
 # Ein Release erstellen
 
-Schritt-für-Schritt-Anleitung für ein Release des Plugins. Entwickelt wird in GitLab (`shopware6/plugins/PayoneCommercePlatform`, Branch `7.0`); das Release selbst erstellt **ausschließlich das PAYONE-Repository** auf GitHub mit seinem Workflow *Release* ([release.yml](../../.github/workflows/release.yml)). Kein Teil des Release-Prozesses läuft in einem Fork.
+Schritt-für-Schritt-Anleitung für ein Release des Plugins. Entwickelt wird in GitLab (`shopware6/plugins/PayoneCommercePlatform`, Branch `7.0`); das Release selbst erstellt **ausschließlich das PAYONE-Repository** auf GitHub mit seinem Workflow *Release* ([release.yml](../../.github/workflows/release.yml)). In einem Fork führt ein Push auf `release/X.Y.Z` nur die Tests aus; Prüfen, Committen, Taggen und Veröffentlichen passieren nur im PAYONE-Repository.
 
 | Remote (Beispielname) | Repository                                                           | Rolle                                        |
 | --------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
@@ -96,7 +96,7 @@ Fehlt `main` in `7.0`, zuerst Schritt 8 des letzten Releases nachholen.
 git push upstream netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
 ```
 
-Damit startet der Workflow *Release*. Ohne Freigabe laufen nur diese Jobs; sie ändern nichts im Repository:
+Damit startet der Workflow *Release*. Ohne Freigabe laufen nur diese beiden Jobs, parallel; sie ändern nichts im Repository:
 
 1. **Check release:** Version aus dem Branchnamen ist SemVer, der Tag ist noch frei, `main` ist im Branch enthalten, `changelog/en/X.Y.Z.md` und `changelog/de/X.Y.Z.md` haben Inhalt.
 2. **Test / …:** die CI ([ci.yml](../../.github/workflows/ci.yml)): ECS, Psalm und PHPUnit für PHP 8.2 bis 8.5.
@@ -104,7 +104,7 @@ Damit startet der Workflow *Release*. Ohne Freigabe laufen nur diese Jobs; sie �
 ### Schritt 5: Lauf beobachten
 
 1. Oben auf **Actions** klicken → links den Workflow **Release** wählen.
-2. Den obersten Lauf mit dem Branch `release/X.Y.Z` öffnen. Die Übersicht zeigt die Jobs als Graph: *Check release* → *Test* → *Commit, tag and push* → *Build plugin ZIP* → *Create release*.
+2. Den obersten Lauf mit dem Branch `release/X.Y.Z` öffnen. Die Übersicht zeigt die Jobs als Graph: *Check release* und *Test* nebeneinander, danach *Commit, tag and push* → *Build plugin ZIP* → *Create release*.
 3. Ein Klick auf einen Job zeigt dessen Log.
 
 Alternativ im Terminal:
@@ -170,7 +170,8 @@ So stehen Version, Assets und Changelogs auch in `7.0`, und der nächste Release
 
 | Problem                                          | Lösung                                                                                                                                     |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Nach dem Push startet kein Lauf                  | Der Branch wurde nicht ins PAYONE-Repository gepusht oder heißt nicht `release/X.Y.Z`                                                      |
+| Nur die Tests laufen, der Rest wird übersprungen | Der Branch wurde in einen Fork gepusht; Releases entstehen nur im PAYONE-Repository                                                        |
+| Nach dem Push startet kein Lauf                  | Der Branch heißt nicht `release/X.Y.Z`                                                                                                     |
 | „does not end in a SemVer version“               | Den Branch `release/X.Y.Z` oder `release/X.Y.Z-<Zusatz>` nennen                                                                            |
 | „The tag X.Y.Z already exists“                   | Die Version ist schon veröffentlicht; eine neue Version verwenden (z. B. den nächsten RC)                                                  |
 | „main is not contained in release/X.Y.Z“         | `7.0` auf `upstream/main` vorspulen (Schritt 8) und den Release-Branch neu pushen                                                          |
