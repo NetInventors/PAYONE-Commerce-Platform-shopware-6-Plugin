@@ -13,6 +13,11 @@ permissions:
 env:
   # Extensions Shopware 6.7 needs.
   PHP_EXTENSIONS: ctype, curl, dom, fileinfo, gd, iconv, intl, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, phar, simplexml, sodium, xml, zip, zlib
+  # The QA images of Net Inventors (Docker Hub) bring ECS and Psalm with their base config and dev-ops/qa/*.php.
+  # Same tags as the GitLab CI template (shopware6/deployment-base, docker/7.1).
+  QA_IMAGE_ECS: netinventors/qa-ecs:20261201-e2db944
+  QA_IMAGE_PSALM: netinventors/qa-psalm:20261201-e2db944
+  QA_SHOPWARE_VERSION: '6.7'
 
 jobs:
   ecs:
@@ -23,21 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
-        with:
-          php-version: '8.4'
-          extensions: ${{ env.PHP_EXTENSIONS }}
-          tools: composer:v2
-          coverage: none
-
-      - name: Install ECS
-        run: |
-          # The registry entry is the internal Net Inventors GitLab; all packages are on Packagist as well.
-          composer config --working-dir=dev-ops/ecs --unset repositories
-          composer install --working-dir=dev-ops/ecs --no-interaction --no-progress
-
       - name: Run ECS
-        run: php dev-ops/ecs/vendor/bin/ecs check --config dev-ops/ecs/ecs.php --no-progress-bar
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app
+          -e QA_PROJECT_ROOT=/app -e QA_SHOPWARE_VERSION
+          "$QA_IMAGE_ECS" check --no-progress-bar
 
   psalm:
     name: Static analysis
@@ -49,7 +44,8 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.4'
+          # PHP of the Psalm image, so the platform check of the autoloader passes there
+          php-version: '8.3'
           extensions: ${{ env.PHP_EXTENSIONS }}
           tools: composer:v2
           coverage: none
@@ -58,11 +54,11 @@ jobs:
         # --no-plugins skips the bamarni forward-command, which would also install the internal dev-ops taskfile.
         run: composer install --no-plugins --no-interaction --no-progress
 
-      - name: Install Psalm
-        run: composer install --working-dir=dev-ops/psalm --no-interaction --no-progress
-
       - name: Run Psalm
-        run: php dev-ops/psalm/vendor/bin/psalm --no-cache --config dev-ops/psalm/psalm.xml --root=. --output-format=github
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app
+          -e QA_PROJECT_ROOT=/app -e QA_SHOPWARE_VERSION
+          "$QA_IMAGE_PSALM" --no-cache --no-progress --php-version=8.2 --output-format=github
 
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }}, ${{ matrix.db.name }})
@@ -110,14 +106,11 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.PHP_EXTENSIONS }}
-          tools: composer:v2
+          tools: composer:v2, phpunit:11.5
           coverage: none
 
       - name: Install plugin dependencies
         run: composer install --no-plugins --no-interaction --no-progress
 
-      - name: Install PHPUnit
-        run: composer install --working-dir=dev-ops/phpunit --no-interaction --no-progress
-
       - name: Run PHPUnit
-        run: php dev-ops/phpunit/vendor/bin/phpunit --configuration phpunit.xml --fail-on-skipped
+        run: phpunit --configuration phpunit.xml --fail-on-skipped
