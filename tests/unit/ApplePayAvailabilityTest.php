@@ -24,7 +24,7 @@ class ApplePayAvailabilityTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->certificates  = new ApplePayCertificateStore(new Filesystem(new InMemoryFilesystemAdapter()), new LocalFilesystem());
+        $this->certificates  = new ApplePayCertificateStore(new Filesystem(new InMemoryFilesystemAdapter()), new LocalFilesystem(), 'test-app-secret');
         [ $certificate, $key ] = ApplePayCertificateFactory::pair();
         $this->certificates->saveCertificate(self::PROFILE, $certificate);
         $this->certificates->savePrivateKey(self::PROFILE, $key, '');

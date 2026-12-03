@@ -34,7 +34,8 @@ return static function (ContainerConfigurator $container): void {
         ]);
 
     $services->get(ApplePayCertificateStore::class)
-        ->arg('$privateFilesystem', service('shopware.filesystem.private'));
+        ->arg('$privateFilesystem', service('shopware.filesystem.private'))
+        ->arg('$appSecret', '%kernel.secret%');
     $services->get(ApplePayCertificateController::class)
         ->arg('$paymentProfileRepository', service('payone_commerce_platform_payment_profile.repository'));
 };

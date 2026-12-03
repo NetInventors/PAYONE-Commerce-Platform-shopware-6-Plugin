@@ -22,7 +22,7 @@ class ApplePayCertificateStoreTest extends TestCase
     protected function setUp(): void
     {
         $this->filesystem = new Filesystem(new InMemoryFilesystemAdapter());
-        $this->store      = new ApplePayCertificateStore($this->filesystem, new LocalFilesystem());
+        $this->store      = new ApplePayCertificateStore($this->filesystem, new LocalFilesystem(), 'test-app-secret');
     }
 
     public function testCertificateAsDownloadedFromAppleAndAMatchingKeyMakeTheProfileUsable(): void
@@ -67,6 +67,49 @@ class ApplePayCertificateStoreTest extends TestCase
         $stored = $this->filesystem->read('payone-commerce-platform/apple-pay/' . self::PROFILE . '/merchant_id.key');
         self::assertStringNotContainsString('ENCRYPTED', $stored);
         self::assertTrue($this->store->isUsable(self::PROFILE));
+    }
+
+    public function testThePrivateKeyIsEncryptedInTheFilesystem(): void
+    {
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+        $path = 'payone-commerce-platform/apple-pay/' . self::PROFILE . '/merchant_id.key';
+
+        // Other parts of the shop can read the private filesystem, e.g. the import/export download.
+        $stored = $this->filesystem->read($path);
+        self::assertStringNotContainsString('PRIVATE KEY', $stored);
+        self::assertStringNotContainsString(substr(ApplePayCertificateFactory::body($key), 0, 40), $stored);
+        self::assertTrue($this->store->isUsable(self::PROFILE));
+
+        // Without the APP_SECRET of this shop the file is worthless.
+        $other = new ApplePayCertificateStore($this->filesystem, new LocalFilesystem(), 'another-app-secret');
+        self::assertFalse($other->status(self::PROFILE)['privateKey']);
+        self::assertFalse($other->isUsable(self::PROFILE));
+
+        $this->filesystem->write($path, substr($stored, 0, -8) . 'AAAAAAA=');
+        self::assertFalse($this->store->status(self::PROFILE)['privateKey']);
+    }
+
+    public function testOnlyAKeyEncryptedForThisProfileIsAccepted(): void
+    {
+        [ $certificate, $key ] = ApplePayCertificateFactory::pair();
+        $other                 = 'fedcba9876543210fedcba9876543210';
+        $path                  = static fn (string $profile, string $file): string => 'payone-commerce-platform/apple-pay/' . $profile . '/' . $file;
+        $this->store->saveCertificate(self::PROFILE, $certificate);
+        $this->store->savePrivateKey(self::PROFILE, $key, '');
+
+        // Copied to another profile, e.g. by someone with write access to the private filesystem.
+        $this->filesystem->write($path($other, 'merchant_id.pem'), $this->filesystem->read($path(self::PROFILE, 'merchant_id.pem')));
+        $this->filesystem->write($path($other, 'merchant_id.key'), $this->filesystem->read($path(self::PROFILE, 'merchant_id.key')));
+        self::assertFalse($this->store->status($other)['privateKey']);
+        self::assertFalse($this->store->isUsable($other));
+
+        // A planted plain key is not accepted either, and reading the status never writes.
+        $this->filesystem->write($path(self::PROFILE, 'merchant_id.key'), $key);
+        self::assertFalse($this->store->status(self::PROFILE)['privateKey']);
+        self::assertFalse($this->store->isUsable(self::PROFILE));
+        self::assertSame($key, $this->filesystem->read($path(self::PROFILE, 'merchant_id.key')));
     }
 
     public function testMismatchedOrExpiredPairsAreNotUsable(): void

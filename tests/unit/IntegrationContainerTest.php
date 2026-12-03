@@ -30,6 +30,7 @@ final class IntegrationContainerTest extends TestCase
         $root      = dirname(__DIR__, 2);
         $container = new ContainerBuilder();
         $container->setParameter('kernel.project_dir', $root);
+        $container->setParameter('kernel.secret', 'test-app-secret');
 
         foreach ([
             Connection::class,
