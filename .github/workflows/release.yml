@@ -12,6 +12,8 @@ permissions:
 jobs:
   changelog:
     name: Check changelog
+    # Releases only in the main repository, never in forks. The following jobs need this one and are skipped with it.
+    if: github.repository == 'PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,6 +64,8 @@ jobs:
   release:
     name: Create release
     needs: build
+    # Second guard for the only job with write access
+    if: github.repository == 'PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin'
     runs-on: ubuntu-latest
     # The only job with write access. It runs no third-party actions.
     permissions:

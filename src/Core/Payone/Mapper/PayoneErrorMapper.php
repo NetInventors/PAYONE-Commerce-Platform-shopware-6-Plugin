@@ -56,10 +56,10 @@ final readonly class PayoneErrorMapper
         return match ($exception->getStatusCode()) {
             400, 422 => new PayoneValidationException(...$arguments),
             401, 403 => new PayoneUnauthorizedException(...$arguments),
-            404     => new PayoneNotFoundException(...$arguments),
-            409     => new PayoneConflictException(...$arguments),
-            402     => new PayonePaymentRejectedException(...$arguments),
-            default => new PayoneApiException(...$arguments),
+            404      => new PayoneNotFoundException(...$arguments),
+            409      => new PayoneConflictException(...$arguments),
+            402      => new PayonePaymentRejectedException(...$arguments),
+            default  => new PayoneApiException(...$arguments),
         };
     }
 }

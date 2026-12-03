@@ -87,7 +87,7 @@ final readonly class PaymentOrchestrator
         return $this->store->locked(
             $id,
             /** @param TransactionRecord $record */
-            function (array $record) use ($transaction, $order, $profile, $input, $request, $returnUrl, $context, $handler, $configured): ?string {
+            function (array $record) use ($transaction, $order, $profile, $input, $request, $returnUrl, $context, $handler, $configured): string|null {
                 $gateway = $this->gateways->forTransaction($record, $context);
 
                 // pay() for a failed attempt means Shopware reopened the transaction for a retry.

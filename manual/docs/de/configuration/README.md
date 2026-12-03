@@ -1,3 +1,0 @@
-# Konfiguration
-
-Folgt in Kürze.
