@@ -49,7 +49,7 @@
 -->
 
 - [ ] I have updated the plugin version and changelog
-- [ ] I have updated the manual / created a manual update merge request
+- [ ] I have updated INTEGRATION.md if setup, configuration or behaviour changed
 - [ ] I have updated the shopware store information
 - [ ] I can confirm the code style fits our requirements
 - [ ] I can confirm that no debug output is generated anywhere

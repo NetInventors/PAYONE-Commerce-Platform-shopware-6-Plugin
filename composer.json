@@ -1,6 +1,6 @@
 {
   "name": "payone-gmbh/pcp-shopware-6",
-  "description": "",
+  "description": "PAYONE Commerce Platform payments for Shopware 6: credit card, Apple Pay, Google Pay, PayPal, Wero, SEPA direct debit and PAYONE Secured Invoice and Direct Debit, with webhooks and aftersales from the order.",
   "version": "7.0.0",
   "type": "shopware-platform-plugin",
   "license": "proprietary",
@@ -23,13 +23,6 @@
   },
   "minimum-stability": "RC",
   "prefer-stable": true,
-  "repositories": {
-    "local-repository": {
-      "type": "path",
-      "url": "local-repository/*",
-      "symlink": true
-    }
-  },
   "require": {
     "php": ">=8.2",
     "netinventors/shopware6-plugin-installer": "^7.1.1",
@@ -54,8 +47,8 @@
       "en-GB": "PayoneCommercePlatform"
     },
     "description": {
-      "de-DE": "",
-      "en-GB": ""
+      "de-DE": "Zahlungen über die PAYONE Commerce Platform für Shopware 6: Kreditkarte, Apple Pay, Google Pay, PayPal, Wero, SEPA-Lastschrift sowie PAYONE gesicherter Rechnungskauf und gesicherte Lastschrift, mit Webhooks und Aftersales aus der Bestellung.",
+      "en-GB": "PAYONE Commerce Platform payments for Shopware 6: credit card, Apple Pay, Google Pay, PayPal, Wero, SEPA direct debit and PAYONE Secured Invoice and Direct Debit, with webhooks and aftersales from the order."
     },
     "manufacturerLink": {
       "de-DE": "https://www.netinventors.de",

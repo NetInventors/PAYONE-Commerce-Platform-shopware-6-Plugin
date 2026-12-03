@@ -21,17 +21,8 @@ psalm-report.html
 /dev-ops/composer-test.lock
 /dev-ops/*/composer.lock
 /dev-ops/*/vendor
-/dev-ops/phpunit/.phpunit.result.cache
-/dev-ops/phpunit/phpunit.xml.dist.*
-/dev-ops/phpunit/skel/config/jwt
-/dev-ops/psalm/junit.xml
 /dist
-/local-repository/*
-!/local-repository/.gitignore
 /lurch
-/manual/docs/.vuepress/dist
-/manual/docs/.vuepress/public/manual.css
-/manual/vendor
 /src/Resources/app/administration/.tmp
 /src/Resources/app/storefront/dist
 /src/Resources/app/storefront/src/plugins/*/dist

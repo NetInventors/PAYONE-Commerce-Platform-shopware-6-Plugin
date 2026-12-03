@@ -124,7 +124,7 @@ Der am 7. Oktober abgebrochene Run wurde auf seinem erhaltenen Workspace fortges
 - **Psalm 6.18.0, Ziel-PHP 8.2: 0 Fehler im lokalen Lauf.** Die beiden bestehenden Deprecation-Hinweise auf `EntityDefinition::__construct()` bleiben Hinweise. Es wurde keine neue Fehler-Baseline angelegt und kein Plugin-Code durch zusätzliche Suppressions ausgeblendet.
 - Style-Prüfung der 53 geänderten PHP-Dateien ohne weitere Änderungsvorschläge; der zuvor abstürzende `StringableInterfaceFixer` 3.35.1 läuft über alle 271 PHP-Dateien ohne Fehler oder Änderungsvorschläge. Die Leerzeile zwischen `declare` und `namespace` ist durchgängig vorhanden. Die Lesbarkeitsformatierung wurde über den aufgelösten PHP-AST abgesichert.
 
-Die lokale Psalm-Konfiguration verwendet die bestehenden Net-Inventors-Regeln für Framework-Eigenschaften und Deprecation-Hinweise. Die lazy initialisierte Symfony-Clock-Trait-Eigenschaft wird dabei ebenfalls als Framework-Fall behandelt. Die privaten Net-Inventors-Psalm-Plugins/Stubs und das vollständige projektinterne ECS-Set sind hier nicht installiert. `task psalm:run` und `task ecs:run` sollten deshalb abschließend in der Projektumgebung ausgeführt werden; diese konkreten Task-Läufe werden hier nicht als durchgeführt ausgewiesen.
+Die lokale Psalm-Konfiguration verwendet die bestehenden Net-Inventors-Regeln für Framework-Eigenschaften und Deprecation-Hinweise. Die lazy initialisierte Symfony-Clock-Trait-Eigenschaft wird dabei ebenfalls als Framework-Fall behandelt. Die privaten Net-Inventors-Psalm-Plugins/Stubs und das vollständige projektinterne ECS-Set waren bei diesem Lauf nicht installiert. Inzwischen prüft die CI (GitHub Actions und GitLab CI) ECS und Psalm mit genau dieser Konfiguration: Sie ist Teil der QA-Images `netinventors/qa-ecs` und `netinventors/qa-psalm`, projektspezifische Abweichungen liegen in `dev-ops/qa/`.
 
 `PayoneCommercePlatform-psalm-serializer.patch` bezieht sich auf das zuletzt ausgelieferte, bereits lesbar formatierte Integrations-ZIP vom 7. Oktober. Im Plugin-Verzeichnis dieses Stands mit `git apply --check /pfad/zu/PayoneCommercePlatform-psalm-serializer.patch` prüfen und anschließend anwenden. Der aktualisierte vollständige Integrationspatch bezieht sich weiterhin auf das ursprüngliche Upload-Archiv.
 
@@ -139,15 +139,20 @@ Getestet mit PHP 8.3.6, Shopware 6.7.14.2, PAYONE Server SDK 1.14.0, MariaDB 10.
 
 Die Integrationstests verwenden Shopware-Klassen, den echten Server SDK und eine isolierte MariaDB mit den benötigten Shopware-Tabellen. PAYONE-Gateway-Aufrufe und die StateMachineRegistry sind kontrollierte Test-Doubles. Die DOM-Tests verwenden Happy DOM und einen SDK-Test-Double. Ein vollständiger Shopware-Kernel mit realen Browser-/PSP-Zahlungen wurde hier nicht betrieben.
 
-Tests im Plugin-Verzeichnis mit Composer-Abhängigkeiten und PHPUnit 11 starten:
+Die PHP-Tests laufen im QA-Image `netinventors/qa-phpunit` (Docker Hub, ein Tag je PHP-Version, z. B. `php8.3`). Sie brauchen eine Shopware-6.7-Installation mit Datenbank, in der das Plugin per Composer installiert ist. Das Plugin bringt keine eigene `phpunit.xml` mit: Das Image erzeugt Konfiguration und Bootstrap beim Start, legt die Test-Datenbank `<Datenbank>_test` an und installiert und aktiviert dort das Plugin. Die Datenbank der Installation selbst bleibt unverändert. In der Net-Inventors-Entwicklungsumgebung genügt `task phpunit:run`. Ohne Taskfile, im Plugin-Verzeichnis:
 
 ```bash
-php /pfad/zu/phpunit-11.phar -c phpunit.xml
+docker run --rm --network <Netzwerk der Datenbank> \
+  -v /pfad/zu/shopware:/pfad/zu/shopware -v "$PWD:$PWD" -w "$PWD" \
+  -e SHOPWARE_ROOT=/pfad/zu/shopware -e QA_PROJECT_ROOT="$PWD" -e QA_SHOPWARE_VERSION=6.7 \
+  netinventors/qa-phpunit:php8.3
 npm ci --ignore-scripts --prefix tests/storefront
 npm test --prefix tests/storefront
 ```
 
-Für die Datenbanktests eine separate, entbehrliche Datenbank mit Präfix `pcp_test_` bereitstellen und `PCP_TEST_DB_NAME`, `PCP_TEST_DB_HOST`, `PCP_TEST_DB_PORT`, `PCP_TEST_DB_USER`, `PCP_TEST_DB_PASSWORD` setzen; alternativ `PCP_TEST_DB_SOCKET`. Diese Tests bauen ihre Tabellen neu auf. Ohne Test-Datenbank werden die Datenbanktests übersprungen; im oben berichteten Lauf waren sie aktiv.
+Die Pfade werden unverändert eingehängt, damit die Symlinks der Composer-Installation gültig bleiben. Datenbankzugang und Einstellungen kommen aus den `.env`-Dateien der Installation. PHPUnit-Optionen wie `--testsuite unit` oder `--filter …` werden an den Aufruf angehängt; `--configuration` und `--bootstrap` weist das Image ab.
+
+Für die Datenbanktests unter `tests/integration` zusätzlich eine separate, entbehrliche Datenbank mit Präfix `pcp_test_` anlegen und `PCP_TEST_DB_NAME`, `PCP_TEST_DB_HOST`, `PCP_TEST_DB_PORT`, `PCP_TEST_DB_USER`, `PCP_TEST_DB_PASSWORD` setzen (mit `-e` an `docker run`); alternativ `PCP_TEST_DB_SOCKET`. Diese Tests bauen ihre Tabellen neu auf. Ohne diese Variablen werden die Datenbanktests übersprungen; im oben berichteten Lauf waren sie aktiv.
 
 **Noch offen ist die Abnahme im PAYONE-Sandboxkonto mit dem tatsächlichen Merchant-Onboarding:** alle aktivierten Zahlungsarten einschließlich 3DS, Wallet-Geräten und CTP; BNPL-Zustimmungen/Fingerprinting; Gutschein- und Rundungsbeträge; Teil-Capture/Teilretoure ohne Rabatt und vollständige Vorgänge mit Rabatt; Pause/Execution-Refund; signierte Portal-Webhooks und Abholung im vollständigen Shopware-Shop. Es lagen keine Sandbox-Zugangsdaten oder Wallet-Zertifikate vor. Lokale Tests und Builds ersetzen diese Provider-Abnahme nicht.
 

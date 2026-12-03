@@ -14,11 +14,6 @@ includes:
   ecs:
     taskfile: ./dev-ops/vendor-bin/taskfile/vendor/netinventors/shopware6-taskfile/ecs.yml
     optional: true
-  manual:
-    taskfile: ./dev-ops/vendor-bin/taskfile/vendor/netinventors/shopware6-taskfile/manual.yml
-    optional: true
-    aliases:
-      - m
   phpunit:
     taskfile: ./dev-ops/vendor-bin/taskfile/vendor/netinventors/shopware6-taskfile/phpunit.yml
     optional: true
