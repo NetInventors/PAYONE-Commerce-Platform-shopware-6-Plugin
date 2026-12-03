@@ -46,13 +46,29 @@ jobs:
       - name: Generate changelogs
         run: scripts/generate-changelog.sh
 
+      # Storefront (webpack, with the PCP client SDK from src/Resources/app/storefront/package.json) and administration
+      # (Vite). shopware-cli builds against the lowest Shopware version composer.json allows (6.7.0.0) and removes the
+      # node_modules it installs. Output: src/Resources/app/storefront/dist and src/Resources/public/administration.
+      - name: Build storefront and administration assets
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/ext" -w /ext
+          ghcr.io/shopware/shopware-cli:0.22.1 extension build /ext
+
+      # The release ships without source maps. The container wrote the assets as root.
+      - name: Remove source maps
+        run: sudo find src/Resources/public src/Resources/app/storefront/dist -name '*.map' -delete
+
       - name: Build plugin ZIP
         run: |
           version="${GITHUB_REF_NAME#v}"
           pack="$RUNNER_TEMP/pack/PayoneCommercePlatform"
 
           mkdir -p "$pack" "$RUNNER_TEMP/dist"
-          cp -r src composer.json INTEGRATION.md CHANGELOG.md CHANGELOG_de-DE.md "$pack/"
+          cp -r src composer.json LICENSE INTEGRATION.md CHANGELOG.md CHANGELOG_de-DE.md "$pack/"
+
+          # Without the built assets the plugin has no storefront and administration code
+          test -f "$pack/src/Resources/app/storefront/dist/storefront/js/payone-commerce-platform/payone-commerce-platform.js"
+          test -f "$pack/src/Resources/public/administration/.vite/entrypoints.json"
           (cd "$RUNNER_TEMP/pack" && zip -qr "$RUNNER_TEMP/dist/PayoneCommercePlatform-${version}.zip" PayoneCommercePlatform)
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
