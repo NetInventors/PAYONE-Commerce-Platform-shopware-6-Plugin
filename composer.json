@@ -3,7 +3,7 @@
   "description": "PAYONE Commerce Platform payments for Shopware 6: credit card, Apple Pay, Google Pay, PayPal, Wero, SEPA direct debit and PAYONE Secured Invoice and Direct Debit, with webhooks and aftersales from the order.",
   "version": "7.0.0",
   "type": "shopware-platform-plugin",
-  "license": "proprietary",
+  "license": "MIT",
   "authors": [
     {
       "name": "Net Inventors GmbH",
