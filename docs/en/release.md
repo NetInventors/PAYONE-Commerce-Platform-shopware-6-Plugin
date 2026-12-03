@@ -19,7 +19,7 @@ Quick guide for a release of the plugin. Development happens in GitLab (`shopwar
 ## 2. Push the release branch to the PAYONE repository
 
 ```bash
-git fetch netinventors-gitlab upstream
+git fetch --multiple netinventors-gitlab upstream
 git push upstream netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
 ```
 

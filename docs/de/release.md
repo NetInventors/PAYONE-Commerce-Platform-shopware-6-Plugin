@@ -19,7 +19,7 @@ Kurzanleitung für ein Release des Plugins. Entwickelt wird in GitLab (`shopware
 ## 2. Release-Branch ins PAYONE-Repository pushen
 
 ```bash
-git fetch netinventors-gitlab upstream
+git fetch --multiple netinventors-gitlab upstream
 git push upstream netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
 ```
 
