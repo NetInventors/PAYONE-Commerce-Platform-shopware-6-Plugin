@@ -1,6 +1,6 @@
 include:
   - project: 'shopware6/deployment-base'
-    ref: '7.1'
+    ref: 'docker/7.1'
     file: '.gitlab-ci-template.yml'
 
 variables:

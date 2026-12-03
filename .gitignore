@@ -58,3 +58,5 @@ psalm-report.html
 *.pem
 *.key
 *.p12
+/dev-ops/vendor-bin/*/composer.lock
+/dev-ops/vendor-bin/*/vendor

@@ -45,7 +45,7 @@
     "bamarni-bin": {
       "bin-links": false,
       "forward-command": true,
-      "target-directory": "dev-ops"
+      "target-directory": "dev-ops/vendor-bin"
     },
     "shopware-plugin-class": "PayoneCommercePlatform\\Shopware6\\PayoneCommercePlatform",
     "copyright": "Net Inventors GmbH",
