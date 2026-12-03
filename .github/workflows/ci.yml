@@ -19,10 +19,9 @@ env:
   PHP_EXTENSIONS: ctype, curl, dom, fileinfo, gd, iconv, intl, json, libxml, mbstring, openssl, pcre, pdo, pdo_mysql, phar, simplexml, sodium, xml, zip, zlib
   # The QA images of Net Inventors (Docker Hub) bring ECS, Psalm and PHPUnit with their base config and dev-ops/qa/*.php.
   # ECS and Psalm: same tags as the GitLab CI template (shopware6/deployment-base, docker/7.1). PHPUnit: one image per
-  # PHP version, the matrix below sets the variant.
+  # PHP version, its tag is set in container.image of the phpunit job (container.image cannot read env).
   QA_IMAGE_ECS: netinventors/qa-ecs:20261201-e2db944
   QA_IMAGE_PSALM: netinventors/qa-psalm:20261201-c36a93d
-  QA_IMAGE_PHPUNIT_VERSION: '20261203-d62f252'
   QA_SHOPWARE_VERSION: '6.7'
   # Shopware installation the tests run in, as in the GitLab CI template
   SHOPWARE_RELEASE: '6.7.16.0'
